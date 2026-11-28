@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Godot 编码能力榜。查看模型在 3D 地形构建优化任务上的正确性与加速比。">
+  <title>Godot 编码能力榜</title>
+  <style>
+    :root { color-scheme:light; --ink:#162f2c; --muted:#52665f; --line:#c9d5cb; --paper:#f6f8f3; --green:#176649; --mono:ui-monospace,Consolas,"Liberation Mono",monospace; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.6 "Inter","Microsoft YaHei",system-ui,sans-serif; }
+    .wrap { width:min(100% - 2.5rem,66rem); margin-inline:auto; }
+    .mast { padding:1.55rem 0; display:flex; align-items:center; gap:.8rem; border-bottom:1px solid var(--line); color:#284d40; font:600 .92rem var(--mono); letter-spacing:.035em; }
+    .mark { width:1.1rem; height:1.1rem; background:var(--green); border-radius:3px; box-shadow:inset -5px -5px 0 #79bd91; transform:rotate(-8deg); }
+    .hero { display:grid; grid-template-columns:1fr 29%; align-items:center; gap:1.75rem; padding:3.5rem 0 3.1rem; }
+    h1,h2,p { margin:0; }
+    h1 { font-size:clamp(2.35rem,5.5vw,4.75rem); line-height:1.12; letter-spacing:-.055em; }
+    .task { color:var(--muted); margin-top:1rem; font-size:clamp(1.08rem,2vw,1.35rem); }
+    .contours { position:relative; height:7.4rem; overflow:hidden; border-radius:.4rem; background:repeating-radial-gradient(ellipse at 20% 125%,transparent 0 11px,#9fb8a7 12px 13px,transparent 14px 18px); mask-image:linear-gradient(110deg,transparent,#000 26%,#000 82%,transparent); }
+    main { padding-bottom:3rem; }
+    .panel { background:white; border:1px solid var(--line); border-top:3px solid var(--green); border-radius:.65rem; overflow:hidden; }
+    .heading { display:flex; align-items:center; justify-content:space-between; padding:1.2rem 1.55rem; gap:.7rem; }
+    h2,summary strong { font-size:1.16rem; }
+    .version { color:var(--muted); font:500 .92rem var(--mono); }
+    table { border-collapse:collapse; width:100%; table-layout:fixed; text-align:left; }
+    th,td { padding:.85rem 1.55rem; vertical-align:middle; }
+    thead { background:#f1f5ef; border-block:1px solid var(--line); }
+    th { font-size:.9rem; font-weight:500; color:#465d53; }
+    td { padding-block:1.4rem; }
+    td strong { font-weight:650; }
+    td:last-child,th:last-child { text-align:right; }
+    .status { display:block; font-weight:600; }
+    .failed { color:#923e27; }
+    .passed { color:var(--green); }
+    .fraction { color:var(--muted); font: .9rem var(--mono); }
+    .number { font:600 1.35rem var(--mono); }
+    .history { margin-top:1.15rem; border-block:1px solid var(--line); }
+    summary { padding:1rem .15rem; cursor:pointer; color:var(--ink); }
+    summary strong { margin-inline:.36rem .75rem; }
+    summary:focus-visible { outline:2px solid var(--green); outline-offset:2px; }
+    .history table { background:white; }
+    .note { margin:.84rem .12rem; font-size:.92rem; color:var(--muted); }
+    @media(max-width:620px) {
+      .wrap { width:calc(100% - 1.75rem); }
+      .hero { display:block; padding:2.8rem 0 2.3rem; }
+      .contours { display:none; }
+      .heading { padding:1rem .85rem; }
+      th,td { padding:.8rem .4rem; font-size:.88rem; overflow-wrap:anywhere; }
+      td { padding-block:1.05rem; }
+      th:first-child,td:first-child { padding-left:.7rem; }
+      th:last-child,td:last-child { padding-right:.7rem; }
+      .number { font-size:1.03rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="mast"><span aria-hidden="true" class="mark"></span>Godot Bench</header>
+    <main>
+      <div class="hero">
+        <div><h1>Godot 编码能力榜</h1><p class="task">3D 地形构建优化</p></div>
+        <div class="contours" aria-hidden="true"></div>
+      </div>
+      <section class="panel" aria-labelledby="current">
+        <div class="heading"><h2 id="current">当前成绩</h2><span class="version">v1.1</span></div>
+        <table aria-label="v1.1 当前成绩">
+          <thead><tr><th scope="col">模型</th><th scope="col">平台</th><th scope="col">正确性</th><th scope="col">加速比</th></tr></thead>
+          <tbody><tr><td><strong>HY4-Flash</strong></td><td>WorkBuddy</td><td><span class="status failed">未通过</span><span class="fraction">3 / 12</span></td><td>未计速</td></tr></tbody>
+        </table>
+      </section>
+      <p class="note">首次提交按 v1.1 复评。全部用例通过后计算加速比。</p>
+      <details class="history">
+        <summary><strong>历史成绩</strong><span class="version">v1</span></summary>
+        <table aria-label="v1 历史成绩">
+          <thead><tr><th scope="col">模型</th><th scope="col">平台</th><th scope="col">正确性</th><th scope="col">加速比</th></tr></thead>
+          <tbody><tr><td><strong>HY4-Flash</strong></td><td>WorkBuddy</td><td><span class="status passed">通过</span></td><td><span class="number">6.73×</span></td></tr></tbody>
+        </table>
+      </details>
+    </main>
+  </div>
+</body>
+</html>
