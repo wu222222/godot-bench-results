@@ -29,7 +29,16 @@
     th { font-size:.9rem; font-weight:500; color:#465d53; }
     td { padding-block:1.4rem; }
     td strong { font-weight:650; }
-    td:not(:first-child),th:not(:first-child) { text-align:right; }
+    td.number,th.score-heading { text-align:right; }
+    th.score-heading { padding-block:0; }
+    .sort-button { display:inline-flex; align-items:center; justify-content:flex-end; gap:.38rem; min-height:44px; padding:0; border:0; background:transparent; color:inherit; font:inherit; white-space:nowrap; cursor:pointer; }
+    .sort-button:hover,th[aria-sort] .sort-button { color:var(--green); }
+    .sort-button:focus-visible { outline:2px solid var(--green); outline-offset:2px; border-radius:2px; }
+    .sort-icon { display:inline-grid; gap:2px; }
+    .sort-icon::before,.sort-icon::after { content:""; border-inline:4px solid transparent; }
+    .sort-icon::before { border-bottom:5px solid currentColor; }
+    .sort-icon::after { border-top:5px solid currentColor; }
+    [aria-sort="ascending"] .sort-icon::after,[aria-sort="descending"] .sort-icon::before { visibility:hidden; }
     .number { font:600 1.35rem var(--mono); }
     .note { margin:.84rem .12rem; font-size:.92rem; color:var(--muted); }
     @media(max-width:620px) {
@@ -55,17 +64,41 @@
       </div>
       <section class="panel" aria-labelledby="scores">
         <div class="heading"><h2 id="scores">综合加速比</h2><span class="version">v1.1</span></div>
-        <table aria-labelledby="scores" aria-describedby="scoring-note">
-          <thead><tr><th scope="col">模型</th><th scope="col">最高分</th><th scope="col" aria-sort="descending">中位数</th></tr></thead>
+        <table id="leaderboard" aria-labelledby="scores" aria-describedby="scoring-note">
+          <thead>
+            <tr>
+              <th scope="col">模型</th>
+              <th scope="col">平台</th>
+              <th scope="col" class="score-heading"><button type="button" class="sort-button">最高分<span class="sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col" class="score-heading" aria-sort="descending"><button type="button" class="sort-button">中位数<span class="sort-icon" aria-hidden="true"></span></button></th>
+            </tr>
+          </thead>
           <tbody>
-            <tr><td><strong>dsv4.1flash</strong></td><td class="number">9.974×</td><td class="number">9.342×</td></tr>
-            <tr><td><strong>HY4</strong></td><td class="number">8.728×</td><td class="number">8.334×</td></tr>
-            <tr><td><strong>HY4-Flash</strong></td><td class="number">7.914×</td><td class="number">7.590×</td></tr>
+            <tr><td><strong>dsv4.1flash</strong></td><td>WorkBuddy</td><td class="number">9.974×</td><td class="number">9.342×</td></tr>
+            <tr><td><strong>HY4</strong></td><td>WorkBuddy</td><td class="number">8.728×</td><td class="number">8.334×</td></tr>
+            <tr><td><strong>HY4-Flash</strong></td><td>WorkBuddy</td><td class="number">7.914×</td><td class="number">7.590×</td></tr>
           </tbody>
         </table>
       </section>
-      <p id="scoring-note" class="note">作答平台为 WorkBuddy。每份代码合计 7 次正式私测（原始评分及 6 次复测），按中位数从高到低排序。</p>
+      <p id="scoring-note" class="note">每份代码合计 7 次正式私测（原始评分及 6 次复测）。点击分数表头排序，再点一次切换升降序。</p>
     </main>
   </div>
+  <script>
+    const leaderboard = document.getElementById("leaderboard");
+    const body = leaderboard.tBodies[0];
+    for (const button of leaderboard.tHead.querySelectorAll(".sort-button")) {
+      button.addEventListener("click", () => {
+        const header = button.closest("th");
+        const ascending = header.getAttribute("aria-sort") === "descending";
+        const score = (row) => Number.parseFloat(row.cells[header.cellIndex].textContent);
+        const rows = Array.from(body.rows);
+        rows.sort((a, b) => ascending ? score(a) - score(b) : score(b) - score(a));
+        body.append(...rows);
+
+        leaderboard.tHead.querySelector("[aria-sort]").removeAttribute("aria-sort");
+        header.setAttribute("aria-sort", ascending ? "ascending" : "descending");
+      });
+    }
+  </script>
 </body>
 </html>
