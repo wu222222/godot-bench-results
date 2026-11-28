@@ -23,7 +23,9 @@
     .heading { display:flex; align-items:center; justify-content:space-between; padding:1.2rem 1.55rem; gap:.7rem; }
     h2 { font-size:1.16rem; }
     .version { color:var(--muted); font:500 .92rem var(--mono); }
-    table { border-collapse:collapse; width:100%; table-layout:fixed; text-align:left; }
+    .table-scroll { overflow-x:auto; }
+    .table-scroll:focus-visible { outline:2px solid var(--green); outline-offset:-2px; }
+    table { border-collapse:collapse; width:100%; min-width:36rem; table-layout:auto; text-align:left; }
     th,td { padding:.85rem 1.55rem; vertical-align:middle; }
     thead { background:#f1f5ef; border-block:1px solid var(--line); }
     th { font-size:.9rem; font-weight:500; color:#465d53; }
@@ -50,7 +52,6 @@
       td { padding-block:1.05rem; }
       th:first-child,td:first-child { padding-left:.7rem; }
       th:last-child,td:last-child { padding-right:.7rem; }
-      table { table-layout:auto; }
       .number { font-size:1.03rem; white-space:nowrap; }
     }
   </style>
@@ -65,27 +66,36 @@
       </div>
       <section class="panel" aria-labelledby="scores">
         <div class="heading"><h2 id="scores">综合加速比</h2><span class="version">v1.1</span></div>
+        <div class="table-scroll" role="region" aria-labelledby="scores" tabindex="0">
         <table id="leaderboard" aria-labelledby="scores" aria-describedby="scoring-note">
           <thead>
             <tr>
               <th scope="col">模型</th>
               <th scope="col">平台</th>
               <th scope="col">思考强度</th>
+              <th scope="col">提示词版本</th>
               <th scope="col" class="score-heading"><button type="button" class="sort-button">最高分<span class="sort-icon" aria-hidden="true"></span></button></th>
               <th scope="col" class="score-heading" aria-sort="descending"><button type="button" class="sort-button">中位数<span class="sort-icon" aria-hidden="true"></span></button></th>
             </tr>
           </thead>
           <tbody>
-            <tr><td><strong>dsv4.1flash</strong></td><td>WorkBuddy</td><td>xhigh</td><td class="number">9.974×</td><td class="number">9.342×</td></tr>
-            <tr><td><strong>GPT-6.2 Astra</strong></td><td>Codex</td><td>xhigh</td><td class="number">9.609×</td><td class="number">8.460×</td></tr>
-            <tr><td><strong>HY4</strong></td><td>WorkBuddy</td><td>high</td><td class="number">8.728×</td><td class="number">8.334×</td></tr>
-            <tr><td><strong>HY4-Flash</strong></td><td>WorkBuddy</td><td>high</td><td class="number">7.914×</td><td class="number">7.590×</td></tr>
-            <tr><td><strong>GPT-6.2 Sol</strong></td><td>Codex</td><td>xhigh</td><td class="number">2.712×</td><td class="number">2.699×</td></tr>
-            <tr><td><strong>Kimi K3.1 Pro</strong></td><td>KimiWork</td><td>xhigh</td><td class="number">1.718×</td><td class="number">1.706×</td></tr>
+            <tr><td><strong>dsv4.1flash</strong></td><td>WorkBuddy</td><td>xhigh</td><td>V1</td><td class="number">9.974×</td><td class="number">9.342×</td></tr>
+            <tr><td><strong>GPT-6.2 Astra</strong></td><td>Codex</td><td>xhigh</td><td>V1</td><td class="number">9.609×</td><td class="number">8.460×</td></tr>
+            <tr><td><strong>HY4</strong></td><td>WorkBuddy</td><td>high</td><td>V1</td><td class="number">8.728×</td><td class="number">8.334×</td></tr>
+            <tr><td><strong>GPT-6.2 Sol</strong></td><td>Codex</td><td>xhigh</td><td>V2</td><td class="number">9.716×</td><td class="number">8.229×</td></tr>
+            <tr><td><strong>GPT-6.2 Astra</strong></td><td>Codex</td><td>xhigh</td><td>V2</td><td class="number">9.279×</td><td class="number">8.204×</td></tr>
+            <tr><td><strong>Gemini 4 Neon</strong></td><td>Antigravity</td><td>xhigh</td><td>V2</td><td class="number">8.530×</td><td class="number">7.970×</td></tr>
+            <tr><td><strong>Kimi K3.1 Pro</strong></td><td>KimiWork</td><td>xhigh</td><td>V2</td><td class="number">9.345×</td><td class="number">7.961×</td></tr>
+            <tr><td><strong>Gemini 4 Hydrogen</strong></td><td>Antigravity</td><td>xhigh</td><td>V2</td><td class="number">8.302×</td><td class="number">7.787×</td></tr>
+            <tr><td><strong>HY4-Flash</strong></td><td>WorkBuddy</td><td>high</td><td>V1</td><td class="number">7.914×</td><td class="number">7.590×</td></tr>
+            <tr><td><strong>Kimi K3.1 Pro</strong></td><td>KimiWork</td><td>high</td><td>V2</td><td class="number">5.987×</td><td class="number">5.746×</td></tr>
+            <tr><td><strong>GPT-6.2 Sol</strong></td><td>Codex</td><td>xhigh</td><td>V1</td><td class="number">2.712×</td><td class="number">2.699×</td></tr>
+            <tr><td><strong>Kimi K3.1 Pro</strong></td><td>KimiWork</td><td>xhigh</td><td>V1</td><td class="number">1.718×</td><td class="number">1.706×</td></tr>
           </tbody>
         </table>
+        </div>
       </section>
-      <p id="scoring-note" class="note">每份代码合计 7 次正式私测（原始评分及 6 次复测）。点击分数表头排序，再点一次切换升降序。</p>
+      <p id="scoring-note" class="note">V1 为初版提示词，V2 为新版提示词。每份通过验收的提交各计 7 次正式私测。点击最高分或中位数排序，再点一次切换升降序。</p>
     </main>
   </div>
   <script>
