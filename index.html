@@ -35,6 +35,7 @@
     .passed { color:var(--green); }
     .fraction { color:var(--muted); font: .9rem var(--mono); }
     .number { font:600 1.35rem var(--mono); }
+    .repeat-panel { margin-top:1.5rem; }
     .history { margin-top:1.15rem; border-block:1px solid var(--line); }
     summary { padding:1rem .15rem; cursor:pointer; color:var(--ink); }
     summary strong { margin-inline:.36rem .75rem; }
@@ -63,8 +64,8 @@
         <div class="contours" aria-hidden="true"></div>
       </div>
       <section class="panel" aria-labelledby="current">
-        <div class="heading"><h2 id="current">当前成绩</h2><span class="version">v1.1</span></div>
-        <table aria-label="v1.1 当前成绩">
+        <div class="heading"><h2 id="current">原始成绩</h2><span class="version">v1.1</span></div>
+        <table aria-label="v1.1 原始成绩">
           <thead><tr><th scope="col">模型</th><th scope="col">平台</th><th scope="col">正确性</th><th scope="col">加速比</th></tr></thead>
           <tbody>
             <tr><td><strong>dsv4.1flash</strong></td><td>WorkBuddy</td><td><span class="status passed">通过</span><span class="fraction">12 / 12</span></td><td><span class="number">8.653×</span></td></tr>
@@ -74,6 +75,18 @@
         </table>
       </section>
       <p class="note">dsv4.1flash 和 HY4 为首次提交，HY4-Flash 为第二次提交。三份实现使用相同的 v1.1 私测，每份各计时 64 对。</p>
+      <section class="panel repeat-panel" aria-labelledby="repeated">
+        <div class="heading"><h2 id="repeated">六次复测</h2><span class="version">v1.1</span></div>
+        <table aria-label="同机轮换复测成绩">
+          <thead><tr><th scope="col">模型</th><th scope="col">中位数</th><th scope="col">范围</th></tr></thead>
+          <tbody>
+            <tr><td><strong>dsv4.1flash</strong></td><td><span class="number">9.502×</span></td><td>8.201× – 9.974×</td></tr>
+            <tr><td><strong>HY4</strong></td><td><span class="number">8.520×</span></td><td>7.559× – 8.728×</td></tr>
+            <tr><td><strong>HY4-Flash</strong></td><td><span class="number">7.616×</span></td><td>6.720× – 7.914×</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <p class="note">同一台电脑依次运行六种顺序，复测期间有其他程序活动。范围为各提交六次加速比的最低值至最高值。</p>
       <details class="history">
         <summary><strong>历史成绩</strong><span class="version">HY4-Flash 首次提交</span></summary>
         <table aria-label="首次提交的历史成绩">
