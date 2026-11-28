@@ -50,7 +50,8 @@
       td { padding-block:1.05rem; }
       th:first-child,td:first-child { padding-left:.7rem; }
       th:last-child,td:last-child { padding-right:.7rem; }
-      .number { font-size:1.03rem; }
+      table { table-layout:auto; }
+      .number { font-size:1.03rem; white-space:nowrap; }
     }
   </style>
 </head>
@@ -69,14 +70,15 @@
             <tr>
               <th scope="col">模型</th>
               <th scope="col">平台</th>
+              <th scope="col">思考强度</th>
               <th scope="col" class="score-heading"><button type="button" class="sort-button">最高分<span class="sort-icon" aria-hidden="true"></span></button></th>
               <th scope="col" class="score-heading" aria-sort="descending"><button type="button" class="sort-button">中位数<span class="sort-icon" aria-hidden="true"></span></button></th>
             </tr>
           </thead>
           <tbody>
-            <tr><td><strong>dsv4.1flash</strong></td><td>WorkBuddy</td><td class="number">9.974×</td><td class="number">9.342×</td></tr>
-            <tr><td><strong>HY4</strong></td><td>WorkBuddy</td><td class="number">8.728×</td><td class="number">8.334×</td></tr>
-            <tr><td><strong>HY4-Flash</strong></td><td>WorkBuddy</td><td class="number">7.914×</td><td class="number">7.590×</td></tr>
+            <tr><td><strong>dsv4.1flash</strong></td><td>WorkBuddy</td><td>xhigh</td><td class="number">9.974×</td><td class="number">9.342×</td></tr>
+            <tr><td><strong>HY4</strong></td><td>WorkBuddy</td><td>high</td><td class="number">8.728×</td><td class="number">8.334×</td></tr>
+            <tr><td><strong>HY4-Flash</strong></td><td>WorkBuddy</td><td>high</td><td class="number">7.914×</td><td class="number">7.590×</td></tr>
           </tbody>
         </table>
       </section>
