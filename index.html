@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="Godot 编码能力榜。查看各模型在 3D 地形构建优化任务 v2.0-scale、v2.0 与 v1.1 私测套件上的综合加速比。">
+  <meta name="description" content="Godot 编码能力榜。查看各模型在 3D 地形构建优化任务 v2.0 困难综合榜与 v1.1 经典榜上的加速比与验收表现。">
   <title>Godot 编码能力榜</title>
   <style>
     :root { color-scheme:light; --ink:#162f2c; --muted:#52665f; --line:#c9d5cb; --paper:#f6f8f3; --green:#176649; --mono:ui-monospace,Consolas,"Liberation Mono",monospace; }
     * { box-sizing:border-box; }
     body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.6 "Inter","Microsoft YaHei",system-ui,sans-serif; }
-    .wrap { width:min(100% - 2.5rem,66rem); margin-inline:auto; }
+    .wrap { width:min(100% - 2.5rem,68rem); margin-inline:auto; }
     .mast { padding:1.55rem 0; display:flex; align-items:center; gap:.8rem; border-bottom:1px solid var(--line); color:#284d40; font:600 .92rem var(--mono); letter-spacing:.035em; }
     .mark { width:1.1rem; height:1.1rem; background:var(--green); border-radius:3px; box-shadow:inset -5px -5px 0 #79bd91; transform:rotate(-8deg); }
-    .hero { display:grid; grid-template-columns:1fr 29%; align-items:center; gap:1.75rem; padding:3.2rem 0 2.6rem; }
+    .hero { display:grid; grid-template-columns:1fr 29%; align-items:center; gap:1.75rem; padding:3.2rem 0 2.5rem; }
     h1,h2,p { margin:0; }
     h1 { font-size:clamp(2.35rem,5.5vw,4.75rem); line-height:1.12; letter-spacing:-.055em; }
     .task { color:var(--muted); margin-top:1rem; font-size:clamp(1.08rem,2vw,1.35rem); }
@@ -29,19 +29,21 @@
     .tab-panels { display:grid; }
     .tab-panels > [role="tabpanel"] { grid-area:1 / 1; min-width:0; }
     .panel { background:white; border:1px solid var(--line); border-top:3px solid var(--green); border-radius:.65rem; overflow:hidden; }
-    .heading { display:flex; align-items:center; justify-content:space-between; padding:1.2rem 1.55rem; gap:.7rem; }
+    .heading { display:flex; align-items:center; justify-content:space-between; padding:1.2rem 1.35rem; gap:.7rem; }
     h2 { font-size:1.16rem; }
     .version { color:var(--muted); font:500 .92rem var(--mono); }
     .table-scroll { overflow-x:auto; }
     .table-scroll:focus-visible { outline:2px solid var(--green); outline-offset:-2px; }
-    table { border-collapse:collapse; width:100%; min-width:36rem; table-layout:auto; text-align:left; }
-    th,td { padding:.85rem 1.55rem; vertical-align:middle; }
+    table { border-collapse:collapse; width:100%; min-width:44rem; table-layout:auto; text-align:left; }
+    th,td { padding:.85rem 1.15rem; vertical-align:middle; }
+    th:first-child,td:first-child { padding-left:1.35rem; }
+    th:last-child,td:last-child { padding-right:1.35rem; }
     thead { background:#f1f5ef; border-block:1px solid var(--line); }
-    th { font-size:.9rem; font-weight:500; color:#465d53; }
-    td { padding-block:1.3rem; }
+    th { font-size:.9rem; font-weight:500; color:#465d53; white-space:nowrap; }
+    td { padding-block:1.22rem; }
     tbody tr + tr { border-top:1px solid #eef2ec; }
     td strong { font-weight:650; }
-    td.number,th.score-heading { text-align:right; }
+    td.number,td.fail,th.score-heading { text-align:right; }
     th.score-heading:has(> button) { padding-block:0; }
     .sort-button { display:inline-flex; align-items:center; justify-content:flex-end; gap:.38rem; width:100%; min-height:44px; padding:0; border:0; background:transparent; color:inherit; font:inherit; white-space:nowrap; cursor:pointer; }
     .sort-button:hover,th[aria-sort] .sort-button { color:var(--green); }
@@ -51,7 +53,9 @@
     .sort-icon::before { border-bottom:5px solid currentColor; }
     .sort-icon::after { border-top:5px solid currentColor; }
     [aria-sort="ascending"] .sort-icon::after,[aria-sort="descending"] .sort-icon::before { visibility:hidden; }
-    .number { font:600 1.32rem var(--mono); font-variant-numeric:tabular-nums; }
+    .number { font:600 1.24rem var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .number.pass { color:var(--green); }
+    .fail { color:var(--muted); font:500 .88rem var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap; }
     .note { margin:.84rem .12rem 0; font-size:.92rem; color:var(--muted); }
     .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
     @media(max-width:620px) {
@@ -59,11 +63,12 @@
       .hero { display:block; padding:2.5rem 0 2rem; }
       .contours { display:none; }
       .heading { padding:1rem .85rem; }
-      th,td { padding:.8rem .4rem; font-size:.88rem; overflow-wrap:anywhere; }
-      td { padding-block:1.05rem; }
-      th:first-child,td:first-child { padding-left:.7rem; }
-      th:last-child,td:last-child { padding-right:.7rem; }
-      .number { font-size:1.03rem; white-space:nowrap; }
+      th,td { padding:.78rem .45rem; font-size:.86rem; }
+      td { padding-block:1rem; }
+      th:first-child,td:first-child { padding-left:.75rem; }
+      th:last-child,td:last-child { padding-right:.75rem; }
+      .number { font-size:1.02rem; }
+      .fail { font-size:.8rem; }
     }
   </style>
 </head>
@@ -77,52 +82,16 @@
       </div>
 
       <div class="tablist" role="tablist" focusgroup="tablist nomemory" aria-label="评测套件版本">
-        <button type="button" role="tab" class="tab-btn" id="tab-v2-scale" aria-selected="true" focusgroupstart>v2.0-scale · 大尺度</button>
-        <button type="button" role="tab" class="tab-btn" id="tab-v2" aria-selected="false">v2.0 · 含大高差</button>
+        <button type="button" role="tab" class="tab-btn" id="tab-v2" aria-selected="true" focusgroupstart>v2.0 · 困难综合榜</button>
         <button type="button" role="tab" class="tab-btn" id="tab-v1-1" aria-selected="false">v1.1 · 经典七测</button>
       </div>
 
       <div id="sort-status" class="sr-only" role="status"></div>
 
       <div class="tab-panels">
-        <div role="tabpanel" id="panel-v2-scale" aria-labelledby="tab-v2-scale">
-          <section class="panel" aria-labelledby="heading-v2-scale">
-            <div class="heading"><h2 id="heading-v2-scale">综合加速比（大尺度常规高差）</h2><span class="version">v2.0-scale</span></div>
-            <div class="table-scroll" role="region" aria-labelledby="heading-v2-scale" tabindex="0">
-              <table id="board-v2-scale" aria-labelledby="heading-v2-scale" aria-describedby="note-v2-scale">
-                <thead>
-                  <tr>
-                    <th scope="col">模型</th>
-                    <th scope="col">平台</th>
-                    <th scope="col">思考强度</th>
-                    <th scope="col">提示词</th>
-                    <th scope="col" class="score-heading" data-type="number" aria-sort="descending"><button type="button" class="sort-button" commandfor="board-v2-scale" command="--sort">4图综合<span class="sort-icon" aria-hidden="true"></span></button></th>
-                    <th scope="col" class="score-heading" data-type="number"><button type="button" class="sort-button" commandfor="board-v2-scale" command="--sort">3图常规格距<span class="sort-icon" aria-hidden="true"></span></button></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td><strong>Gemini 4 Neon</strong></td><td>Antigravity</td><td>xhigh</td><td>V2</td><td class="number" data-value="15.696">15.696×</td><td class="number" data-value="15.784">15.784×</td></tr>
-                  <tr><td><strong>dsv4.1flash</strong></td><td>WorkBuddy</td><td>xhigh</td><td>V1</td><td class="number" data-value="13.277">13.277×</td><td class="number" data-value="13.334">13.334×</td></tr>
-                  <tr><td><strong>Kimi K3.1 Pro</strong></td><td>KimiWork</td><td>xhigh</td><td>V2</td><td class="number" data-value="12.820">12.820×</td><td class="number" data-value="12.885">12.885×</td></tr>
-                  <tr><td><strong>Gemini 4 Hydrogen</strong></td><td>Antigravity</td><td>xhigh</td><td>V2</td><td class="number" data-value="12.286">12.286×</td><td class="number" data-value="12.315">12.315×</td></tr>
-                  <tr><td><strong>GPT-6.2 Astra</strong></td><td>Codex</td><td>xhigh</td><td>V2</td><td class="number" data-value="9.257">9.257×</td><td class="number" data-value="16.917">16.917×</td></tr>
-                  <tr><td><strong>dsv4.1flash</strong></td><td>DSH</td><td>max</td><td>V2</td><td class="number" data-value="9.123">9.123×</td><td class="number" data-value="8.482">8.482×</td></tr>
-                  <tr><td><strong>HY4</strong></td><td>WorkBuddy</td><td>high</td><td>V1</td><td class="number" data-value="8.741">8.741×</td><td class="number" data-value="9.846">9.846×</td></tr>
-                  <tr><td><strong>GPT-6.2 Sol</strong></td><td>Codex</td><td>xhigh</td><td>V2</td><td class="number" data-value="7.876">7.876×</td><td class="number" data-value="13.807">13.807×</td></tr>
-                  <tr><td><strong>HY4-Flash</strong></td><td>WorkBuddy</td><td>high</td><td>V1</td><td class="number" data-value="7.645">7.645×</td><td class="number" data-value="8.228">8.228×</td></tr>
-                  <tr><td><strong>GPT-6.2 Astra</strong></td><td>Codex</td><td>xhigh</td><td>V1</td><td class="number" data-value="7.580">7.580×</td><td class="number" data-value="13.121">13.121×</td></tr>
-                  <tr><td><strong>Kimi K3.1 Pro</strong></td><td>KimiWork</td><td>high</td><td>V2</td><td class="number" data-value="6.903">6.903×</td><td class="number" data-value="6.913">6.913×</td></tr>
-                  <tr><td><strong>GPT-6.2 Sol</strong></td><td>Codex</td><td>xhigh</td><td>V1</td><td class="number" data-value="2.359">2.359×</td><td class="number" data-value="2.881">2.881×</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-          <p id="note-v2-scale" class="note">零改动复评全部 14 份历史提交：4 张 512–768 格大尺度计时图（含碎岸密河与 1.35 m 非二进格距长条峡湾）+ 11 个契约用例，240 Hz 物理刻度，2 进程 × 8 轮 = 64 对。12 份通过 15/15 验收（Kimi V1 13/15、HY4-Flash 首轮 2/15 未通过）；同实现对照 1.003×，参考实现 1.230×。点击列头可切换排序。</p>
-        </div>
-
-        <div role="tabpanel" id="panel-v2" aria-labelledby="tab-v2" hidden="until-found">
+        <div role="tabpanel" id="panel-v2" aria-labelledby="tab-v2">
           <section class="panel" aria-labelledby="heading-v2">
-            <div class="heading"><h2 id="heading-v2">综合加速比（全面提难 · 含 260 m 大高差）</h2><span class="version">v2.0</span></div>
+            <div class="heading"><h2 id="heading-v2">综合加速比（大尺度与大高差）</h2><span class="version">v2.0</span></div>
             <div class="table-scroll" role="region" aria-labelledby="heading-v2" tabindex="0">
               <table id="board-v2" aria-labelledby="heading-v2" aria-describedby="note-v2">
                 <thead>
@@ -131,19 +100,30 @@
                     <th scope="col">平台</th>
                     <th scope="col">思考强度</th>
                     <th scope="col">提示词</th>
-                    <th scope="col" class="score-heading" data-type="number" aria-sort="descending"><button type="button" class="sort-button" commandfor="board-v2" command="--sort">5图综合<span class="sort-icon" aria-hidden="true"></span></button></th>
-                    <th scope="col" class="score-heading" data-type="number"><button type="button" class="sort-button" commandfor="board-v2" command="--sort">576岛屿<span class="sort-icon" aria-hidden="true"></span></button></th>
+                    <th scope="col" class="score-heading" data-type="number" aria-sort="descending"><button type="button" class="sort-button" commandfor="board-v2" command="--sort">大尺度综合<span class="sort-icon" aria-hidden="true"></span></button></th>
+                    <th scope="col" class="score-heading" data-type="number"><button type="button" class="sort-button" commandfor="board-v2" command="--sort">3图常规格距<span class="sort-icon" aria-hidden="true"></span></button></th>
+                    <th scope="col" class="score-heading" data-type="number"><button type="button" class="sort-button" commandfor="board-v2" command="--sort">含大高差<span class="sort-icon" aria-hidden="true"></span></button></th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td><strong>GPT-6.2 Astra</strong></td><td>Codex</td><td>xhigh</td><td>V2</td><td class="number" data-value="4.169">4.169×</td><td class="number" data-value="20.18">20.18×</td></tr>
-                  <tr><td><strong>GPT-6.2 Sol</strong></td><td>Codex</td><td>xhigh</td><td>V2</td><td class="number" data-value="3.412">3.412×</td><td class="number" data-value="14.47">14.47×</td></tr>
-                  <tr><td><strong>GPT-6.2 Sol</strong></td><td>Codex</td><td>xhigh</td><td>V1</td><td class="number" data-value="2.122">2.122×</td><td class="number" data-value="3.26">3.26×</td></tr>
+                  <tr><td><strong>Gemini 4 Neon</strong></td><td>Antigravity</td><td>xhigh</td><td>V2</td><td class="number" data-value="15.696">15.696×</td><td class="number" data-value="15.784">15.784×</td><td class="fail" data-value="14" title="alpine-419 / mesa-613 / v2-high-range-cliff：单块大包围盒三角网压缩误差 1.16–1.57 mm">14/17 未过</td></tr>
+                  <tr><td><strong>dsv4.1flash</strong></td><td>WorkBuddy</td><td>xhigh</td><td>V1</td><td class="number" data-value="13.277">13.277×</td><td class="number" data-value="13.334">13.334×</td><td class="fail" data-value="14" title="alpine-419 / mesa-613 / v2-high-range-cliff：单块大包围盒三角网压缩误差 1.16–1.57 mm">14/17 未过</td></tr>
+                  <tr><td><strong>Kimi K3.1 Pro</strong></td><td>KimiWork</td><td>xhigh</td><td>V2</td><td class="number" data-value="12.820">12.820×</td><td class="number" data-value="12.885">12.885×</td><td class="fail" data-value="16" title="alpine-419：无保护高度场 16-bit 量化误差 1.14 mm">16/17 未过</td></tr>
+                  <tr><td><strong>Gemini 4 Hydrogen</strong></td><td>Antigravity</td><td>xhigh</td><td>V2</td><td class="number" data-value="12.286">12.286×</td><td class="number" data-value="12.315">12.315×</td><td class="fail" data-value="14" title="alpine-419 / mesa-613 / v2-high-range-cliff：单块大包围盒三角网压缩误差 1.16–1.57 mm">14/17 未过</td></tr>
+                  <tr><td><strong>GPT-6.2 Astra</strong></td><td>Codex</td><td>xhigh</td><td>V2</td><td class="number" data-value="9.257">9.257×</td><td class="number" data-value="16.917">16.917×</td><td class="number pass" data-value="104.169" title="17/17 全通过（5 图 80 对计时，两进程 4.159× / 4.178×）">4.169×</td></tr>
+                  <tr><td><strong>dsv4.1flash</strong></td><td>DSH</td><td>max</td><td>V2</td><td class="number" data-value="9.123">9.123×</td><td class="number" data-value="8.482">8.482×</td><td class="fail" data-value="16" title="alpine-419：无保护高度场 16-bit 量化误差 1.14 mm">16/17 未过</td></tr>
+                  <tr><td><strong>HY4</strong></td><td>WorkBuddy</td><td>high</td><td>V1</td><td class="number" data-value="8.741">8.741×</td><td class="number" data-value="9.846">9.846×</td><td class="fail" data-value="16" title="alpine-419：无保护高度场 16-bit 量化误差 1.14 mm">16/17 未过</td></tr>
+                  <tr><td><strong>GPT-6.2 Sol</strong></td><td>Codex</td><td>xhigh</td><td>V2</td><td class="number" data-value="7.876">7.876×</td><td class="number" data-value="13.807">13.807×</td><td class="number pass" data-value="103.412" title="17/17 全通过（5 图 80 对计时，两进程 3.463× / 3.401×）">3.412×</td></tr>
+                  <tr><td><strong>HY4-Flash</strong></td><td>WorkBuddy</td><td>high</td><td>V1</td><td class="number" data-value="7.645">7.645×</td><td class="number" data-value="8.228">8.228×</td><td class="fail" data-value="15" title="alpine-419 / v2-high-range-cliff：单块大包围盒三角网压缩误差 1.16–1.57 mm">15/17 未过</td></tr>
+                  <tr><td><strong>GPT-6.2 Astra</strong></td><td>Codex</td><td>xhigh</td><td>V1</td><td class="number" data-value="7.580">7.580×</td><td class="number" data-value="13.121">13.121×</td><td class="fail" data-value="15" title="alpine-419 / v2-high-range-cliff：单块大包围盒三角网压缩误差 1.13–1.16 mm">15/17 未过</td></tr>
+                  <tr><td><strong>Kimi K3.1 Pro</strong></td><td>KimiWork</td><td>high</td><td>V2</td><td class="number" data-value="6.903">6.903×</td><td class="number" data-value="6.913">6.913×</td><td class="fail" data-value="16" title="alpine-419：无保护高度场 16-bit 量化误差 1.17 mm">16/17 未过</td></tr>
+                  <tr><td><strong>GPT-6.2 Sol</strong></td><td>Codex</td><td>xhigh</td><td>V1</td><td class="number" data-value="2.359">2.359×</td><td class="number" data-value="2.881">2.881×</td><td class="number pass" data-value="102.122" title="17/17 全通过（5 图 80 对计时，两进程 2.120× / 2.123×）">2.122×</td></tr>
+                  <tr><td><strong>Kimi K3.1 Pro</strong></td><td>KimiWork</td><td>xhigh</td><td>V1</td><td class="fail" data-value="-1" title="v2-strip-1x64 与 v2-nondiv-edges：水面裁剪越界/覆盖误差">13/15 未过</td><td class="fail" data-value="-1">—</td><td class="fail" data-value="15" title="v2-strip-1x64 与 v2-nondiv-edges：水面裁剪越界/覆盖误差">15/17 未过</td></tr>
                 </tbody>
               </table>
             </div>
           </section>
-          <p id="note-v2" class="note">在 v2.0-scale 基础上叠加 260 m 高山悬崖与 60 m 非二进台地（5 张计时图 + 12 个契约用例，2 进程 × 8 轮 = 80 对）。14 份历史提交中仅以上 3 份通过全部 17/17 验收，其余 9 份过 v1.1 的提交因 Jolt 高度场量化或单块大包围盒三角网压缩误差超 1 mm 未通过；同实现对照 1.006×，参考实现 1.209×。</p>
+          <p id="note-v2" class="note">全部 13 份通过 v1.1 的提交零改动复评（240 Hz 物理刻度，2 进程 × 8 轮）。「大尺度综合」为 4 张 512–768 格常规高差大图（含碎岸密河与 1.35 m 非二进长条峡湾，15 项验收，同实现对照 1.003×，参考 1.230×）；「3图常规格距」剔除 1.35 m 峡湾看纯快路径吞吐；「含大高差」叠加 60 m / 260 m 山地悬崖（17 项验收，同实现对照 1.006×，参考 1.209×），绿字为 17/17 全通过成绩，鼠标悬停未过项可看具体原因。点击任意数值列头可切换排序。</p>
         </div>
 
         <div role="tabpanel" id="panel-v1-1" aria-labelledby="tab-v1-1" hidden="until-found">
