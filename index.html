@@ -4,44 +4,37 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="Godot 编码能力榜。基于标准集、进阶集与极限集三套私有基准的加权几何平均综合排名与采样分布可视化。">
+  <meta name="description" content="Godot 编码能力榜：3D 地形构建优化私有基准综合加速比排行与采样分布。">
   <title>Godot 编码能力榜 · 3D 地形构建优化</title>
   <style>
     :root {
       color-scheme: light;
-      --paper: #f3f6ef;
-      --paper-2: #eaf0e4;
+
+      /* 7-role restrained color tokens (low saturation, high contrast >= 4.5:1) */
+      --bg: #f6f7f4;
       --surface: #ffffff;
-      --surface-soft: #f7faf4;
-      --ink: #142b27;
-      --ink-2: #2c4741;
-      --muted: #566b64;
-      --line: #cfdcd2;
-      --line-soft: #e6eee7;
+      --surface-subtle: #f9faf8;
+      --border: #dfe5df;
+      --border-subtle: #edf1ec;
+      --text-primary: #14221f;
+      --text-secondary: #51615b;
+      --accent: #156649;
+      --destructive: #a14330;
+      --destructive-soft: #f9eeeb;
 
-      --emerald: #156649;
-      --emerald-bright: #1b825d;
-      --emerald-soft: #e7f4ee;
-      --amber: #b86f1f;
-      --amber-soft: #fbf2e6;
-      --cobalt: #2b5a8a;
-      --cobalt-soft: #ebf2f9;
-      --fail: #9a4430;
-      --fail-soft: #faeeea;
+      /* Chart series tokens (muted, colorblind-distinguishable) */
+      --chart-std: #b56d1f;
+      --chart-adv: #156649;
+      --chart-ext: #2c5b8a;
+      --tab-accent: var(--accent);
 
-      --gold: #a6781b;
-      --gold-bg: #fbf4e2;
-      --silver: #566963;
-      --silver-bg: #edf2f0;
-      --bronze: #8f5838;
-      --bronze-bg: #f8efe9;
+      /* Fixed radius tiers: card 10px, control 8px, badge 6px */
+      --r-card: 10px;
+      --r-control: 8px;
+      --r-badge: 6px;
 
-      --tab-accent: var(--emerald);
-      --radius-lg: .85rem;
-      --radius-md: .55rem;
-      --radius-sm: .35rem;
-      --shadow-card: 0 1px 2px rgb(20 43 39 / .04), 0 14px 34px -16px rgb(20 43 39 / .11);
-      --shadow-float: 0 14px 36px -8px rgb(20 43 39 / .22), 0 2px 6px rgb(20 43 39 / .08);
+      /* Shadow strictly reserved for floating overlay only */
+      --shadow-popover: 0 8px 24px -4px rgb(20 34 31 / .14), 0 2px 6px rgb(20 34 31 / .06);
 
       --sans: "Inter", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
       --mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, Consolas, "Liberation Mono", monospace;
@@ -51,238 +44,105 @@
 
     body {
       margin: 0;
-      background:
-        radial-gradient(ellipse 90% 420px at 50% -110px, rgb(21 102 73 / .08), transparent 72%),
-        var(--paper);
-      color: var(--ink);
-      font: 1rem/1.6 var(--sans);
+      background: var(--bg);
+      color: var(--text-primary);
+      font: 400 15px/1.65 var(--sans);
       -webkit-font-smoothing: antialiased;
     }
 
     .wrap {
-      width: min(100% - 2.4rem, 74rem);
+      width: min(100% - 32px, 1120px);
       margin-inline: auto;
     }
 
-    /* Masthead */
-    .mast {
-      padding: 1.25rem 0;
+    h1, h2, h3, p { margin: 0; }
+
+    /* Compact Page Header: leaderboard is the protagonist, zero bloat above the fold */
+    .page-header {
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       justify-content: space-between;
-      gap: 1rem;
-      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+      gap: 12px 24px;
+      padding: 28px 0 20px;
     }
-    .brand {
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .title-row {
       display: flex;
       align-items: center;
-      gap: .75rem;
-      color: var(--ink);
-      font: 650 .92rem var(--mono);
-      letter-spacing: .03em;
+      gap: 10px;
     }
     .mark {
-      width: 1.15rem;
-      height: 1.15rem;
-      background: var(--emerald);
-      border-radius: 4px;
-      box-shadow: inset -5px -5px 0 #7ac093;
-      transform: rotate(-8deg);
+      width: 14px;
+      height: 14px;
+      background: var(--accent);
+      border-radius: 3px;
+      box-shadow: inset -4px -4px 0 #7ec096;
       flex: none;
     }
-    .mast-right {
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: 0;
+      color: var(--text-primary);
+    }
+    .subtitle {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+    .header-meta {
       display: flex;
       align-items: center;
-      gap: .75rem;
+      gap: 16px;
       flex-wrap: wrap;
+      font: 500 13px/1.4 var(--mono);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
     }
-    .mast-chip {
-      padding: .22rem .62rem;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      color: var(--muted);
-      font: 500 .78rem var(--mono);
-    }
-
-    /* Hero */
-    .hero {
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, .75fr);
-      align-items: center;
-      gap: 2rem;
-      padding: 2.5rem 0 1.85rem;
-    }
-    h1, h2, h3, p { margin: 0; }
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: .45rem;
-      margin-bottom: .65rem;
-      color: var(--emerald);
-      font: 600 .8rem var(--mono);
-      letter-spacing: .06em;
-      text-transform: uppercase;
-    }
-    .eyebrow::before {
-      content: "";
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 0 4px rgb(21 102 73 / .14);
-    }
-    h1 {
-      font-size: clamp(2.15rem, 4.6vw, 3.85rem);
-      font-weight: 760;
-      line-height: 1.09;
-      letter-spacing: -.045em;
-      color: var(--ink);
-    }
-    .task {
-      color: var(--muted);
-      margin-top: .75rem;
-      font-size: clamp(.98rem, 1.4vw, 1.12rem);
-      max-width: 56ch;
-      text-wrap: pretty;
-    }
-    .topo-art {
-      width: 100%;
-      height: 7.8rem;
-      display: block;
-      mask-image: linear-gradient(100deg, transparent, #000 18%, #000 84%, transparent);
+    .header-meta strong {
+      color: var(--text-primary);
+      font-weight: 600;
     }
 
-    /* KPI Highlight Strip */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: .85rem;
-      margin-bottom: 1.45rem;
-    }
-    .kpi {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-md);
-      padding: .9rem 1.05rem;
-      box-shadow: 0 1px 2px rgb(20 43 39 / .03);
+    /* Main Stack (4pt scale, 24px section rhythm) */
+    main {
       display: flex;
       flex-direction: column;
-      gap: .18rem;
-    }
-    .kpi.kpi-lead {
-      background: linear-gradient(140deg, #ffffff 45%, #eef7f2 100%);
-      border-color: #b7d5c6;
-    }
-    .kpi-label {
-      font: 500 .78rem var(--mono);
-      color: var(--muted);
-    }
-    .kpi-value {
-      font: 700 1.48rem/1.2 var(--mono);
-      font-variant-numeric: tabular-nums;
-      color: var(--ink);
-      letter-spacing: -.02em;
-    }
-    .kpi.kpi-lead .kpi-value { color: var(--emerald); }
-    .kpi-sub {
-      font: 500 .78rem/1.3 var(--sans);
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      gap: 24px;
+      padding-bottom: 56px;
     }
 
-    /* Main panels */
-    main { padding-bottom: 3.75rem; display: grid; gap: 1.35rem; }
+    /* Flat hairline-bordered panel (no heavy card shadows) */
     .panel {
       background: var(--surface);
-      border: 1px solid var(--line);
-      border-top: 3px solid var(--emerald);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-card);
       overflow: hidden;
     }
 
-    .panel-head {
+    /* Unified Top Toolbar: Suite Tabs left + Prompt Version Filter right */
+    .toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: .85rem;
-      padding: 1.15rem 1.4rem .95rem;
-    }
-    .heading-left {
-      display: flex;
-      flex-direction: column;
-      gap: .15rem;
-    }
-    .heading-row {
-      display: flex;
-      align-items: baseline;
-      gap: .65rem;
-      flex-wrap: wrap;
-    }
-    h2 {
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: -.015em;
-    }
-    .version-tag {
-      color: var(--muted);
-      font: 500 .8rem var(--mono);
-    }
-    .panel-desc {
-      font-size: .86rem;
-      color: var(--muted);
-    }
-
-    /* Global Version Filter Pills */
-    .filters {
-      display: inline-flex;
-      gap: .25rem;
-      padding: .22rem;
-      background: var(--paper-2);
-      border: 1px solid var(--line-soft);
-      border-radius: .5rem;
-    }
-    .filter-btn {
-      min-height: 32px;
-      padding: .22rem .72rem;
-      border: 0;
-      border-radius: .36rem;
-      background: transparent;
-      color: var(--muted);
-      font: 550 .82rem var(--mono);
-      cursor: pointer;
-      transition: color .15s, background-color .15s;
-    }
-    .filter-btn:hover { color: var(--ink); }
-    .filter-btn[aria-pressed="true"] {
+      gap: 12px 16px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--border);
       background: var(--surface);
-      color: var(--emerald);
-      box-shadow: 0 1px 3px rgb(20 43 39 / .12);
-    }
-    .filter-btn:focus-visible {
-      outline: 2px solid var(--emerald);
-      outline-offset: 1px;
     }
 
     /* Suite Tablist (modern-web-guidance: tabs + anchor-positioning-tab-underline) */
-    .suite-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 0 1.4rem;
-      border-block: 1px solid var(--line-soft);
-      background: var(--surface-soft);
-    }
     .suite-tabs {
       position: relative;
       display: flex;
       align-items: stretch;
-      gap: .25rem;
+      gap: 4px;
       overflow-x: auto;
       scrollbar-width: none;
       scroll-snap-type: inline proximity;
@@ -295,12 +155,12 @@
       inset-block-end: 0;
       inset-inline-start: anchor(self-start);
       inset-inline-end: anchor(self-end);
-      border-block-end: 2.5px solid var(--tab-accent);
+      border-block-end: 2px solid var(--tab-accent);
       pointer-events: none;
     }
     @media (prefers-reduced-motion: no-preference) {
       .suite-tabs::before {
-        transition: inset .22s cubic-bezier(.22, 1, .36, 1), border-color .18s;
+        transition: inset 180ms cubic-bezier(.4, 0, .2, 1), border-color 150ms;
       }
     }
     .suite-tab {
@@ -309,17 +169,18 @@
       scroll-snap-align: start;
       display: inline-flex;
       align-items: center;
-      gap: .45rem;
-      padding: .75rem .9rem;
+      gap: 6px;
+      height: 48px;
+      padding: 0 12px;
       border: 0;
       background: transparent;
-      color: var(--muted);
-      font: 550 .88rem/1.2 var(--sans);
+      color: var(--text-secondary);
+      font: 500 14px/1 var(--sans);
       cursor: pointer;
       white-space: nowrap;
-      transition: color .15s;
+      transition: color 140ms;
     }
-    .suite-tab:hover { color: var(--ink); }
+    .suite-tab:hover { color: var(--text-primary); }
     .suite-tab[aria-selected="true"] {
       color: var(--tab-accent);
       anchor-name: --active-suite-tab;
@@ -327,7 +188,7 @@
     .suite-tab:focus-visible {
       outline: 2px solid var(--tab-accent);
       outline-offset: -3px;
-      border-radius: .3rem;
+      border-radius: 4px;
     }
     .tab-dot {
       width: 7px;
@@ -336,47 +197,81 @@
       flex: none;
     }
     .tab-weight {
-      font: 500 .74rem var(--mono);
-      color: var(--muted);
-      opacity: .85;
+      font: 400 12px/1 var(--mono);
+      color: var(--text-secondary);
     }
     @supports not (position-anchor: --active-suite-tab) {
       .suite-tabs::before { content: none; }
       .suite-tab[aria-selected="true"] {
-        border-block-end: 2.5px solid var(--tab-accent);
+        border-block-end: 2px solid var(--tab-accent);
       }
     }
 
-    /* Chart Legend Strip */
-    .chart-meta {
+    /* Version Segmented Filter */
+    .filters {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r-control);
+      flex: none;
+    }
+    .filter-btn {
+      height: 28px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text-secondary);
+      font: 500 13px/1 var(--mono);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 140ms, background-color 140ms;
+    }
+    .filter-btn:hover { color: var(--text-primary); }
+    .filter-btn[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--text-primary);
+      box-shadow: 0 1px 2px rgb(20 34 31 / .08);
+    }
+    .filter-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    /* Slim Chart Legend Subbar */
+    .chart-subbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: .65rem 1.25rem;
-      padding: .75rem 1.4rem;
-      font-size: .8rem;
-      color: var(--muted);
-      border-bottom: 1px solid var(--line-soft);
+      gap: 8px 16px;
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--surface-subtle);
+      font-size: 13px;
+      color: var(--text-secondary);
     }
     .legend {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: .5rem 1.05rem;
+      gap: 6px 16px;
     }
     .lg-item {
       display: inline-flex;
       align-items: center;
-      gap: .38rem;
+      gap: 6px;
       white-space: nowrap;
     }
     .lg-bar {
-      width: 18px;
-      height: 9px;
-      border-radius: 2px 3px 3px 2px;
-      border-right: 2.5px solid var(--tab-accent);
-      background: color-mix(in srgb, var(--tab-accent) 20%, transparent);
+      width: 16px;
+      height: 8px;
+      border-radius: 2px;
+      border-right: 2px solid var(--tab-accent);
+      background: color-mix(in srgb, var(--tab-accent) 16%, transparent);
     }
     .lg-dot {
       width: 8px;
@@ -385,128 +280,120 @@
       flex: none;
     }
     .lg-dot.hollow {
-      background: white;
-      border: 2px solid var(--fail);
+      background: var(--surface);
+      border: 2px solid var(--destructive);
     }
     .lg-whisker {
-      width: 16px;
-      height: 2px;
-      background: color-mix(in srgb, var(--tab-accent) 48%, transparent);
-      border-radius: 1px;
+      width: 14px;
+      height: 1.5px;
+      background: color-mix(in srgb, var(--tab-accent) 45%, transparent);
     }
     .lg-base {
       width: 0;
       height: 12px;
-      border-left: 1.5px dashed #82968d;
+      border-left: 1px dashed #8a9b94;
     }
-    .chart-hint {
-      font: 500 .77rem var(--mono);
-      color: var(--muted);
+    .scope-count {
+      font: 500 13px/1.4 var(--mono);
+      color: var(--text-secondary);
+      white-space: nowrap;
     }
 
-    /* Distribution Chart */
+    /* Bar + Scatter Leaderboard Plot */
     .chart-wrap {
-      padding: .65rem 1.4rem 1.2rem;
+      padding: 8px 20px 16px;
     }
     .axis-row {
       display: grid;
-      grid-template-columns: 14.5rem minmax(0, 1fr) 5.8rem;
+      grid-template-columns: 236px minmax(0, 1fr) 92px;
       align-items: end;
-      gap: .95rem;
-      padding-bottom: .4rem;
-      margin-bottom: .25rem;
-      border-bottom: 1px solid var(--line-soft);
+      gap: 16px;
+      padding: 4px 0 8px;
+      border-bottom: 1px solid var(--border-subtle);
     }
-    .axis-label-left {
-      font: 500 .75rem var(--mono);
-      color: var(--muted);
+    .axis-label-left, .axis-label-right {
+      font: 500 12px/1 var(--sans);
+      color: var(--text-secondary);
     }
-    .axis-label-right {
-      text-align: right;
-      font: 500 .75rem var(--mono);
-      color: var(--muted);
-    }
+    .axis-label-right { text-align: right; }
     .axis-track {
       position: relative;
-      height: 1.25rem;
+      height: 16px;
     }
     .axis-tick {
       position: absolute;
       bottom: 0;
       transform: translateX(-50%);
-      font: 500 .73rem/1 var(--mono);
+      font: 500 12px/1 var(--mono);
       font-variant-numeric: tabular-nums;
-      color: var(--muted);
+      color: var(--text-secondary);
       white-space: nowrap;
     }
-    .axis-tick.is-zero { transform: none; }
     .axis-tick.is-max { transform: translateX(-100%); }
-    .axis-tick.is-base { color: var(--ink-2); font-weight: 600; }
+    .axis-tick.is-base { color: var(--text-primary); }
 
     .chart-rows {
       display: flex;
       flex-direction: column;
-      gap: 2px;
     }
     .chart-divider {
       display: flex;
       align-items: center;
-      gap: .65rem;
-      margin: .55rem 0 .25rem;
-      font: 550 .74rem var(--mono);
-      color: var(--fail);
+      gap: 10px;
+      margin: 10px 0 4px;
+      font: 500 13px/1.3 var(--sans);
+      color: var(--destructive);
     }
     .chart-divider::before, .chart-divider::after {
       content: "";
       height: 1px;
       flex: 1;
-      background: #efd9d3;
+      background: #eedbd6;
     }
-    .chart-divider::before { flex: 0 0 1.4rem; }
+    .chart-divider::before { flex: 0 0 16px; }
 
     .chart-row {
       display: grid;
-      grid-template-columns: 14.5rem minmax(0, 1fr) 5.8rem;
+      grid-template-columns: 236px minmax(0, 1fr) 92px;
       align-items: center;
-      gap: .95rem;
-      padding: .34rem .45rem;
-      margin-inline: -.45rem;
-      border-radius: var(--radius-sm);
+      gap: 16px;
+      min-height: 44px;
+      padding: 4px 8px;
+      margin-inline: -8px;
+      border-radius: 6px;
       cursor: default;
-      transition: background-color .14s;
+      transition: background-color 120ms;
+    }
+    .chart-row + .chart-row {
+      border-top: 1px solid #f2f5f1;
     }
     .chart-row:hover, .chart-row:focus-visible {
-      background: #f3f7f2;
+      background: var(--surface-subtle);
       outline: none;
     }
     .chart-row:focus-visible {
       box-shadow: inset 0 0 0 1.5px var(--tab-accent);
     }
-    .chart-row.is-failed { opacity: .82; }
+    .chart-row.is-failed { opacity: .85; }
 
     .row-info {
       display: flex;
       align-items: center;
-      gap: .55rem;
+      gap: 10px;
       min-width: 0;
     }
-    .rank-pill {
-      display: inline-grid;
-      place-items: center;
-      min-width: 1.6rem;
-      height: 1.5rem;
-      padding-inline: .28rem;
-      border-radius: .35rem;
-      font: 600 .78rem/1 var(--mono);
+    .row-rank {
+      width: 24px;
+      text-align: right;
+      font: 500 13px/1 var(--mono);
       font-variant-numeric: tabular-nums;
-      color: var(--muted);
-      background: transparent;
+      color: var(--text-secondary);
       flex: none;
     }
-    .rank-1 .rank-pill, .rank-pill.r1 { background: var(--gold-bg); color: var(--gold); }
-    .rank-2 .rank-pill, .rank-pill.r2 { background: var(--silver-bg); color: var(--silver); }
-    .rank-3 .rank-pill, .rank-pill.r3 { background: var(--bronze-bg); color: var(--bronze); }
-
+    .row-rank.is-top {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
     .row-text {
       min-width: 0;
       flex: 1;
@@ -514,57 +401,62 @@
     .row-name-line {
       display: flex;
       align-items: center;
-      gap: .38rem;
+      gap: 6px;
       min-width: 0;
     }
     .row-name {
-      font-size: .89rem;
-      font-weight: 650;
-      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--text-primary);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .row-meta {
       display: block;
-      font: 500 .72rem/1.2 var(--mono);
-      color: var(--muted);
+      margin-top: 1px;
+      font: 400 12px/1.3 var(--mono);
+      color: var(--text-secondary);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    /* Prompt version badge */
-    .pv-badge {
+    /* Restrained monochrome version tag (zero rainbow badge rain) */
+    .pv-tag {
       display: inline-block;
-      padding: .06rem .34rem;
-      border-radius: .24rem;
-      font: 600 .68rem/1.35 var(--mono);
+      padding: 1px 6px;
+      border: 1px solid var(--border);
+      border-radius: var(--r-badge);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font: 500 11px/1.45 var(--mono);
       flex: none;
-      letter-spacing: .01em;
     }
-    .pv-v21 { background: var(--emerald-soft); color: var(--emerald); }
-    .pv-v2 { background: #ebf0f5; color: #36526d; }
-    .pv-v1 { background: #f2efe9; color: #6e5c44; }
+    .pv-tag.is-latest {
+      border-color: #bfd6ca;
+      background: #eef6f1;
+      color: var(--accent);
+    }
 
-    /* Track with Bar + Beeswarm Dots */
+    /* Flat Bar + Beeswarm Dots Track */
     .track {
       position: relative;
-      height: 36px;
-      border-radius: 4px;
+      height: 32px;
       overflow: visible;
     }
     .grid-line {
       position: absolute;
-      top: -4px;
-      bottom: -4px;
+      top: -6px;
+      bottom: -6px;
       width: 1px;
-      background: #edf2eb;
+      background: #f0f3ef;
       pointer-events: none;
     }
     .grid-line.is-base {
       width: 0;
-      border-left: 1.5px dashed #93a79e;
+      border-left: 1px dashed #93a49d;
       background: none;
       z-index: 1;
     }
@@ -573,30 +465,25 @@
       position: absolute;
       left: 0;
       top: 50%;
-      height: 22px;
-      border-radius: 3px 6px 6px 3px;
+      height: 20px;
+      border-radius: 2px 4px 4px 2px;
       transform: translateY(-50%);
-      background: linear-gradient(90deg,
-        color-mix(in srgb, var(--bar-color) 11%, transparent) 0%,
-        color-mix(in srgb, var(--bar-color) 26%, transparent) 100%);
-      border-right: 2.5px solid var(--bar-color);
+      background: color-mix(in srgb, var(--bar-color) 14%, transparent);
+      border-right: 2px solid var(--bar-color);
       pointer-events: none;
       z-index: 2;
     }
     .chart-row:hover .bar-fill {
-      background: linear-gradient(90deg,
-        color-mix(in srgb, var(--bar-color) 16%, transparent) 0%,
-        color-mix(in srgb, var(--bar-color) 34%, transparent) 100%);
+      background: color-mix(in srgb, var(--bar-color) 21%, transparent);
     }
     .bar-fill.is-fail-bar {
-      height: 18px;
-      background: var(--fail-soft);
-      border-right: 2px solid var(--fail);
-      border-radius: 3px;
+      height: 16px;
+      background: var(--destructive-soft);
+      border-right: 2px solid var(--destructive);
     }
     @media (prefers-reduced-motion: no-preference) {
       .bar-fill {
-        transition: width .35s cubic-bezier(.22, 1, .36, 1), background-color .16s;
+        transition: width 260ms cubic-bezier(.4, 0, .2, 1), background-color 140ms;
       }
     }
 
@@ -605,8 +492,7 @@
       top: 50%;
       height: 1.5px;
       transform: translateY(-50%);
-      background: color-mix(in srgb, var(--bar-color) 42%, transparent);
-      border-radius: 1px;
+      background: color-mix(in srgb, var(--bar-color) 40%, transparent);
       pointer-events: none;
       z-index: 3;
     }
@@ -615,8 +501,8 @@
       position: absolute;
       top: 50%;
       left: var(--x);
-      width: 6.4px;
-      height: 6.4px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: var(--dot-color);
       opacity: .66;
@@ -626,32 +512,31 @@
       box-shadow: 0 0 0 1px rgb(255 255 255 / .65);
     }
     .chart-row:hover .dot {
-      opacity: .88;
+      opacity: .92;
       transform: translate(-50%, calc(-50% + var(--y, 0px))) scale(1.16);
     }
     .dot.suite-dot {
-      width: 9.5px;
-      height: 9.5px;
+      width: 9px;
+      height: 9px;
       opacity: .96;
-      box-shadow: 0 0 0 2px #ffffff, 0 1px 3px rgb(20 43 39 / .22);
+      box-shadow: 0 0 0 2px #ffffff;
       z-index: 5;
     }
     .chart-row:hover .dot.suite-dot {
       opacity: 1;
-      transform: translate(-50%, calc(-50% + var(--y, 0px))) scale(1.22);
+      transform: translate(-50%, calc(-50% + var(--y, 0px))) scale(1.2);
     }
     .dot.suite-dot.is-fail-dot {
-      width: 8.5px;
-      height: 8.5px;
+      width: 8px;
+      height: 8px;
       background: #ffffff;
-      border: 2px solid var(--fail);
+      border: 2px solid var(--destructive);
       box-shadow: 0 0 0 1.5px #ffffff;
-      opacity: .92;
       z-index: 4;
     }
     @media (prefers-reduced-motion: no-preference) {
       .dot {
-        transition: transform .18s cubic-bezier(.22, 1, .36, 1), opacity .16s;
+        transition: transform 160ms cubic-bezier(.4, 0, .2, 1), opacity 140ms;
       }
     }
 
@@ -659,11 +544,11 @@
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
-      padding: .1rem .45rem;
-      border-radius: .28rem;
-      background: var(--fail-soft);
-      color: var(--fail);
-      font: 600 .73rem/1.3 var(--mono);
+      padding: 2px 8px;
+      border-radius: var(--r-badge);
+      background: var(--destructive-soft);
+      color: var(--destructive);
+      font: 500 12px/1.3 var(--sans);
       white-space: nowrap;
       z-index: 3;
     }
@@ -674,31 +559,31 @@
     }
     .row-score-val {
       display: block;
-      font: 700 .98rem/1.15 var(--mono);
+      font: 600 15px/1.2 var(--mono);
       font-variant-numeric: tabular-nums;
-      color: var(--ink);
+      color: var(--text-primary);
     }
-    .row-score-val.is-pass { color: var(--bar-color, var(--emerald)); }
+    .row-score-val.is-pass { color: var(--bar-color, var(--accent)); }
     .row-score-sub {
       display: block;
-      margin-top: .12rem;
-      font: 500 .7rem/1.15 var(--mono);
-      color: var(--muted);
+      margin-top: 2px;
+      font: 400 12px/1.2 var(--mono);
+      color: var(--text-secondary);
+      white-space: nowrap;
     }
 
-    /* Floating Tooltip */
+    /* Floating Popover Tooltip (shadow strictly on overlay) */
     .tooltip {
       position: fixed;
       top: 0;
       left: 0;
       z-index: 50;
-      width: min(19.5rem, calc(100vw - 1.5rem));
-      padding: .85rem .95rem;
-      border-radius: .6rem;
-      background: rgb(255 255 255 / .97);
-      border: 1px solid #c3d5c9;
-      box-shadow: var(--shadow-float);
-      backdrop-filter: blur(10px);
+      width: min(304px, calc(100vw - 24px));
+      padding: 12px 14px;
+      border-radius: var(--r-control);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-popover);
       pointer-events: none;
       opacity: 0;
       visibility: hidden;
@@ -709,103 +594,123 @@
       visibility: visible;
     }
     @media (prefers-reduced-motion: no-preference) {
-      .tooltip {
-        transition: opacity .13s ease-out;
-      }
+      .tooltip { transition: opacity 120ms ease-out; }
     }
     .tt-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: .5rem;
-      margin-bottom: .15rem;
+      gap: 8px;
     }
-    .tt-name { font-weight: 700; font-size: .92rem; color: var(--ink); }
-    .tt-meta { font: 500 .74rem var(--mono); color: var(--muted); margin-bottom: .55rem; }
+    .tt-name { font-weight: 600; font-size: 14px; color: var(--text-primary); }
+    .tt-meta { font: 400 12px/1.4 var(--mono); color: var(--text-secondary); margin: 2px 0 8px; }
     .tt-main {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      padding: .45rem .6rem;
-      border-radius: .4rem;
-      background: var(--surface-soft);
-      border: 1px solid var(--line-soft);
-      margin-bottom: .55rem;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 8px;
     }
-    .tt-main-label { font-size: .78rem; color: var(--muted); }
-    .tt-main-val { font: 700 1.18rem var(--mono); font-variant-numeric: tabular-nums; color: var(--emerald); }
+    .tt-main-label { font-size: 13px; color: var(--text-secondary); }
+    .tt-main-val { font: 700 18px/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--accent); }
     .tt-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: .4rem;
+      gap: 6px;
     }
     .tt-stat {
-      padding: .38rem .45rem;
-      border-radius: .35rem;
-      background: #f5f8f3;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
     }
     .tt-stat-k {
       display: flex;
       align-items: center;
-      gap: .28rem;
-      font-size: .71rem;
-      color: var(--muted);
+      gap: 4px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
     }
     .tt-stat-v {
       display: block;
-      margin-top: .14rem;
-      font: 650 .86rem var(--mono);
+      margin-top: 2px;
+      font: 600 13px/1.2 var(--mono);
       font-variant-numeric: tabular-nums;
-      color: var(--ink);
+      color: var(--text-primary);
     }
-    .tt-stat-v.is-fail { color: var(--fail); font-size: .78rem; }
+    .tt-stat-v.is-fail { color: var(--destructive); font-family: var(--sans); font-weight: 500; }
     .tt-foot {
-      margin-top: .5rem;
-      font: 500 .71rem/1.35 var(--sans);
-      color: var(--muted);
+      margin-top: 8px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-secondary);
     }
 
-    /* Detailed Table */
+    /* Detailed Sortable Table Panel */
+    .table-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .table-head-bar h2 {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: 0;
+    }
+    .table-hint {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
     .table-scroll { overflow-x: auto; }
-    .table-scroll:focus-visible { outline: 2px solid var(--emerald); outline-offset: -2px; }
+    .table-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
     table {
       border-collapse: collapse;
       width: 100%;
-      min-width: 44rem;
-      table-layout: auto;
+      min-width: 680px;
       text-align: left;
     }
-    th, td { padding: .82rem 1.15rem; vertical-align: middle; }
-    thead { background: var(--surface-soft); border-block: 1px solid var(--line-soft); }
-    th { font-size: .86rem; font-weight: 550; color: var(--ink-2); white-space: nowrap; }
-    td { padding-block: .92rem; }
-    tbody tr { transition: background-color .14s; }
-    tbody tr:hover { background: #f6faf5; }
-    tbody tr + tr { border-top: 1px solid #edf2eb; }
+    th, td { padding: 10px 16px; vertical-align: middle; }
+    thead { background: var(--surface-subtle); border-bottom: 1px solid var(--border); }
+    th { font-size: 13px; font-weight: 500; color: var(--text-secondary); white-space: nowrap; }
+    tbody tr { transition: background-color 120ms; }
+    tbody tr:hover { background: var(--surface-subtle); }
+    tbody tr + tr { border-top: 1px solid var(--border-subtle); }
     tbody tr[hidden] { display: none; }
     td.rank, th.rank-col {
-      width: 3.4rem;
-      padding-left: 1.3rem;
-      padding-right: .45rem;
-      text-align: center;
+      width: 48px;
+      padding-left: 20px;
+      padding-right: 8px;
+      text-align: right;
+      font: 500 13px/1 var(--mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
     }
-    td.model-cell { min-width: 13.5rem; }
+    td.rank.is-top { font-weight: 700; color: var(--text-primary); }
+    td.model-cell { min-width: 200px; }
     .model-head {
       display: flex;
       align-items: center;
-      gap: .45rem;
+      gap: 8px;
     }
-    td.model-cell strong { font-weight: 660; line-height: 1.28; }
-    .meta { display: block; margin-top: .15rem; font: 500 .77rem var(--mono); color: var(--muted); }
+    td.model-cell strong { font-size: 14px; font-weight: 600; line-height: 1.3; }
+    .meta { display: block; margin-top: 2px; font: 400 12px/1.3 var(--mono); color: var(--text-secondary); }
     td.score, th.score-heading { text-align: right; }
     th.score-heading:has(> button) { padding-block: 0; }
     .sort-button {
       display: inline-flex;
       align-items: center;
       justify-content: flex-end;
-      gap: .38rem;
+      gap: 6px;
       width: 100%;
-      min-height: 46px;
+      min-height: 44px;
       padding: 0;
       border: 0;
       background: transparent;
@@ -814,103 +719,75 @@
       white-space: nowrap;
       cursor: pointer;
     }
-    .sort-button:hover, th[aria-sort] .sort-button { color: var(--emerald); }
-    .sort-button:focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; border-radius: 2px; }
-    .th-stack { display: inline-flex; flex-direction: column; align-items: flex-end; line-height: 1.22; }
-    .th-weight { font: 500 .72rem var(--mono); color: var(--muted); }
-    .sort-icon { display: inline-grid; gap: 2px; flex: none; }
-    .sort-icon::before, .sort-icon::after { content: ""; border-inline: 4px solid transparent; }
-    .sort-icon::before { border-bottom: 5px solid currentColor; }
-    .sort-icon::after { border-top: 5px solid currentColor; }
+    .sort-button:hover, th[aria-sort] .sort-button { color: var(--text-primary); }
+    th[aria-sort] .sort-button { font-weight: 600; }
+    .sort-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .th-stack { display: inline-flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
+    .th-weight { font: 400 12px/1.2 var(--mono); color: var(--text-secondary); }
+    .sort-icon { display: inline-grid; gap: 2px; flex: none; opacity: .55; }
+    th[aria-sort] .sort-icon { opacity: 1; color: var(--accent); }
+    .sort-icon::before, .sort-icon::after { content: ""; border-inline: 3.5px solid transparent; }
+    .sort-icon::before { border-bottom: 4.5px solid currentColor; }
+    .sort-icon::after { border-top: 4.5px solid currentColor; }
     [aria-sort="ascending"] .sort-icon::after, [aria-sort="descending"] .sort-icon::before { visibility: hidden; }
 
-    .score-wrap {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: flex-end;
-      min-width: 5.4rem;
-    }
-    .mini-bar {
-      display: block;
-      width: 100%;
-      height: 3.5px;
-      margin-top: .32rem;
-      border-radius: 999px;
-      background: #e9f0ea;
-      overflow: hidden;
-    }
-    .mini-bar > span {
-      display: block;
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #52a684, var(--emerald));
-    }
     .val {
       display: block;
-      font: 620 1.12rem/1.2 var(--mono);
+      font: 500 15px/1.25 var(--mono);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
-    .val.total { font-size: 1.24rem; font-weight: 700; }
-    .val.pass { color: var(--emerald); }
+    .val.total { font-size: 16px; font-weight: 700; }
+    .val.is-pass { color: var(--accent); }
     .sub {
       display: block;
-      margin-top: .16rem;
-      font: 500 .73rem/1.2 var(--mono);
-      color: var(--muted);
+      margin-top: 2px;
+      font: 400 12px/1.2 var(--sans);
+      color: var(--text-secondary);
       white-space: nowrap;
     }
     .fail-tag {
       display: inline-block;
-      padding: .12rem .48rem;
-      border-radius: .3rem;
-      background: var(--fail-soft);
-      color: var(--fail);
-      font: 600 .78rem/1.3 var(--mono);
+      padding: 2px 8px;
+      border-radius: var(--r-badge);
+      background: var(--destructive-soft);
+      color: var(--destructive);
+      font: 500 13px/1.3 var(--sans);
       white-space: nowrap;
     }
-    th:last-child, td:last-child { padding-right: 1.4rem; }
+    th:last-child, td:last-child { padding-right: 20px; }
 
-    /* Explain cards */
-    .explain {
+    /* Quiet Metadata Footer (Level 5, hairline separated — zero heavy competing cards) */
+    .methodology {
       display: grid;
-      grid-template-columns: 1.05fr 1fr;
-      gap: 1rem;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text-secondary);
     }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
-      padding: 1.2rem 1.35rem;
-      font-size: .89rem;
-      color: var(--muted);
-      box-shadow: 0 1px 2px rgb(20 43 39 / .03);
+    .methodology h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
     }
-    .card h3 {
-      font-size: .96rem;
-      font-weight: 700;
-      color: var(--ink);
-      margin-bottom: .55rem;
-    }
-    .card ul { margin: 0; padding-left: 1.15rem; }
-    .card li + li { margin-top: .36rem; }
+    .methodology ul { margin: 0; padding-left: 18px; }
+    .methodology li + li { margin-top: 4px; }
     .formula {
-      margin: .5rem 0 .6rem;
-      padding: .58rem .8rem;
-      border-radius: .45rem;
-      background: var(--surface-soft);
-      border: 1px solid var(--line-soft);
-      color: var(--ink);
-      font: 550 .84rem/1.5 var(--mono);
+      margin: 8px 0;
+      padding: 8px 12px;
+      border-radius: var(--r-badge);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font: 500 13px/1.5 var(--mono);
     }
-    .note-box {
-      margin-top: .65rem;
-      padding: .55rem .75rem;
-      border-left: 3px solid #9cc4b1;
-      border-radius: 0 .35rem .35rem 0;
-      background: #f5faf7;
-      font-size: .83rem;
-      color: var(--ink-2);
+    .scale-note {
+      margin-top: 8px;
+      color: var(--text-secondary);
     }
 
     .sr-only {
@@ -923,109 +800,77 @@
     }
 
     @media (max-width: 960px) {
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .axis-row, .chart-row { grid-template-columns: 12rem minmax(0, 1fr) 5.1rem; gap: .65rem; }
+      .axis-row, .chart-row { grid-template-columns: 196px minmax(0, 1fr) 84px; gap: 12px; }
     }
     @media (max-width: 780px) {
-      .hero { grid-template-columns: 1fr; padding: 2rem 0 1.45rem; }
-      .topo-art { display: none; }
-      .explain { grid-template-columns: 1fr; }
+      .toolbar { flex-wrap: wrap; padding: 0 16px 10px; }
+      .suite-tabs { width: 100%; border-bottom: 1px solid var(--border-subtle); }
+      .methodology { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
-      .wrap { width: calc(100% - 1.4rem); }
-      .mast-chip { display: none; }
-      .panel-head, .suite-bar, .chart-meta, .chart-wrap { padding-inline: .95rem; }
+      .wrap { width: calc(100% - 20px); }
+      .page-header { padding: 20px 0 14px; }
+      h1 { font-size: 24px; }
+      .chart-subbar, .chart-wrap, .table-head-bar { padding-inline: 14px; }
       .axis-row { display: none; }
       .chart-row {
         grid-template-columns: minmax(0, 1fr) auto;
         grid-template-rows: auto auto;
-        gap: .28rem .5rem;
-        padding: .5rem .4rem;
-        border-bottom: 1px solid var(--line-soft);
+        gap: 4px 8px;
+        padding: 8px 4px;
       }
       .row-info { grid-column: 1; grid-row: 1; }
       .row-score { grid-column: 2; grid-row: 1; }
-      .track { grid-column: 1 / -1; grid-row: 2; height: 30px; }
-      th, td { padding: .72rem .55rem; }
-      td.rank, th.rank-col { padding-left: .6rem; width: 2.4rem; }
-      th:last-child, td:last-child { padding-right: .75rem; }
-      .val { font-size: 1rem; }
-      .val.total { font-size: 1.1rem; }
+      .track { grid-column: 1 / -1; grid-row: 2; height: 28px; }
+      th, td { padding: 10px 10px; }
+      td.rank, th.rank-col { padding-left: 12px; width: 36px; }
+      th:last-child, td:last-child { padding-right: 14px; }
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <header class="mast">
-      <div class="brand"><span aria-hidden="true" class="mark"></span>Godot Bench</div>
-      <div class="mast-right">
-        <span class="mast-chip">3D 地形构建优化</span>
-        <span class="mast-chip">三套私有基准</span>
+    <header class="page-header">
+      <div class="title-block">
+        <div class="title-row">
+          <span aria-hidden="true" class="mark"></span>
+          <h1>Godot 编码能力榜</h1>
+        </div>
+        <p class="subtitle">3D 地形构建优化私有基准 · 柱高为综合加速比，散点为同集多场景采样分布</p>
+      </div>
+      <div class="header-meta" aria-label="基准对照参考">
+        <span>基线 <strong>1.000×</strong></span>
+        <span>同实现对照 <strong>1.004×</strong></span>
+        <span>参考实现 <strong>1.222×</strong></span>
       </div>
     </header>
-
-    <section class="hero" aria-label="榜单概览">
-      <div>
-        <div class="eyebrow">Terrain Build Optimization Benchmark</div>
-        <h1>Godot 编码能力榜</h1>
-        <p class="task">面向 Godot 3D 地形构建的私有性能与正确性基准。柱高呈现综合加速比，散点呈现同一基准集下的多场景采样分布。</p>
-      </div>
-      <svg class="topo-art" viewBox="0 0 360 132" fill="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="topoGrad" x1="0" y1="0" x2="360" y2="132" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#156649" stop-opacity=".18"/>
-            <stop offset="55%" stop-color="#1b825d" stop-opacity=".46"/>
-            <stop offset="100%" stop-color="#2b5a8a" stop-opacity=".22"/>
-          </linearGradient>
-        </defs>
-        <path d="M-12 122C38 82 96 108 158 64C212 25 278 44 372 10" stroke="url(#topoGrad)" stroke-width="1.4"/>
-        <path d="M-8 104C48 64 108 92 168 48C222 10 286 30 374 -2" stroke="url(#topoGrad)" stroke-width="1.35"/>
-        <path d="M-4 86C58 48 118 76 178 34C230 -2 292 18 372 -12" stroke="url(#topoGrad)" stroke-width="1.2"/>
-        <path d="M12 132C68 96 122 118 184 78C236 44 294 60 370 28" stroke="url(#topoGrad)" stroke-width="1.3"/>
-        <path d="M46 136C98 106 146 124 206 90C256 62 308 74 372 48" stroke="url(#topoGrad)" stroke-width="1.15"/>
-        <path d="M88 138C136 116 178 128 232 102C278 80 322 88 374 68" stroke="url(#topoGrad)" stroke-width="1.0"/>
-        <circle cx="176" cy="54" r="4" fill="#156649"/>
-        <circle cx="176" cy="54" r="9" stroke="#156649" stroke-opacity=".25" stroke-width="1.5"/>
-        <circle cx="268" cy="36" r="3" fill="#2b5a8a"/>
-        <circle cx="94" cy="84" r="3" fill="#b86f1f"/>
-      </svg>
-    </section>
-
-    <section class="kpi-grid" aria-label="关键指标摘要">
-      <div class="kpi kpi-lead">
-        <span class="kpi-label">当前榜首</span>
-        <span class="kpi-value" id="kpi-lead-val">13.516×</span>
-        <span class="kpi-sub" id="kpi-lead-sub">Gemini 4 Neon · V2.1</span>
-      </div>
-      <div class="kpi">
-        <span class="kpi-label">全套通过</span>
-        <span class="kpi-value" id="kpi-pass-val">12 / 24</span>
-        <span class="kpi-sub" id="kpi-pass-sub">三套私有验收全部零失败</span>
-      </div>
-      <div class="kpi">
-        <span class="kpi-label">最高单套加速</span>
-        <span class="kpi-value" id="kpi-peak-val">16.167×</span>
-        <span class="kpi-sub" id="kpi-peak-sub">进阶集 · 极限集最高 13.402×</span>
-      </div>
-      <div class="kpi">
-        <span class="kpi-label">对照基线</span>
-        <span class="kpi-value">1.004×</span>
-        <span class="kpi-sub">同实现对照 · 参考实现 1.222×</span>
-      </div>
-    </section>
 
     <div id="live-status" class="sr-only" role="status"></div>
 
     <main>
-      <!-- Flagship Panel 1: Interactive Bar + Scatter Distribution Chart -->
-      <section class="panel" aria-labelledby="chart-heading">
-        <div class="panel-head">
-          <div class="heading-left">
-            <div class="heading-row">
-              <h2 id="chart-heading">性能分布图</h2>
-              <span class="version-tag" id="chart-scope-tag">全部提交 · 24 份</span>
-            </div>
-            <p class="panel-desc" id="chart-desc">每根横柱代表加权综合加速，散点标注该提交在三套私有基准上的分项实测表现。</p>
+      <!-- Primary Leaderboard: Bar + Beeswarm Distribution -->
+      <section class="panel" aria-labelledby="tab-total">
+        <div class="toolbar">
+          <div class="suite-tabs" id="suite-tabs" role="tablist" focusgroup="tablist nomemory" aria-label="按测试集切换排行榜">
+            <button type="button" class="suite-tab" id="tab-total" role="tab" data-suite="total" aria-selected="true" focusgroupstart>
+              <span class="tab-dot" style="background:var(--accent)"></span>
+              <span>综合总榜</span>
+            </button>
+            <button type="button" class="suite-tab" id="tab-std" role="tab" data-suite="std" aria-selected="false" tabindex="-1">
+              <span class="tab-dot" style="background:var(--chart-std)"></span>
+              <span>标准集</span>
+              <span class="tab-weight">20%</span>
+            </button>
+            <button type="button" class="suite-tab" id="tab-adv" role="tab" data-suite="adv" aria-selected="false" tabindex="-1">
+              <span class="tab-dot" style="background:var(--chart-adv)"></span>
+              <span>进阶集</span>
+              <span class="tab-weight">40%</span>
+            </button>
+            <button type="button" class="suite-tab" id="tab-ext" role="tab" data-suite="ext" aria-selected="false" tabindex="-1">
+              <span class="tab-dot" style="background:var(--chart-ext)"></span>
+              <span>极限集</span>
+              <span class="tab-weight">40%</span>
+            </button>
           </div>
           <div class="filters" role="group" aria-label="按题面版本筛选">
             <button type="button" class="filter-btn" data-filter="ALL" aria-pressed="true">全部</button>
@@ -1035,39 +880,14 @@
           </div>
         </div>
 
-        <div class="suite-bar">
-          <div class="suite-tabs" id="suite-tabs" role="tablist" focusgroup="tablist nomemory" aria-label="按测试集切换分布图">
-            <button type="button" class="suite-tab" id="tab-total" role="tab" data-suite="total" aria-selected="true" focusgroupstart>
-              <span class="tab-dot" style="background:var(--emerald)"></span>
-              <span>综合总览</span>
-              <span class="tab-weight">加权</span>
-            </button>
-            <button type="button" class="suite-tab" id="tab-std" role="tab" data-suite="std" aria-selected="false" tabindex="-1">
-              <span class="tab-dot" style="background:var(--amber)"></span>
-              <span>标准集</span>
-              <span class="tab-weight">20%</span>
-            </button>
-            <button type="button" class="suite-tab" id="tab-adv" role="tab" data-suite="adv" aria-selected="false" tabindex="-1">
-              <span class="tab-dot" style="background:var(--emerald)"></span>
-              <span>进阶集</span>
-              <span class="tab-weight">40%</span>
-            </button>
-            <button type="button" class="suite-tab" id="tab-ext" role="tab" data-suite="ext" aria-selected="false" tabindex="-1">
-              <span class="tab-dot" style="background:var(--cobalt)"></span>
-              <span>极限集</span>
-              <span class="tab-weight">40%</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="chart-meta">
+        <div class="chart-subbar">
           <div class="legend" id="chart-legend"></div>
-          <span class="chart-hint" id="chart-hint">悬停或聚焦任意行查看采样分布</span>
+          <span class="scope-count" id="chart-scope-tag">共 24 份提交</span>
         </div>
 
         <div class="chart-wrap" id="chart-panel" role="tabpanel" aria-labelledby="tab-total">
           <div class="axis-row" aria-hidden="true">
-            <span class="axis-label-left">模型 / 题面</span>
+            <span class="axis-label-left">模型 / 平台</span>
             <div class="axis-track" id="axis-ticks"></div>
             <span class="axis-label-right" id="axis-right-label">综合加速</span>
           </div>
@@ -1075,18 +895,13 @@
         </div>
       </section>
 
-      <!-- Panel 2: Sortable Detailed Leaderboard Table -->
+      <!-- Full Sortable Score Table -->
       <section class="panel" aria-labelledby="scores-heading">
-        <div class="panel-head">
-          <div class="heading-left">
-            <div class="heading-row">
-              <h2 id="scores-heading">完整数值榜单</h2>
-              <span class="version-tag">点击列头可切换排序</span>
-            </div>
-            <p class="panel-desc">所有分项成绩均在通过该套全部正确性验收后计时；未通过分项按基线 1.0× 计入总分。</p>
-          </div>
+        <div class="table-head-bar">
+          <h2 id="scores-heading">分项数值明细</h2>
+          <span class="table-hint">点击数值列头可切换升降序</span>
         </div>
-        <div class="table-scroll" role="region" aria-labelledby="scores-heading" tabindex="0">
+        <div class="table-scroll" tabindex="0">
           <table id="leaderboard" aria-labelledby="scores-heading" aria-describedby="scoring-formula">
             <thead>
               <tr>
@@ -1100,74 +915,72 @@
                 </th>
                 <th scope="col" class="score-heading" data-type="number">
                   <button type="button" class="sort-button" commandfor="leaderboard" command="--sort">
-                    <span class="th-stack"><span>标准集</span><span class="th-weight">权重 20%</span></span>
+                    <span class="th-stack"><span>标准集</span><span class="th-weight">20%</span></span>
                     <span class="sort-icon" aria-hidden="true"></span>
                   </button>
                 </th>
                 <th scope="col" class="score-heading" data-type="number">
                   <button type="button" class="sort-button" commandfor="leaderboard" command="--sort">
-                    <span class="th-stack"><span>进阶集</span><span class="th-weight">权重 40%</span></span>
+                    <span class="th-stack"><span>进阶集</span><span class="th-weight">40%</span></span>
                     <span class="sort-icon" aria-hidden="true"></span>
                   </button>
                 </th>
                 <th scope="col" class="score-heading" data-type="number">
                   <button type="button" class="sort-button" commandfor="leaderboard" command="--sort">
-                    <span class="th-stack"><span>极限集</span><span class="th-weight">权重 40%</span></span>
+                    <span class="th-stack"><span>极限集</span><span class="th-weight">40%</span></span>
                     <span class="sort-icon" aria-hidden="true"></span>
                   </button>
                 </th>
               </tr>
             </thead>
             <tbody>
-              <tr data-id="m1" data-prompt="V2.1"><td class="rank rank-1"><span class="rank-pill">1</span></td><td class="model-cell"><div class="model-head"><strong>Gemini 4 Neon</strong><span class="pv-badge pv-v21">V2.1</span></div><span class="meta">Antigravity · xhigh</span></td><td class="score score-total" data-value="13.516447"><div class="score-wrap"><span class="val total pass">13.516×</span><span class="sub">全套通过</span><span class="mini-bar" aria-hidden="true"><span style="width:100.0%"></span></span></div></td><td class="score" data-value="9.610"><span class="val">9.610×</span><span class="sub">单轮正式</span></td><td class="score" data-value="16.167"><span class="val">16.167×</span></td><td class="score is-pass" data-value="113.402"><span class="val pass">13.402×</span></td></tr>
-              <tr data-id="m2" data-prompt="V2.1"><td class="rank rank-2"><span class="rank-pill">2</span></td><td class="model-cell"><div class="model-head"><strong>dsv4.1flash</strong><span class="pv-badge pv-v21">V2.1</span></div><span class="meta">Trae</span></td><td class="score score-total" data-value="9.098359"><div class="score-wrap"><span class="val total pass">9.098×</span><span class="sub">全套通过</span><span class="mini-bar" aria-hidden="true"><span style="width:67.3%"></span></span></div></td><td class="score" data-value="7.915"><span class="val">7.915×</span><span class="sub">单轮正式</span></td><td class="score" data-value="10.008"><span class="val">10.008×</span></td><td class="score is-pass" data-value="108.868"><span class="val pass">8.868×</span></td></tr>
-              <tr data-id="m3" data-prompt="V2.1"><td class="rank rank-3"><span class="rank-pill">3</span></td><td class="model-cell"><div class="model-head"><strong>Gemini 4 Hydrogen</strong><span class="pv-badge pv-v21">V2.1</span></div><span class="meta">Antigravity · xhigh</span></td><td class="score score-total" data-value="8.073582"><div class="score-wrap"><span class="val total pass">8.074×</span><span class="sub">全套通过</span><span class="mini-bar" aria-hidden="true"><span style="width:59.7%"></span></span></div></td><td class="score" data-value="8.210"><span class="val">8.210×</span><span class="sub">单轮正式</span></td><td class="score" data-value="10.525"><span class="val">10.525×</span></td><td class="score is-pass" data-value="106.141"><span class="val pass">6.141×</span></td></tr>
-              <tr data-id="m4" data-prompt="V2.1"><td class="rank"><span class="rank-pill">4</span></td><td class="model-cell"><div class="model-head"><strong>dsv4.1flash</strong><span class="pv-badge pv-v21">V2.1</span></div><span class="meta">DSH · max</span></td><td class="score score-total" data-value="7.580297"><div class="score-wrap"><span class="val total pass">7.580×</span><span class="sub">全套通过</span><span class="mini-bar" aria-hidden="true"><span style="width:56.1%"></span></span></div></td><td class="score" data-value="8.439"><span class="val">8.439×</span><span class="sub">单轮正式</span></td><td class="score" data-value="10.702"><span class="val">10.702×</span></td><td class="score is-pass" data-value="105.089"><span class="val pass">5.089×</span></td></tr>
-              <tr data-id="m5" data-prompt="V2"><td class="rank"><span class="rank-pill">5</span></td><td class="model-cell"><div class="model-head"><strong>GPT-6.2 Astra</strong><span class="pv-badge pv-v2">V2</span></div><span class="meta">Codex · xhigh</span></td><td class="score score-total" data-value="6.567660"><div class="score-wrap"><span class="val total pass">6.568×</span><span class="sub">全套通过</span><span class="mini-bar" aria-hidden="true"><span style="width:48.6%"></span></span></div></td><td class="score" data-value="8.204"><span class="val">8.204×</span><span class="sub">最高 9.28×</span></td><td class="score" data-value="9.257"><span class="val">9.257×</span></td><td class="score is-pass" data-value="104.169"><span class="val pass">4.169×</span></td></tr>
-              <tr data-id="m6" data-prompt="V2.1"><td class="rank"><span class="rank-pill">6</span></td><td class="model-cell"><div class="model-head"><strong>Kimi K3.1 Pro</strong><span class="pv-badge pv-v21">V2.1</span></div><span class="meta">KimiWork · max</span></td><td class="score score-total" data-value="6.386706"><div class="score-wrap"><span class="val total pass">6.387×</span><span class="sub">全套通过</span><span class="mini-bar" aria-hidden="true"><span style="width:47.3%"></span></span></div></td><td class="score" data-value="5.952"><span class="val">5.952×</span><span class="sub">单轮正式</span></td><td class="score" data-value="7.841"><span class="val">7.841×</span></td><td class="score is-pass" data-value="105.389"><span class="val pass">5.389×</span></td></tr>
-              <tr data-id="m7" data-prompt="V2.1"><td class="rank"><span class="rank-pill">7</span></td><td class="model-cell"><div class="model-head"><strong>HY4</strong><span class="pv-badge pv-v21">V2.1</span></div><span class="meta">WorkBuddy · high</span></td><td class="score score-total" data-value="5.891958"><div class="score-wrap"><span class="val total pass">5.892×</span><span class="sub">全套通过</span><span class="mini-bar" aria-hidden="true"><span style="width:43.6%"></span></span></div></td><td class="score" data-value="6.564"><span class="val">6.564×</span><span class="sub">单轮正式</span></td><td class="score" data-value="8.411"><span class="val">8.411×</span></td><td class="score is-pass" data-value="103.910"><span class="val pass">3.910×</span></td></tr>
-              <tr data-id="m8" data-prompt="V2.1"><td class="rank"><span class="rank-pill">8</span></td><td class="model-cell"><div class="model-head"><strong>GPT-6.2 Sol</strong><span class="pv-badge pv-v21">V2.1</span></div><span class="meta">Codex · xhigh</span></td><td class="score score-total" data-value="5.748116"><div class="score-wrap"><span class="val total pass">5.748×</span><span class="sub">全套通过</span><span class="mini-bar" aria-hidden="true"><span style="width:42.5%"></span></span></div></td><td class="score" data-value="7.039"><span class="val">7.039×</span><span class="sub">单轮正式</span></td><td class="score" data-value="6.377"><span class="val">6.377×</span></td><td class="score is-pass" data-value="104.683"><span class="val pass">4.683×</span></td></tr>
-              <tr data-id="m9" data-prompt="V2"><td class="rank"><span class="rank-pill">9</span></td><td class="model-cell"><div class="model-head"><strong>GPT-6.2 Sol</strong><span class="pv-badge pv-v2">V2</span></div><span class="meta">Codex · xhigh</span></td><td class="score score-total" data-value="5.685804"><div class="score-wrap"><span class="val total pass">5.686×</span><span class="sub">全套通过</span><span class="mini-bar" aria-hidden="true"><span style="width:42.1%"></span></span></div></td><td class="score" data-value="8.229"><span class="val">8.229×</span><span class="sub">最高 9.72×</span></td><td class="score" data-value="7.876"><span class="val">7.876×</span></td><td class="score is-pass" data-value="103.412"><span class="val pass">3.412×</span></td></tr>
-              <tr data-id="m10" data-prompt="V2.1"><td class="rank"><span class="rank-pill">10</span></td><td class="model-cell"><div class="model-head"><strong>HY4-Flash</strong><span class="pv-badge pv-v21">V2.1</span></div><span class="meta">WorkBuddy · high</span></td><td class="score score-total" data-value="5.507314"><div class="score-wrap"><span class="val total pass">5.507×</span><span class="sub">全套通过</span><span class="mini-bar" aria-hidden="true"><span style="width:40.7%"></span></span></div></td><td class="score" data-value="5.070"><span class="val">5.070×</span><span class="sub">单轮正式</span></td><td class="score" data-value="7.146"><span class="val">7.146×</span></td><td class="score is-pass" data-value="104.424"><span class="val pass">4.424×</span></td></tr>
-              <tr data-id="m11" data-prompt="V2.1"><td class="rank"><span class="rank-pill">11</span></td><td class="model-cell"><div class="model-head"><strong>GPT-6.2 Astra</strong><span class="pv-badge pv-v21">V2.1</span></div><span class="meta">Codex · xhigh</span></td><td class="score score-total" data-value="5.140036"><div class="score-wrap"><span class="val total pass">5.140×</span><span class="sub">全套通过</span><span class="mini-bar" aria-hidden="true"><span style="width:38.0%"></span></span></div></td><td class="score" data-value="8.303"><span class="val">8.303×</span><span class="sub">单轮正式</span></td><td class="score" data-value="6.710"><span class="val">6.710×</span></td><td class="score is-pass" data-value="103.098"><span class="val pass">3.098×</span></td></tr>
-              <tr data-id="m12" data-prompt="V2"><td class="rank"><span class="rank-pill">12</span></td><td class="model-cell"><div class="model-head"><strong>Gemini 4 Neon</strong><span class="pv-badge pv-v2">V2</span></div><span class="meta">Antigravity · xhigh</span></td><td class="score score-total" data-value="4.556201"><div class="score-wrap"><span class="val total">4.556×</span><span class="sub">通过 2/3 套</span><span class="mini-bar" aria-hidden="true"><span style="width:33.7%"></span></span></div></td><td class="score" data-value="7.970"><span class="val">7.970×</span><span class="sub">最高 8.53×</span></td><td class="score" data-value="15.696"><span class="val">15.696×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
-              <tr data-id="m13" data-prompt="V1"><td class="rank"><span class="rank-pill">13</span></td><td class="model-cell"><div class="model-head"><strong>dsv4.1flash</strong><span class="pv-badge pv-v1">V1</span></div><span class="meta">WorkBuddy · xhigh</span></td><td class="score score-total" data-value="4.398734"><div class="score-wrap"><span class="val total">4.399×</span><span class="sub">通过 2/3 套</span><span class="mini-bar" aria-hidden="true"><span style="width:32.5%"></span></span></div></td><td class="score" data-value="9.342"><span class="val">9.342×</span><span class="sub">最高 9.97×</span></td><td class="score" data-value="13.277"><span class="val">13.277×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
-              <tr data-id="m14" data-prompt="V2"><td class="rank"><span class="rank-pill">14</span></td><td class="model-cell"><div class="model-head"><strong>Kimi K3.1 Pro</strong><span class="pv-badge pv-v2">V2</span></div><span class="meta">KimiWork · xhigh</span></td><td class="score score-total" data-value="4.200959"><div class="score-wrap"><span class="val total">4.201×</span><span class="sub">通过 2/3 套</span><span class="mini-bar" aria-hidden="true"><span style="width:31.1%"></span></span></div></td><td class="score" data-value="7.961"><span class="val">7.961×</span><span class="sub">最高 9.35×</span></td><td class="score" data-value="12.820"><span class="val">12.820×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
-              <tr data-id="m15" data-prompt="V2"><td class="rank"><span class="rank-pill">15</span></td><td class="model-cell"><div class="model-head"><strong>Gemini 4 Hydrogen</strong><span class="pv-badge pv-v2">V2</span></div><span class="meta">Antigravity · xhigh</span></td><td class="score score-total" data-value="4.111812"><div class="score-wrap"><span class="val total">4.112×</span><span class="sub">通过 2/3 套</span><span class="mini-bar" aria-hidden="true"><span style="width:30.4%"></span></span></div></td><td class="score" data-value="7.787"><span class="val">7.787×</span><span class="sub">最高 8.30×</span></td><td class="score" data-value="12.286"><span class="val">12.286×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
-              <tr data-id="m16" data-prompt="V2"><td class="rank"><span class="rank-pill">16</span></td><td class="model-cell"><div class="model-head"><strong>dsv4.1flash</strong><span class="pv-badge pv-v2">V2</span></div><span class="meta">DSH · max</span></td><td class="score score-total" data-value="3.645096"><div class="score-wrap"><span class="val total">3.645×</span><span class="sub">通过 2/3 套</span><span class="mini-bar" aria-hidden="true"><span style="width:27.0%"></span></span></div></td><td class="score" data-value="7.732"><span class="val">7.732×</span><span class="sub">最高 8.00×</span></td><td class="score" data-value="9.123"><span class="val">9.123×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
-              <tr data-id="m17" data-prompt="V1"><td class="rank"><span class="rank-pill">17</span></td><td class="model-cell"><div class="model-head"><strong>HY4</strong><span class="pv-badge pv-v1">V1</span></div><span class="meta">WorkBuddy · high</span></td><td class="score score-total" data-value="3.637397"><div class="score-wrap"><span class="val total">3.637×</span><span class="sub">通过 2/3 套</span><span class="mini-bar" aria-hidden="true"><span style="width:26.9%"></span></span></div></td><td class="score" data-value="8.334"><span class="val">8.334×</span><span class="sub">最高 8.73×</span></td><td class="score" data-value="8.741"><span class="val">8.741×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
-              <tr data-id="m18" data-prompt="V1"><td class="rank"><span class="rank-pill">18</span></td><td class="model-cell"><div class="model-head"><strong>GPT-6.2 Astra</strong><span class="pv-badge pv-v1">V1</span></div><span class="meta">Codex · xhigh</span></td><td class="score score-total" data-value="3.446269"><div class="score-wrap"><span class="val total">3.446×</span><span class="sub">通过 2/3 套</span><span class="mini-bar" aria-hidden="true"><span style="width:25.5%"></span></span></div></td><td class="score" data-value="8.460"><span class="val">8.460×</span><span class="sub">最高 9.61×</span></td><td class="score" data-value="7.580"><span class="val">7.580×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
-              <tr data-id="m19" data-prompt="V1"><td class="rank"><span class="rank-pill">19</span></td><td class="model-cell"><div class="model-head"><strong>HY4-Flash</strong><span class="pv-badge pv-v1">V1</span></div><span class="meta">WorkBuddy · high</span></td><td class="score score-total" data-value="3.383804"><div class="score-wrap"><span class="val total">3.384×</span><span class="sub">通过 2/3 套</span><span class="mini-bar" aria-hidden="true"><span style="width:25.0%"></span></span></div></td><td class="score" data-value="7.590"><span class="val">7.590×</span><span class="sub">最高 7.91×</span></td><td class="score" data-value="7.645"><span class="val">7.645×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
-              <tr data-id="m20" data-prompt="V2.1"><td class="rank"><span class="rank-pill">20</span></td><td class="model-cell"><div class="model-head"><strong>dsv4.1flash</strong><span class="pv-badge pv-v21">V2.1</span></div><span class="meta">WorkBuddy · xhigh</span></td><td class="score score-total" data-value="3.222661"><div class="score-wrap"><span class="val total">3.223×</span><span class="sub">通过 2/3 套</span><span class="mini-bar" aria-hidden="true"><span style="width:23.8%"></span></span></div></td><td class="score" data-value="6.883"><span class="val">6.883×</span><span class="sub">单轮正式</span></td><td class="score" data-value="7.106"><span class="val">7.106×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
-              <tr data-id="m21" data-prompt="V2"><td class="rank"><span class="rank-pill">21</span></td><td class="model-cell"><div class="model-head"><strong>Kimi K3.1 Pro</strong><span class="pv-badge pv-v2">V2</span></div><span class="meta">KimiWork · high</span></td><td class="score score-total" data-value="3.072537"><div class="score-wrap"><span class="val total">3.073×</span><span class="sub">通过 2/3 套</span><span class="mini-bar" aria-hidden="true"><span style="width:22.7%"></span></span></div></td><td class="score" data-value="5.746"><span class="val">5.746×</span><span class="sub">最高 5.99×</span></td><td class="score" data-value="6.903"><span class="val">6.903×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
-              <tr data-id="m22" data-prompt="V1"><td class="rank"><span class="rank-pill">22</span></td><td class="model-cell"><div class="model-head"><strong>GPT-6.2 Sol</strong><span class="pv-badge pv-v1">V1</span></div><span class="meta">Codex · xhigh</span></td><td class="score score-total" data-value="2.322852"><div class="score-wrap"><span class="val total pass">2.323×</span><span class="sub">全套通过</span><span class="mini-bar" aria-hidden="true"><span style="width:17.2%"></span></span></div></td><td class="score" data-value="2.699"><span class="val">2.699×</span><span class="sub">最高 2.71×</span></td><td class="score" data-value="2.359"><span class="val">2.359×</span></td><td class="score is-pass" data-value="102.122"><span class="val pass">2.122×</span></td></tr>
-              <tr data-id="m23" data-prompt="V2.1"><td class="rank"><span class="rank-pill">23</span></td><td class="model-cell"><div class="model-head"><strong>Seed 2.1 Turbo</strong><span class="pv-badge pv-v21">V2.1</span></div><span class="meta">Trae</span></td><td class="score score-total" data-value="1.119993"><div class="score-wrap"><span class="val total">1.120×</span><span class="sub">通过 1/3 套</span><span class="mini-bar" aria-hidden="true"><span style="width:8.3%"></span></span></div></td><td class="score" data-value="1.762"><span class="val">1.762×</span><span class="sub">单轮正式</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
-              <tr data-id="m24" data-prompt="V1"><td class="rank"><span class="rank-pill">24</span></td><td class="model-cell"><div class="model-head"><strong>Kimi K3.1 Pro</strong><span class="pv-badge pv-v1">V1</span></div><span class="meta">KimiWork · xhigh</span></td><td class="score score-total" data-value="1.112745"><div class="score-wrap"><span class="val total">1.113×</span><span class="sub">通过 1/3 套</span><span class="mini-bar" aria-hidden="true"><span style="width:8.2%"></span></span></div></td><td class="score" data-value="1.706"><span class="val">1.706×</span><span class="sub">最高 1.72×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
+              <tr data-id="m1" data-prompt="V2.1"><td class="rank is-top">1</td><td class="model-cell"><div class="model-head"><strong>Gemini 4 Neon</strong><span class="pv-tag is-latest">V2.1</span></div><span class="meta">Antigravity · xhigh</span></td><td class="score score-total" data-value="13.516447"><span class="val total is-pass">13.516×</span><span class="sub">全通</span></td><td class="score" data-value="9.610"><span class="val">9.610×</span><span class="sub">单轮正式</span></td><td class="score" data-value="16.167"><span class="val">16.167×</span></td><td class="score is-pass" data-value="113.402"><span class="val is-pass">13.402×</span></td></tr>
+              <tr data-id="m2" data-prompt="V2.1"><td class="rank is-top">2</td><td class="model-cell"><div class="model-head"><strong>dsv4.1flash</strong><span class="pv-tag is-latest">V2.1</span></div><span class="meta">Trae</span></td><td class="score score-total" data-value="9.098359"><span class="val total is-pass">9.098×</span><span class="sub">全通</span></td><td class="score" data-value="7.915"><span class="val">7.915×</span><span class="sub">单轮正式</span></td><td class="score" data-value="10.008"><span class="val">10.008×</span></td><td class="score is-pass" data-value="108.868"><span class="val is-pass">8.868×</span></td></tr>
+              <tr data-id="m3" data-prompt="V2.1"><td class="rank is-top">3</td><td class="model-cell"><div class="model-head"><strong>Gemini 4 Hydrogen</strong><span class="pv-tag is-latest">V2.1</span></div><span class="meta">Antigravity · xhigh</span></td><td class="score score-total" data-value="8.073582"><span class="val total is-pass">8.074×</span><span class="sub">全通</span></td><td class="score" data-value="8.210"><span class="val">8.210×</span><span class="sub">单轮正式</span></td><td class="score" data-value="10.525"><span class="val">10.525×</span></td><td class="score is-pass" data-value="106.141"><span class="val is-pass">6.141×</span></td></tr>
+              <tr data-id="m4" data-prompt="V2.1"><td class="rank">4</td><td class="model-cell"><div class="model-head"><strong>dsv4.1flash</strong><span class="pv-tag is-latest">V2.1</span></div><span class="meta">DSH · max</span></td><td class="score score-total" data-value="7.580297"><span class="val total is-pass">7.580×</span><span class="sub">全通</span></td><td class="score" data-value="8.439"><span class="val">8.439×</span><span class="sub">单轮正式</span></td><td class="score" data-value="10.702"><span class="val">10.702×</span></td><td class="score is-pass" data-value="105.089"><span class="val is-pass">5.089×</span></td></tr>
+              <tr data-id="m5" data-prompt="V2"><td class="rank">5</td><td class="model-cell"><div class="model-head"><strong>GPT-6.2 Astra</strong><span class="pv-tag">V2</span></div><span class="meta">Codex · xhigh</span></td><td class="score score-total" data-value="6.567660"><span class="val total is-pass">6.568×</span><span class="sub">全通</span></td><td class="score" data-value="8.204"><span class="val">8.204×</span><span class="sub">最高 9.28×</span></td><td class="score" data-value="9.257"><span class="val">9.257×</span></td><td class="score is-pass" data-value="104.169"><span class="val is-pass">4.169×</span></td></tr>
+              <tr data-id="m6" data-prompt="V2.1"><td class="rank">6</td><td class="model-cell"><div class="model-head"><strong>Kimi K3.1 Pro</strong><span class="pv-tag is-latest">V2.1</span></div><span class="meta">KimiWork · max</span></td><td class="score score-total" data-value="6.386706"><span class="val total is-pass">6.387×</span><span class="sub">全通</span></td><td class="score" data-value="5.952"><span class="val">5.952×</span><span class="sub">单轮正式</span></td><td class="score" data-value="7.841"><span class="val">7.841×</span></td><td class="score is-pass" data-value="105.389"><span class="val is-pass">5.389×</span></td></tr>
+              <tr data-id="m7" data-prompt="V2.1"><td class="rank">7</td><td class="model-cell"><div class="model-head"><strong>HY4</strong><span class="pv-tag is-latest">V2.1</span></div><span class="meta">WorkBuddy · high</span></td><td class="score score-total" data-value="5.891958"><span class="val total is-pass">5.892×</span><span class="sub">全通</span></td><td class="score" data-value="6.564"><span class="val">6.564×</span><span class="sub">单轮正式</span></td><td class="score" data-value="8.411"><span class="val">8.411×</span></td><td class="score is-pass" data-value="103.910"><span class="val is-pass">3.910×</span></td></tr>
+              <tr data-id="m8" data-prompt="V2.1"><td class="rank">8</td><td class="model-cell"><div class="model-head"><strong>GPT-6.2 Sol</strong><span class="pv-tag is-latest">V2.1</span></div><span class="meta">Codex · xhigh</span></td><td class="score score-total" data-value="5.748116"><span class="val total is-pass">5.748×</span><span class="sub">全通</span></td><td class="score" data-value="7.039"><span class="val">7.039×</span><span class="sub">单轮正式</span></td><td class="score" data-value="6.377"><span class="val">6.377×</span></td><td class="score is-pass" data-value="104.683"><span class="val is-pass">4.683×</span></td></tr>
+              <tr data-id="m9" data-prompt="V2"><td class="rank">9</td><td class="model-cell"><div class="model-head"><strong>GPT-6.2 Sol</strong><span class="pv-tag">V2</span></div><span class="meta">Codex · xhigh</span></td><td class="score score-total" data-value="5.685804"><span class="val total is-pass">5.686×</span><span class="sub">全通</span></td><td class="score" data-value="8.229"><span class="val">8.229×</span><span class="sub">最高 9.72×</span></td><td class="score" data-value="7.876"><span class="val">7.876×</span></td><td class="score is-pass" data-value="103.412"><span class="val is-pass">3.412×</span></td></tr>
+              <tr data-id="m10" data-prompt="V2.1"><td class="rank">10</td><td class="model-cell"><div class="model-head"><strong>HY4-Flash</strong><span class="pv-tag is-latest">V2.1</span></div><span class="meta">WorkBuddy · high</span></td><td class="score score-total" data-value="5.507314"><span class="val total is-pass">5.507×</span><span class="sub">全通</span></td><td class="score" data-value="5.070"><span class="val">5.070×</span><span class="sub">单轮正式</span></td><td class="score" data-value="7.146"><span class="val">7.146×</span></td><td class="score is-pass" data-value="104.424"><span class="val is-pass">4.424×</span></td></tr>
+              <tr data-id="m11" data-prompt="V2.1"><td class="rank">11</td><td class="model-cell"><div class="model-head"><strong>GPT-6.2 Astra</strong><span class="pv-tag is-latest">V2.1</span></div><span class="meta">Codex · xhigh</span></td><td class="score score-total" data-value="5.140036"><span class="val total is-pass">5.140×</span><span class="sub">全通</span></td><td class="score" data-value="8.303"><span class="val">8.303×</span><span class="sub">单轮正式</span></td><td class="score" data-value="6.710"><span class="val">6.710×</span></td><td class="score is-pass" data-value="103.098"><span class="val is-pass">3.098×</span></td></tr>
+              <tr data-id="m12" data-prompt="V2"><td class="rank">12</td><td class="model-cell"><div class="model-head"><strong>Gemini 4 Neon</strong><span class="pv-tag">V2</span></div><span class="meta">Antigravity · xhigh</span></td><td class="score score-total" data-value="4.556201"><span class="val total">4.556×</span><span class="sub">过 2/3</span></td><td class="score" data-value="7.970"><span class="val">7.970×</span><span class="sub">最高 8.53×</span></td><td class="score" data-value="15.696"><span class="val">15.696×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
+              <tr data-id="m13" data-prompt="V1"><td class="rank">13</td><td class="model-cell"><div class="model-head"><strong>dsv4.1flash</strong><span class="pv-tag">V1</span></div><span class="meta">WorkBuddy · xhigh</span></td><td class="score score-total" data-value="4.398734"><span class="val total">4.399×</span><span class="sub">过 2/3</span></td><td class="score" data-value="9.342"><span class="val">9.342×</span><span class="sub">最高 9.97×</span></td><td class="score" data-value="13.277"><span class="val">13.277×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
+              <tr data-id="m14" data-prompt="V2"><td class="rank">14</td><td class="model-cell"><div class="model-head"><strong>Kimi K3.1 Pro</strong><span class="pv-tag">V2</span></div><span class="meta">KimiWork · xhigh</span></td><td class="score score-total" data-value="4.200959"><span class="val total">4.201×</span><span class="sub">过 2/3</span></td><td class="score" data-value="7.961"><span class="val">7.961×</span><span class="sub">最高 9.35×</span></td><td class="score" data-value="12.820"><span class="val">12.820×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
+              <tr data-id="m15" data-prompt="V2"><td class="rank">15</td><td class="model-cell"><div class="model-head"><strong>Gemini 4 Hydrogen</strong><span class="pv-tag">V2</span></div><span class="meta">Antigravity · xhigh</span></td><td class="score score-total" data-value="4.111812"><span class="val total">4.112×</span><span class="sub">过 2/3</span></td><td class="score" data-value="7.787"><span class="val">7.787×</span><span class="sub">最高 8.30×</span></td><td class="score" data-value="12.286"><span class="val">12.286×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
+              <tr data-id="m16" data-prompt="V2"><td class="rank">16</td><td class="model-cell"><div class="model-head"><strong>dsv4.1flash</strong><span class="pv-tag">V2</span></div><span class="meta">DSH · max</span></td><td class="score score-total" data-value="3.645096"><span class="val total">3.645×</span><span class="sub">过 2/3</span></td><td class="score" data-value="7.732"><span class="val">7.732×</span><span class="sub">最高 8.00×</span></td><td class="score" data-value="9.123"><span class="val">9.123×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
+              <tr data-id="m17" data-prompt="V1"><td class="rank">17</td><td class="model-cell"><div class="model-head"><strong>HY4</strong><span class="pv-tag">V1</span></div><span class="meta">WorkBuddy · high</span></td><td class="score score-total" data-value="3.637397"><span class="val total">3.637×</span><span class="sub">过 2/3</span></td><td class="score" data-value="8.334"><span class="val">8.334×</span><span class="sub">最高 8.73×</span></td><td class="score" data-value="8.741"><span class="val">8.741×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
+              <tr data-id="m18" data-prompt="V1"><td class="rank">18</td><td class="model-cell"><div class="model-head"><strong>GPT-6.2 Astra</strong><span class="pv-tag">V1</span></div><span class="meta">Codex · xhigh</span></td><td class="score score-total" data-value="3.446269"><span class="val total">3.446×</span><span class="sub">过 2/3</span></td><td class="score" data-value="8.460"><span class="val">8.460×</span><span class="sub">最高 9.61×</span></td><td class="score" data-value="7.580"><span class="val">7.580×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
+              <tr data-id="m19" data-prompt="V1"><td class="rank">19</td><td class="model-cell"><div class="model-head"><strong>HY4-Flash</strong><span class="pv-tag">V1</span></div><span class="meta">WorkBuddy · high</span></td><td class="score score-total" data-value="3.383804"><span class="val total">3.384×</span><span class="sub">过 2/3</span></td><td class="score" data-value="7.590"><span class="val">7.590×</span><span class="sub">最高 7.91×</span></td><td class="score" data-value="7.645"><span class="val">7.645×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
+              <tr data-id="m20" data-prompt="V2.1"><td class="rank">20</td><td class="model-cell"><div class="model-head"><strong>dsv4.1flash</strong><span class="pv-tag is-latest">V2.1</span></div><span class="meta">WorkBuddy · xhigh</span></td><td class="score score-total" data-value="3.222661"><span class="val total">3.223×</span><span class="sub">过 2/3</span></td><td class="score" data-value="6.883"><span class="val">6.883×</span><span class="sub">单轮正式</span></td><td class="score" data-value="7.106"><span class="val">7.106×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
+              <tr data-id="m21" data-prompt="V2"><td class="rank">21</td><td class="model-cell"><div class="model-head"><strong>Kimi K3.1 Pro</strong><span class="pv-tag">V2</span></div><span class="meta">KimiWork · high</span></td><td class="score score-total" data-value="3.072537"><span class="val total">3.073×</span><span class="sub">过 2/3</span></td><td class="score" data-value="5.746"><span class="val">5.746×</span><span class="sub">最高 5.99×</span></td><td class="score" data-value="6.903"><span class="val">6.903×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
+              <tr data-id="m22" data-prompt="V1"><td class="rank">22</td><td class="model-cell"><div class="model-head"><strong>GPT-6.2 Sol</strong><span class="pv-tag">V1</span></div><span class="meta">Codex · xhigh</span></td><td class="score score-total" data-value="2.322852"><span class="val total is-pass">2.323×</span><span class="sub">全通</span></td><td class="score" data-value="2.699"><span class="val">2.699×</span><span class="sub">最高 2.71×</span></td><td class="score" data-value="2.359"><span class="val">2.359×</span></td><td class="score is-pass" data-value="102.122"><span class="val is-pass">2.122×</span></td></tr>
+              <tr data-id="m23" data-prompt="V2.1"><td class="rank">23</td><td class="model-cell"><div class="model-head"><strong>Seed 2.1 Turbo</strong><span class="pv-tag is-latest">V2.1</span></div><span class="meta">Trae</span></td><td class="score score-total" data-value="1.119993"><span class="val total">1.120×</span><span class="sub">过 1/3</span></td><td class="score" data-value="1.762"><span class="val">1.762×</span><span class="sub">单轮正式</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
+              <tr data-id="m24" data-prompt="V1"><td class="rank">24</td><td class="model-cell"><div class="model-head"><strong>Kimi K3.1 Pro</strong><span class="pv-tag">V1</span></div><span class="meta">KimiWork · xhigh</span></td><td class="score score-total" data-value="1.112745"><span class="val total">1.113×</span><span class="sub">过 1/3</span></td><td class="score" data-value="1.706"><span class="val">1.706×</span><span class="sub">最高 1.72×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <!-- Panel 3: Scoring & Suite Methodology -->
-      <section class="explain" aria-label="评分规则与测试集说明">
-        <div class="card">
+      <!-- Quiet Methodology Footer -->
+      <footer class="methodology" aria-label="评分规则与测试集说明">
+        <div>
           <h3>综合计分规则</h3>
-          <p id="scoring-formula">每份提交在三套私有测试集上独立完成多场景验收与多次配对计时。通过计实测几何平均加速比，未通过该套验收按基线 <strong>1.0×</strong> 计入：</p>
+          <p id="scoring-formula">每份提交在三套私有基准上独立完成多场景验收与多次配对计时。通过计实测几何平均加速比，未通过该套按基线 1.0× 计入：</p>
           <div class="formula">综合加速 = (标准集)^0.20 × (进阶集)^0.40 × (极限集)^0.40</div>
-          <p>基线全通为 <strong>1.000×</strong>（同实现对照 <strong>1.004×</strong>），参考实现为 <strong>1.222×</strong>。散点图展示多场景多次配对的实测采样分布，用于直观观察均衡性与回退分化。</p>
+          <p>散点展示多场景多次热构建配对的实测采样分布，悬停或聚焦任意行可查看分布区间。</p>
         </div>
-        <div class="card">
+        <div>
           <h3>三套私有测试集</h3>
           <ul>
             <li><strong>标准集（20%）</strong>：常规尺寸与地形条件下的私有测试集。</li>
             <li><strong>进阶集（40%）</strong>：更大规模与更复杂地形结构下的性能与边界测试集。</li>
             <li><strong>极限集（40%）</strong>：覆盖极端地形起伏与更严苛边界条件的综合压力测试集。</li>
           </ul>
-          <div class="note-box">
-            <strong>关于尺度与加速比：</strong>由于端到端就绪时间包含固定的物理同步与首帧读回开销，在更大规模的进阶集上，固定开销占比显著降低，因此优秀优化实现的实测加速倍数往往高于标准集。
-          </div>
+          <p class="scale-note">端到端就绪时间包含固定物理同步与首帧读回开销，因此在更大规模的进阶集上，优化实现的实测加速倍数往往高于标准集。</p>
         </div>
-      </section>
+      </footer>
     </main>
   </div>
 
@@ -1177,44 +990,19 @@
     const BENCH_DATA = [{"model":"Gemini 4 Neon","platform":"Antigravity","effort":"xhigh","prompt":"V2.1","total":13.516447,"passedSuites":3,"stdSub":"单轮正式","std":{"score":9.61,"pass":true,"pts":[3.57,5.58,6.03,7.05,7.45,7.68,7.9,8.11,8.34,8.57,8.92,9.05,9.17,9.48,9.6,9.69,10.08,10.44,10.7,10.9,11.14,11.24,11.97,12.17,12.24,12.74,12.88,13.71,14.54,17.76]},"adv":{"score":16.167,"pass":true,"pts":[10.98,11.54,11.63,12.23,12.42,12.63,12.87,14.01,14.38,15.32,15.51,15.67,15.97,15.98,16.21,16.27,16.42,16.54,16.68,17.01,17.89,18.3,18.72,18.81,19.36,20.05,20.92,21.53,22.14,23.22]},"ext":{"score":13.402,"pass":true,"pts":[8.03,8.71,9.35,9.71,10.04,10.67,11.13,11.44,11.73,12.57,12.72,13.02,13.31,13.83,14.02,14.09,14.62,14.9,15.13,15.37,15.94,16.09,16.14,16.49,16.83,17.33,18.26,19.35,20.82,23.37]},"id":"m1"},{"model":"dsv4.1flash","platform":"Trae","effort":"—","prompt":"V2.1","total":9.098359,"passedSuites":3,"stdSub":"单轮正式","std":{"score":7.915,"pass":true,"pts":[5.22,6.03,6.12,6.66,6.9,6.97,7.04,7.13,7.24,7.54,7.55,7.6,7.68,7.73,8.05,8.17,8.33,8.43,8.54,8.65,8.76,8.86,8.9,9.05,9.25,9.35,9.65,10.18,10.28,10.83]},"adv":{"score":10.008,"pass":true,"pts":[5.77,7.41,8.3,8.63,8.73,9.02,9.11,9.28,9.49,9.58,9.61,9.77,9.81,9.84,9.94,10.17,10.39,10.42,10.47,10.48,10.51,10.73,10.75,10.83,11.16,11.41,11.51,11.9,12.2,12.63]},"ext":{"score":8.868,"pass":true,"pts":[4.89,5.03,5.04,5.08,5.18,5.42,8.45,8.73,8.97,9.12,9.18,9.26,9.39,9.51,9.6,9.97,10.02,10.16,10.39,10.51,10.57,10.73,10.76,11.07,11.12,11.46,11.56,11.69,12.16,13.98]},"id":"m2"},{"model":"Gemini 4 Hydrogen","platform":"Antigravity","effort":"xhigh","prompt":"V2.1","total":8.073582,"passedSuites":3,"stdSub":"单轮正式","std":{"score":8.21,"pass":true,"pts":[3.3,4.55,5.39,6.08,6.33,6.71,6.97,7.28,7.54,7.95,8.03,8.08,8.24,8.32,8.57,8.93,9.03,9.31,9.56,9.72,9.85,10.08,10.2,10.3,10.43,10.48,11.19,12.38,12.55,12.96]},"adv":{"score":10.525,"pass":true,"pts":[5.81,7.18,7.86,8.1,8.22,8.25,8.49,8.66,8.91,9.31,9.34,9.46,9.63,10.01,10.37,10.52,10.68,11.29,11.77,11.95,12.18,12.28,13.34,13.59,13.62,14.29,15.36,18.02,18.21,20.2]},"ext":{"score":6.141,"pass":true,"pts":[1.86,1.93,1.96,1.99,2.08,2.3,3.14,3.4,3.52,3.62,3.66,3.92,6.8,6.84,7.36,7.85,8.82,9.08,10.02,10.47,10.77,10.99,11.8,12.53,12.71,14.0,15.22,15.68,16.03,18.2]},"id":"m3"},{"model":"dsv4.1flash","platform":"DSH","effort":"max","prompt":"V2.1","total":7.580297,"passedSuites":3,"stdSub":"单轮正式","std":{"score":8.439,"pass":true,"pts":[5.49,5.83,5.91,6.65,6.69,6.93,7.05,7.18,7.5,7.88,8.0,8.15,8.16,8.24,8.31,8.89,9.0,9.25,9.26,9.37,9.48,9.83,10.09,10.57,10.74,10.82,10.92,11.25,11.39,12.25]},"adv":{"score":10.702,"pass":true,"pts":[7.89,8.16,8.32,8.73,8.88,9.24,9.63,9.74,9.86,9.93,10.07,10.2,10.26,10.31,10.35,10.5,10.55,11.0,11.18,11.22,11.36,11.66,11.97,12.47,12.5,12.66,12.87,13.38,13.76,14.53]},"ext":{"score":5.089,"pass":true,"pts":[1.48,1.54,1.58,1.6,1.62,1.64,1.96,2.01,2.07,2.09,2.13,2.18,7.73,7.94,8.35,8.62,8.95,9.23,9.45,9.78,9.95,10.31,10.62,10.7,11.07,11.74,11.79,12.32,12.47,13.75]},"id":"m4"},{"model":"GPT-6.2 Astra","platform":"Codex","effort":"xhigh","prompt":"V2","total":6.56766,"passedSuites":3,"stdSub":"最高 9.28×","std":{"score":8.204,"pass":true,"pts":[3.68,4.78,5.12,5.45,5.51,6.03,6.32,6.36,6.42,6.61,7.07,8.0,8.36,8.53,8.72,9.37,10.09,10.45,10.56,10.87,11.12,11.53,11.61,11.66,11.79,11.92,12.19,13.07,13.53,16.23]},"adv":{"score":9.257,"pass":true,"pts":[1.31,1.45,1.51,1.56,1.57,1.58,1.6,1.65,13.76,15.27,15.75,15.92,16.06,16.15,16.3,16.65,16.98,17.13,17.93,18.13,18.53,19.01,19.54,19.77,20.34,21.54,22.22,22.9,23.86,25.15]},"ext":{"score":4.169,"pass":true,"pts":[1.36,1.37,1.4,1.4,1.43,1.46,1.47,1.51,1.54,1.56,1.57,1.58,1.61,1.61,1.62,1.64,1.65,1.69,13.97,15.11,16.21,17.54,18.46,19.22,19.39,20.37,20.5,21.69,22.09,22.77]},"id":"m5"},{"model":"Kimi K3.1 Pro","platform":"KimiWork","effort":"max","prompt":"V2.1","total":6.386706,"passedSuites":3,"stdSub":"单轮正式","std":{"score":5.952,"pass":true,"pts":[3.85,3.96,4.03,4.33,4.4,4.57,4.59,4.63,5.24,5.78,6.1,6.18,6.25,6.5,6.67,6.75,6.81,6.9,6.91,6.95,7.02,7.21,7.4,7.51,7.55,7.66,7.87,7.98,8.17,9.72]},"adv":{"score":7.841,"pass":true,"pts":[5.28,6.24,6.29,7.19,7.26,7.36,7.37,7.49,7.53,7.59,7.63,7.65,7.68,7.72,7.81,8.07,8.2,8.22,8.37,8.52,8.54,8.71,8.88,8.93,8.97,9.02,9.17,9.45,9.8,10.59]},"ext":{"score":5.389,"pass":true,"pts":[1.96,2.17,2.28,2.37,2.47,2.59,3.18,3.64,3.66,3.78,3.85,3.96,6.28,6.6,6.95,7.48,7.71,7.92,8.02,8.04,8.1,8.15,8.31,8.45,8.52,8.64,8.77,9.06,9.08,10.21]},"id":"m6"},{"model":"HY4","platform":"WorkBuddy","effort":"high","prompt":"V2.1","total":5.891958,"passedSuites":3,"stdSub":"单轮正式","std":{"score":6.564,"pass":true,"pts":[3.76,4.28,4.96,5.54,5.85,6.08,6.17,6.22,6.29,6.37,6.45,6.53,6.59,6.64,6.71,6.88,6.98,7.09,7.14,7.18,7.28,7.49,7.61,7.66,7.74,7.94,8.34,8.54,8.59,9.28]},"adv":{"score":8.411,"pass":true,"pts":[6.1,7.16,7.25,7.35,7.52,7.64,7.67,7.77,7.83,7.92,8.06,8.12,8.18,8.32,8.35,8.53,8.56,8.63,8.83,8.89,8.99,9.14,9.15,9.45,9.59,9.61,9.89,10.26,10.65,11.16]},"ext":{"score":3.91,"pass":true,"pts":[1.02,1.12,1.13,1.15,1.17,1.25,1.26,1.28,1.29,1.32,1.34,1.37,6.99,7.08,7.36,7.71,7.86,7.96,8.06,8.31,8.37,8.53,8.76,8.82,8.92,9.08,9.37,9.81,10.12,10.57]},"id":"m7"},{"model":"GPT-6.2 Sol","platform":"Codex","effort":"xhigh","prompt":"V2.1","total":5.748116,"passedSuites":3,"stdSub":"单轮正式","std":{"score":7.039,"pass":true,"pts":[5.12,5.53,5.6,5.75,6.05,6.34,6.37,6.46,6.53,6.61,6.64,6.69,6.72,6.88,6.94,7.03,7.13,7.18,7.21,7.29,7.29,7.62,7.7,7.71,7.9,8.01,8.37,8.65,8.98,10.03]},"adv":{"score":6.377,"pass":true,"pts":[1.9,2.08,2.17,2.24,2.25,2.25,2.35,2.46,6.68,7.05,7.66,7.83,7.96,8.03,8.27,8.6,8.83,8.94,9.03,9.17,9.31,9.32,9.41,9.82,9.91,10.03,10.97,11.13,11.55,11.95]},"ext":{"score":4.683,"pass":true,"pts":[2.09,2.18,2.2,2.24,2.26,2.27,2.3,2.32,2.33,2.35,2.38,2.39,4.34,5.01,5.19,5.57,5.73,5.8,7.02,7.32,7.51,7.96,8.22,9.21,9.66,9.95,10.22,10.53,10.93,12.16]},"id":"m8"},{"model":"GPT-6.2 Sol","platform":"Codex","effort":"xhigh","prompt":"V2","total":5.685804,"passedSuites":3,"stdSub":"最高 9.72×","std":{"score":8.229,"pass":true,"pts":[3.37,4.91,5.37,5.91,6.4,6.51,7.2,7.31,7.47,7.53,7.84,8.03,8.25,8.26,8.38,9.56,9.92,9.98,10.08,10.21,10.53,10.74,11.13,11.44,11.49,11.59,12.08,13.75,14.4,16.66]},"adv":{"score":7.876,"pass":true,"pts":[1.35,1.42,1.44,1.45,1.46,1.5,1.53,1.65,11.26,11.67,11.68,11.98,12.46,12.76,12.95,13.57,13.76,14.0,14.08,14.24,14.48,14.69,14.82,15.01,15.33,16.01,16.31,16.94,17.5,18.23]},"ext":{"score":3.412,"pass":true,"pts":[1.28,1.29,1.3,1.31,1.32,1.34,1.35,1.35,1.36,1.36,1.38,1.39,1.41,1.43,1.44,1.48,1.49,1.56,10.05,11.31,12.1,12.76,13.26,14.2,14.3,14.79,15.19,15.52,15.85,18.99]},"id":"m9"},{"model":"HY4-Flash","platform":"WorkBuddy","effort":"high","prompt":"V2.1","total":5.507314,"passedSuites":3,"stdSub":"单轮正式","std":{"score":5.07,"pass":true,"pts":[2.85,3.19,3.61,3.66,3.79,3.97,4.06,4.12,4.21,4.81,4.94,5.09,5.13,5.25,5.37,5.53,5.63,5.72,5.76,5.83,5.95,6.03,6.07,6.21,6.4,6.48,6.63,6.94,7.25,7.37]},"adv":{"score":7.146,"pass":true,"pts":[6.0,6.28,6.39,6.46,6.52,6.57,6.58,6.63,6.69,6.72,6.75,6.8,6.84,6.97,7.0,7.05,7.17,7.31,7.34,7.39,7.45,7.63,7.72,7.76,7.79,7.83,7.88,8.11,8.18,8.34]},"ext":{"score":4.424,"pass":true,"pts":[1.5,1.74,1.77,1.84,1.87,1.99,2.16,2.26,2.3,2.45,2.55,2.72,5.86,5.94,6.4,6.49,6.59,6.65,6.88,7.0,7.24,7.35,7.43,7.53,7.77,7.88,7.98,8.21,8.58,8.92]},"id":"m10"},{"model":"GPT-6.2 Astra","platform":"Codex","effort":"xhigh","prompt":"V2.1","total":5.140036,"passedSuites":3,"stdSub":"单轮正式","std":{"score":8.303,"pass":true,"pts":[4.68,5.91,6.08,6.5,7.01,7.25,7.29,7.43,7.65,7.89,7.94,8.12,8.14,8.26,8.36,8.44,8.45,8.47,8.53,8.72,8.85,8.98,9.07,9.33,9.46,9.69,9.74,10.63,10.83,11.52]},"adv":{"score":6.71,"pass":true,"pts":[1.43,1.5,1.51,1.56,1.6,1.63,1.64,1.64,8.31,8.65,8.8,9.11,9.24,9.33,9.83,9.99,10.1,10.35,10.5,10.72,11.05,11.22,11.43,11.76,12.17,13.02,14.26,14.75,15.0,16.56]},"ext":{"score":3.098,"pass":true,"pts":[0.95,0.98,1.0,1.01,1.04,1.06,1.39,1.41,1.44,1.47,1.49,1.5,1.5,1.52,1.52,1.53,1.54,1.59,8.04,8.66,9.09,10.48,10.79,11.79,12.73,13.03,13.21,14.08,14.33,14.96]},"id":"m11"},{"model":"Gemini 4 Neon","platform":"Antigravity","effort":"xhigh","prompt":"V2","total":4.556201,"passedSuites":2,"stdSub":"最高 8.53×","std":{"score":7.97,"pass":true,"pts":[2.96,4.12,4.67,5.17,5.32,5.89,5.96,6.11,6.19,6.28,6.33,6.71,6.74,7.19,7.65,7.95,8.29,10.63,10.82,10.93,11.81,12.41,12.51,12.92,13.84,14.31,14.48,14.91,15.32,17.77]},"adv":{"score":15.696,"pass":true,"pts":[11.31,11.6,12.0,12.81,13.15,13.54,14.02,14.14,14.28,14.81,14.95,15.4,15.61,15.76,15.93,16.14,16.22,16.96,17.1,17.2,17.6,17.73,18.4,18.99,19.3,19.5,20.04,21.42,22.71,23.51]},"ext":{"score":null,"pass":false,"pts":[]},"id":"m12"},{"model":"dsv4.1flash","platform":"WorkBuddy","effort":"xhigh","prompt":"V1","total":4.398734,"passedSuites":2,"stdSub":"最高 9.97×","std":{"score":9.342,"pass":true,"pts":[2.88,4.61,6.15,6.81,7.23,7.7,8.13,8.2,8.46,8.74,8.83,9.36,9.4,9.45,9.57,9.97,10.09,10.34,10.57,10.69,10.79,10.96,11.43,11.74,11.91,12.0,12.13,13.35,13.57,14.3]},"adv":{"score":13.277,"pass":true,"pts":[8.84,9.42,10.45,10.54,10.83,11.03,11.42,11.45,11.51,11.79,12.03,12.14,12.26,12.43,12.65,12.82,12.93,12.96,13.14,13.34,13.71,13.98,14.13,14.16,14.5,14.72,15.1,15.39,15.92,17.05]},"ext":{"score":null,"pass":false,"pts":[]},"id":"m13"},{"model":"Kimi K3.1 Pro","platform":"KimiWork","effort":"xhigh","prompt":"V2","total":4.200959,"passedSuites":2,"stdSub":"最高 9.35×","std":{"score":7.961,"pass":true,"pts":[3.68,4.26,4.36,5.15,5.63,5.89,6.03,6.07,6.25,6.33,6.53,6.93,7.31,7.76,7.9,8.17,8.48,9.14,9.61,10.32,10.7,10.81,10.84,11.14,11.4,11.58,12.26,13.34,13.5,13.87]},"adv":{"score":12.82,"pass":true,"pts":[5.88,7.71,8.63,10.28,10.73,11.15,11.21,11.57,11.58,12.08,12.27,12.35,12.44,12.5,12.8,13.26,13.31,13.53,13.71,13.87,14.09,14.21,14.3,14.67,14.92,15.19,15.29,15.49,15.81,17.37]},"ext":{"score":null,"pass":false,"pts":[]},"id":"m14"},{"model":"Gemini 4 Hydrogen","platform":"Antigravity","effort":"xhigh","prompt":"V2","total":4.111812,"passedSuites":2,"stdSub":"最高 8.30×","std":{"score":7.787,"pass":true,"pts":[3.84,5.14,5.38,5.68,5.84,6.03,6.3,6.53,7.05,7.25,7.67,7.76,8.13,8.55,8.61,8.71,8.8,9.01,9.08,9.22,9.53,9.64,9.87,10.58,11.28,12.0,12.45,13.01,13.71,14.43]},"adv":{"score":12.286,"pass":true,"pts":[9.41,9.46,9.81,9.87,10.0,10.71,10.87,11.04,11.37,11.69,12.02,12.29,12.43,12.59,12.88,12.95,13.19,13.31,13.33,13.4,13.58,13.67,13.85,13.92,14.18,14.3,14.8,15.58,15.86,17.08]},"ext":{"score":null,"pass":false,"pts":[]},"id":"m15"},{"model":"dsv4.1flash","platform":"DSH","effort":"max","prompt":"V2","total":3.645096,"passedSuites":2,"stdSub":"最高 8.00×","std":{"score":7.732,"pass":true,"pts":[4.44,5.15,5.27,5.57,5.77,6.05,6.21,6.31,6.64,6.86,7.0,7.15,7.66,7.79,7.83,8.28,8.94,9.34,9.43,9.55,9.88,10.13,10.41,10.79,10.96,11.16,11.45,11.76,11.82,13.89]},"adv":{"score":9.123,"pass":true,"pts":[5.55,5.92,5.97,6.11,6.34,6.39,6.62,6.76,8.16,8.82,8.96,9.13,9.16,9.34,9.64,9.84,10.38,10.4,10.48,10.57,10.79,11.32,11.64,11.75,11.92,12.07,12.24,12.69,12.99,13.3]},"ext":{"score":null,"pass":false,"pts":[]},"id":"m16"},{"model":"HY4","platform":"WorkBuddy","effort":"high","prompt":"V1","total":3.637397,"passedSuites":2,"stdSub":"最高 8.73×","std":{"score":8.334,"pass":true,"pts":[4.85,5.55,6.45,7.05,7.26,7.32,7.38,7.53,7.61,7.86,8.22,8.31,8.49,8.52,8.56,8.78,8.95,9.16,9.25,9.42,9.52,9.93,10.1,10.18,10.23,10.67,11.0,11.47,12.37,12.7]},"adv":{"score":8.741,"pass":true,"pts":[4.8,5.52,5.81,5.91,6.01,6.29,6.82,6.98,7.61,7.92,8.27,8.79,9.04,9.08,9.14,9.34,9.46,9.65,10.21,10.27,10.34,10.65,10.73,11.06,11.17,11.29,11.45,12.15,12.71,13.21]},"ext":{"score":null,"pass":false,"pts":[]},"id":"m17"},{"model":"GPT-6.2 Astra","platform":"Codex","effort":"xhigh","prompt":"V1","total":3.446269,"passedSuites":2,"stdSub":"最高 9.61×","std":{"score":8.46,"pass":true,"pts":[5.27,5.95,6.28,6.68,7.01,7.23,7.34,7.39,7.56,7.79,7.98,8.28,8.43,8.82,8.99,9.35,9.74,9.95,10.3,10.38,10.56,10.68,11.04,11.45,11.58,11.7,11.84,12.26,12.48,13.2]},"adv":{"score":7.58,"pass":true,"pts":[1.3,1.36,1.41,1.49,1.49,1.5,1.52,1.56,9.7,10.39,10.55,10.81,10.96,11.76,12.88,12.94,13.22,13.5,13.59,13.71,14.03,14.19,14.32,14.95,14.99,16.65,17.12,18.45,18.49,18.91]},"ext":{"score":null,"pass":false,"pts":[]},"id":"m18"},{"model":"HY4-Flash","platform":"WorkBuddy","effort":"high","prompt":"V1","total":3.383804,"passedSuites":2,"stdSub":"最高 7.91×","std":{"score":7.59,"pass":true,"pts":[4.45,5.25,6.18,6.29,6.34,6.72,6.82,6.85,6.87,7.02,7.22,7.31,7.34,7.48,7.61,7.73,7.76,7.84,8.01,8.15,8.33,8.49,8.53,8.68,8.77,9.13,9.23,9.78,10.31,10.71]},"adv":{"score":7.645,"pass":true,"pts":[4.48,5.36,5.57,6.16,6.35,6.86,7.01,7.06,7.13,7.41,7.61,7.75,7.8,7.91,8.06,8.18,8.24,8.34,8.59,8.64,8.76,8.9,8.92,9.14,9.22,9.3,9.47,9.54,10.03,10.68]},"ext":{"score":null,"pass":false,"pts":[]},"id":"m19"},{"model":"dsv4.1flash","platform":"WorkBuddy","effort":"xhigh","prompt":"V2.1","total":3.222661,"passedSuites":2,"stdSub":"单轮正式","std":{"score":6.883,"pass":true,"pts":[3.51,4.43,4.72,5.14,5.16,5.17,5.27,5.52,5.59,6.71,6.85,6.87,6.95,7.0,7.43,7.54,7.73,7.82,8.04,8.66,8.81,9.11,9.28,9.43,9.52,9.7,9.85,10.27,10.71,11.55]},"adv":{"score":7.106,"pass":true,"pts":[2.27,2.41,2.48,2.65,2.78,2.8,2.82,3.01,6.67,7.3,8.11,8.31,8.55,8.66,8.84,9.13,9.34,9.58,9.72,10.1,10.48,10.83,11.21,11.35,11.5,11.79,12.22,13.56,13.99,14.62]},"ext":{"score":null,"pass":false,"pts":[]},"id":"m20"},{"model":"Kimi K3.1 Pro","platform":"KimiWork","effort":"high","prompt":"V2","total":3.072537,"passedSuites":2,"stdSub":"最高 5.99×","std":{"score":5.746,"pass":true,"pts":[3.91,4.42,4.74,4.88,5.06,5.18,5.37,5.46,5.56,5.65,5.67,5.72,6.0,6.11,6.24,6.36,6.46,6.47,6.49,6.55,6.67,6.77,6.84,6.91,6.92,7.14,7.21,7.46,7.6,8.43]},"adv":{"score":6.903,"pass":true,"pts":[5.71,6.12,6.26,6.44,6.52,6.55,6.59,6.61,6.66,6.67,6.73,6.78,6.82,6.89,6.94,7.0,7.01,7.06,7.09,7.12,7.16,7.28,7.29,7.37,7.56,7.67,7.71,7.83,8.03,10.55]},"ext":{"score":null,"pass":false,"pts":[]},"id":"m21"},{"model":"GPT-6.2 Sol","platform":"Codex","effort":"xhigh","prompt":"V1","total":2.322852,"passedSuites":3,"stdSub":"最高 2.71×","std":{"score":2.699,"pass":true,"pts":[1.86,1.97,2.03,2.1,2.1,2.13,2.13,2.14,2.18,2.18,2.21,2.21,2.22,2.25,2.26,2.31,2.33,2.35,2.45,2.46,2.52,2.63,3.2,3.48,3.58,3.74,3.84,4.13,4.55,4.98]},"adv":{"score":2.359,"pass":true,"pts":[1.18,1.25,1.26,1.29,1.3,1.32,1.33,1.35,2.17,2.28,2.32,2.33,2.36,2.42,2.49,3.03,3.05,3.13,3.15,3.19,3.19,3.21,3.23,3.24,3.25,3.27,3.28,3.32,3.42,3.44]},"ext":{"score":2.122,"pass":true,"pts":[1.18,1.25,1.27,1.3,1.32,1.34,1.61,1.69,1.7,1.72,1.73,1.74,2.23,2.28,2.33,2.38,2.42,2.45,2.48,2.51,2.52,2.57,2.59,2.64,3.16,3.2,3.26,3.29,3.37,3.58]},"id":"m22"},{"model":"Seed 2.1 Turbo","platform":"Trae","effort":"—","prompt":"V2.1","total":1.119993,"passedSuites":1,"stdSub":"单轮正式","std":{"score":1.762,"pass":true,"pts":[1.17,1.21,1.24,1.26,1.28,1.29,1.29,1.31,1.32,1.35,1.36,1.37,1.37,1.39,1.4,1.42,1.43,1.45,1.47,1.48,1.5,1.59,2.65,2.7,2.79,2.88,2.98,3.19,3.23,3.49]},"adv":{"score":null,"pass":false,"pts":[]},"ext":{"score":null,"pass":false,"pts":[]},"id":"m23"},{"model":"Kimi K3.1 Pro","platform":"KimiWork","effort":"xhigh","prompt":"V1","total":1.112745,"passedSuites":1,"stdSub":"最高 1.72×","std":{"score":1.706,"pass":true,"pts":[1.19,1.22,1.24,1.26,1.26,1.27,1.27,1.28,1.29,1.31,1.33,1.34,1.34,1.34,1.35,1.36,1.36,1.38,1.4,1.41,1.42,1.47,2.44,2.6,2.62,2.69,2.74,2.91,2.97,3.17]},"adv":{"score":null,"pass":false,"pts":[]},"ext":{"score":null,"pass":false,"pts":[]},"id":"m24"}];
 
     const SUITE_META = {
-      total: {
-        label: "综合加速",
-        accent: "#156649",
-        desc: "每根横柱代表加权综合加速，散点标注该提交在三套私有基准上的分项实测表现。",
-        ticks: [1, 5, 10, 15, 20],
-        max: 20,
-      },
-      std: {
-        label: "标准集",
-        accent: "#b86f1f",
-        desc: "横柱为标准集综合加速比，散点为多场景多次热构建配对的实测采样分布。",
-        ticks: [1, 5, 10, 15, 20],
-        max: 20,
-      },
-      adv: {
-        label: "进阶集",
-        accent: "#156649",
-        desc: "横柱为进阶集综合加速比，散点为多场景多次热构建配对的实测采样分布（可直观看出偏科或回退分化）。",
-        ticks: [1, 5, 10, 15, 20, 25],
-        max: 26,
-      },
-      ext: {
-        label: "极限集",
-        accent: "#2b5a8a",
-        desc: "横柱为极限集综合加速比，散点为多场景多次热构建配对的实测采样分布；未通过提交以基线 1.0× 标注。",
-        ticks: [1, 5, 10, 15, 20, 25],
-        max: 25,
-      },
+      total: { label: "综合加速", accent: "#156649", ticks: [1, 5, 10, 15, 20], max: 20 },
+      std:   { label: "标准集",   accent: "#b56d1f", ticks: [1, 5, 10, 15, 20], max: 20 },
+      adv:   { label: "进阶集",   accent: "#156649", ticks: [1, 5, 10, 15, 20, 25], max: 26 },
+      ext:   { label: "极限集",   accent: "#2c5b8a", ticks: [1, 5, 10, 15, 20, 25], max: 25 },
     };
 
     let activeSuite = "total";
     let activeFilter = "ALL";
-    let lastTrackWidth = 520;
+    let lastTrackWidth = 600;
 
     const chartRowsEl = document.getElementById("chart-rows");
     const axisTicksEl = document.getElementById("axis-ticks");
     const axisRightEl = document.getElementById("axis-right-label");
-    const chartDescEl = document.getElementById("chart-desc");
     const chartScopeEl = document.getElementById("chart-scope-tag");
     const chartLegendEl = document.getElementById("chart-legend");
     const chartPanelEl = document.getElementById("chart-panel");
@@ -1226,12 +1014,9 @@
     const table = document.getElementById("leaderboard");
     const tbody = table.tBodies[0];
 
-    const kpiLeadVal = document.getElementById("kpi-lead-val");
-    const kpiLeadSub = document.getElementById("kpi-lead-sub");
-    const kpiPassVal = document.getElementById("kpi-pass-val");
-    const kpiPassSub = document.getElementById("kpi-pass-sub");
-    const kpiPeakVal = document.getElementById("kpi-peak-val");
-    const kpiPeakSub = document.getElementById("kpi-peak-sub");
+    function fmtMeta(item) {
+      return item.effort && item.effort !== "—" ? `${item.platform} · ${item.effort}` : item.platform;
+    }
 
     function getFilteredData() {
       return activeFilter === "ALL"
@@ -1249,11 +1034,10 @@
       });
     }
 
-    // Pack 1D sample values into a symmetric beeswarm band [-8.5px, +8.5px]
     function packBeeswarm(values, maxVal, trackPx) {
       const placed = [];
-      const minDist = 5.4;
-      const yCandidates = [0, -4.4, 4.4, -8.4, 8.4, -2.2, 2.2, -6.5, 6.5];
+      const minDist = 5.2;
+      const yCandidates = [0, -4.2, 4.2, -8.0, 8.0, -2.1, 2.1, -6.2, 6.2];
       for (const v of values) {
         const xPx = (v / maxVal) * trackPx;
         let bestY = 0;
@@ -1285,16 +1069,16 @@
       if (suite === "total") {
         chartLegendEl.innerHTML =
           '<span class="lg-item"><span class="lg-bar"></span>加权综合加速</span>' +
-          '<span class="lg-item"><span class="lg-dot" style="background:var(--amber)"></span>标准集</span>' +
-          '<span class="lg-item"><span class="lg-dot" style="background:var(--emerald)"></span>进阶集</span>' +
-          '<span class="lg-item"><span class="lg-dot" style="background:var(--cobalt)"></span>极限集</span>' +
+          '<span class="lg-item"><span class="lg-dot" style="background:var(--chart-std)"></span>标准集</span>' +
+          '<span class="lg-item"><span class="lg-dot" style="background:var(--chart-adv)"></span>进阶集</span>' +
+          '<span class="lg-item"><span class="lg-dot" style="background:var(--chart-ext)"></span>极限集</span>' +
           '<span class="lg-item"><span class="lg-dot hollow"></span>未通过（计 1.0×）</span>' +
           '<span class="lg-item"><span class="lg-base"></span>1.0× 基线</span>';
       } else {
         chartLegendEl.innerHTML =
-          `<span class="lg-item"><span class="lg-bar"></span>${SUITE_META[suite].label}综合加速（几何平均）</span>` +
-          `<span class="lg-item"><span class="lg-dot" style="background:var(--tab-accent);opacity:.68"></span>多场景多次实测采样分布</span>` +
-          '<span class="lg-item"><span class="lg-whisker"></span>采样分布跨度</span>' +
+          `<span class="lg-item"><span class="lg-bar"></span>${SUITE_META[suite].label}综合加速</span>` +
+          `<span class="lg-item"><span class="lg-dot" style="background:var(--tab-accent);opacity:.72"></span>多场景多次实测采样分布</span>` +
+          '<span class="lg-item"><span class="lg-whisker"></span>采样跨度</span>' +
           '<span class="lg-item"><span class="lg-base"></span>1.0× 基线</span>';
       }
     }
@@ -1302,56 +1086,27 @@
     function renderAxis(meta) {
       axisTicksEl.innerHTML = meta.ticks.map((t) => {
         const pct = (t / meta.max) * 100;
-        const cls = t === 0 ? " is-zero" : (t === meta.max ? " is-max" : (t === 1 ? " is-base" : ""));
+        const cls = t === meta.max ? " is-max" : (t === 1 ? " is-base" : "");
         return `<span class="axis-tick${cls}" style="left:${pct.toFixed(2)}%">${t}×</span>`;
       }).join("");
       axisRightEl.textContent = meta.label;
     }
 
-    function updateKPIs(items) {
-      if (!items.length) return;
-      const byTotal = items.slice().sort((a, b) => b.total - a.total);
-      const leader = byTotal[0];
-      const allPass = items.filter((d) => d.passedSuites === 3).length;
-
-      let bestSingle = { score: 0, label: "" };
-      let bestExt = 0;
-      for (const d of items) {
-        if (d.std.pass && d.std.score > bestSingle.score) bestSingle = { score: d.std.score, label: "标准集" };
-        if (d.adv.pass && d.adv.score > bestSingle.score) bestSingle = { score: d.adv.score, label: "进阶集" };
-        if (d.ext.pass && d.ext.score > bestSingle.score) bestSingle = { score: d.ext.score, label: "极限集" };
-        if (d.ext.pass && d.ext.score > bestExt) bestExt = d.ext.score;
-      }
-
-      kpiLeadVal.textContent = `${leader.total.toFixed(3)}×`;
-      kpiLeadSub.textContent = `${leader.model} · ${leader.prompt}`;
-      kpiPassVal.textContent = `${allPass} / ${items.length}`;
-      kpiPassSub.textContent = activeFilter === "ALL"
-        ? "三套私有验收全部零失败"
-        : `${activeFilter} 批次全套通过率`;
-      kpiPeakVal.textContent = `${bestSingle.score.toFixed(3)}×`;
-      kpiPeakSub.textContent = bestExt > 0
-        ? `${bestSingle.label} · 极限集最高 ${bestExt.toFixed(3)}×`
-        : `${bestSingle.label}最高加速`;
-    }
-
     function renderChart() {
+      hideTooltip();
       const meta = SUITE_META[activeSuite];
       document.documentElement.style.setProperty("--tab-accent", meta.accent);
-      chartDescEl.textContent = meta.desc;
 
-      const filtered = getFilteredData();
-      updateKPIs(filtered);
-      const rows = sortForSuite(filtered, activeSuite);
-
+      const rows = sortForSuite(getFilteredData(), activeSuite);
+      const passedAll = rows.filter((d) => d.passedSuites === 3).length;
       chartScopeEl.textContent = activeFilter === "ALL"
-        ? `全部提交 · ${rows.length} 份`
-        : `${activeFilter} 提交 · ${rows.length} 份`;
+        ? `共 ${rows.length} 份提交 · ${passedAll} 份全通`
+        : `${activeFilter} 共 ${rows.length} 份 · ${passedAll} 份全通`;
 
       renderLegend(activeSuite);
       renderAxis(meta);
 
-      const gridLinesHtml = meta.ticks.filter((t) => t > 0).map((t) => {
+      const gridLinesHtml = meta.ticks.map((t) => {
         const pct = (t / meta.max) * 100;
         const cls = t === 1 ? " is-base" : "";
         return `<span class="grid-line${cls}" style="left:${pct.toFixed(2)}%"></span>`;
@@ -1370,7 +1125,7 @@
           insertedFailDivider = true;
           const div = document.createElement("div");
           div.className = "chart-divider";
-          div.textContent = `${meta.label}未通过（按基线 1.0× 计入综合分）`;
+          div.textContent = `${meta.label}未通过（按基线 1.0× 计入总分）`;
           frag.appendChild(div);
         }
 
@@ -1379,11 +1134,11 @@
         rowEl.className = "chart-row" + (isFailed ? " is-failed" : "");
         rowEl.tabIndex = 0;
         rowEl.dataset.id = item.id;
-        rowEl.style.setProperty("--bar-color", isFailed ? "var(--fail)" : meta.accent);
+        rowEl.style.setProperty("--bar-color", isFailed ? "var(--destructive)" : meta.accent);
 
-        const rankBadgeClass = !isFailed && passRank <= 3 ? ` r${passRank}` : "";
+        const rankCls = !isFailed && passRank <= 3 ? "row-rank is-top" : "row-rank";
         const rankText = isFailed ? "—" : String(passRank);
-        const pvCls = `pv-${item.prompt.toLowerCase().replace(".", "")}`;
+        const pvCls = item.prompt === "V2.1" ? "pv-tag is-latest" : "pv-tag";
 
         let trackInner = gridLinesHtml;
         let scoreMainHtml = "";
@@ -1392,16 +1147,15 @@
         if (isTotal) {
           const barPct = Math.min(100, (item.total / meta.max) * 100);
           const suiteDots = [
-            { key: "std", val: item.std.score, pass: item.std.pass, color: "#c47b27" },
-            { key: "adv", val: item.adv.pass ? item.adv.score : 1.0, pass: item.adv.pass, color: "#156649" },
-            { key: "ext", val: item.ext.pass ? item.ext.score : 1.0, pass: item.ext.pass, color: "#2b5a8a" },
+            { val: item.std.score, pass: item.std.pass, color: "#b56d1f" },
+            { val: item.adv.pass ? item.adv.score : 1.0, pass: item.adv.pass, color: "#156649" },
+            { val: item.ext.pass ? item.ext.score : 1.0, pass: item.ext.pass, color: "#2c5b8a" },
           ];
           const minV = Math.min(...suiteDots.map((d) => d.val));
           const maxV = Math.max(...suiteDots.map((d) => d.val));
           const wLeft = (minV / meta.max) * 100;
           const wWidth = ((maxV - minV) / meta.max) * 100;
 
-          // Subtle vertical stagger if two dots sit very close horizontally
           const yOffsets = [0, 0, 0];
           const sortedIdx = [0, 1, 2].sort((i, j) => suiteDots[i].val - suiteDots[j].val);
           for (let k = 1; k < 3; k++) {
@@ -1426,7 +1180,7 @@
 
           const passCls = item.passedSuites === 3 ? " is-pass" : "";
           scoreMainHtml = `<span class="row-score-val${passCls}">${item.total.toFixed(3)}×</span>`;
-          scoreSubText = item.passedSuites === 3 ? "全套通过" : `过 ${item.passedSuites}/3 套`;
+          scoreSubText = item.passedSuites === 3 ? "全通" : `过 ${item.passedSuites}/3`;
         } else if (!isFailed) {
           const barPct = Math.min(100, (suiteObj.score / meta.max) * 100);
           const pts = suiteObj.pts;
@@ -1451,16 +1205,16 @@
           trackInner +=
             `<div class="bar-fill is-fail-bar" style="width:${basePct.toFixed(2)}%"></div>` +
             `<span class="fail-inline" style="left:calc(${basePct.toFixed(2)}% + 8px)">未通过 · 计 1.0×</span>`;
-          scoreMainHtml = `<span class="row-score-val" style="color:var(--fail)">1.000×</span>`;
+          scoreMainHtml = `<span class="row-score-val" style="color:var(--destructive)">1.000×</span>`;
           scoreSubText = "未通过";
         }
 
         rowEl.innerHTML =
           `<div class="row-info">` +
-            `<span class="rank-pill${rankBadgeClass}">${rankText}</span>` +
+            `<span class="${rankCls}">${rankText}</span>` +
             `<div class="row-text">` +
-              `<div class="row-name-line"><span class="row-name">${item.model}</span><span class="pv-badge ${pvCls}">${item.prompt}</span></div>` +
-              `<span class="row-meta">${item.effort && item.effort !== "—" ? item.platform + " · " + item.effort : item.platform}</span>` +
+              `<div class="row-name-line"><span class="row-name">${item.model}</span><span class="${pvCls}">${item.prompt}</span></div>` +
+              `<span class="row-meta">${fmtMeta(item)}</span>` +
             `</div>` +
           `</div>` +
           `<div class="track" aria-hidden="true">${trackInner}</div>` +
@@ -1494,11 +1248,11 @@
         bodyHtml =
           `<div class="tt-main"><span class="tt-main-label">加权综合加速</span><span class="tt-main-val">${item.total.toFixed(3)}×</span></div>` +
           `<div class="tt-grid">` +
-            `<div class="tt-stat"><span class="tt-stat-k"><span class="lg-dot" style="background:var(--amber)"></span>标准集</span><span class="tt-stat-v">${item.std.score.toFixed(3)}×</span></div>` +
-            `<div class="tt-stat"><span class="tt-stat-k"><span class="lg-dot" style="background:var(--emerald)"></span>进阶集</span><span class="tt-stat-v${item.adv.pass ? "" : " is-fail"}">${item.adv.pass ? item.adv.score.toFixed(3) + "×" : "未通过"}</span></div>` +
-            `<div class="tt-stat"><span class="tt-stat-k"><span class="lg-dot" style="background:var(--cobalt)"></span>极限集</span><span class="tt-stat-v${item.ext.pass ? "" : " is-fail"}">${item.ext.pass ? item.ext.score.toFixed(3) + "×" : "未通过"}</span></div>` +
+            `<div class="tt-stat"><span class="tt-stat-k"><span class="lg-dot" style="background:var(--chart-std)"></span>标准集</span><span class="tt-stat-v">${item.std.score.toFixed(3)}×</span></div>` +
+            `<div class="tt-stat"><span class="tt-stat-k"><span class="lg-dot" style="background:var(--chart-adv)"></span>进阶集</span><span class="tt-stat-v${item.adv.pass ? "" : " is-fail"}">${item.adv.pass ? item.adv.score.toFixed(3) + "×" : "未通过"}</span></div>` +
+            `<div class="tt-stat"><span class="tt-stat-k"><span class="lg-dot" style="background:var(--chart-ext)"></span>极限集</span><span class="tt-stat-v${item.ext.pass ? "" : " is-fail"}">${item.ext.pass ? item.ext.score.toFixed(3) + "×" : "未通过"}</span></div>` +
           `</div>` +
-          `<div class="tt-foot">状态：${passText} · 切换上方测试集标签可展开多场景采样散点</div>`;
+          `<div class="tt-foot">状态：${passText} · 切换上方标签可展开各集采样散点</div>`;
       } else {
         const s = item[activeSuite];
         if (s.pass) {
@@ -1515,14 +1269,15 @@
             `<div class="tt-foot">基于该集多场景多次热构建配对的实测采样分布</div>`;
         } else {
           bodyHtml =
-            `<div class="tt-main"><span class="tt-main-label">${meta.label}状态</span><span class="tt-main-val" style="color:var(--fail)">未通过</span></div>` +
-            `<div class="tt-foot">该提交未能通过${meta.label}全部正确性验收，在加权总分中按基线 1.0× 计入。</div>`;
+            `<div class="tt-main"><span class="tt-main-label">${meta.label}状态</span><span class="tt-main-val" style="color:var(--destructive)">未通过</span></div>` +
+            `<div class="tt-foot">未通过${meta.label}全部正确性验收，综合分中按基线 1.0× 计入。</div>`;
         }
       }
 
+      const pvCls = item.prompt === "V2.1" ? "pv-tag is-latest" : "pv-tag";
       tooltipEl.innerHTML =
-        `<div class="tt-head"><span class="tt-name">${item.model}</span><span class="pv-badge pv-${item.prompt.toLowerCase().replace(".", "")}">${item.prompt}</span></div>` +
-        `<div class="tt-meta">${item.effort && item.effort !== "—" ? item.platform + " · " + item.effort : item.platform} · ${passText}</div>` +
+        `<div class="tt-head"><span class="tt-name">${item.model}</span><span class="${pvCls}">${item.prompt}</span></div>` +
+        `<div class="tt-meta">${fmtMeta(item)} · ${passText}</div>` +
         bodyHtml;
       tooltipEl.setAttribute("aria-hidden", "false");
       tooltipEl.classList.add("is-open");
@@ -1530,14 +1285,16 @@
     }
 
     function positionTooltip(cx, cy) {
-      const pad = 14;
+      const pad = 12;
+      const vw = document.documentElement.clientWidth || window.innerWidth;
+      const vh = document.documentElement.clientHeight || window.innerHeight;
       const rect = tooltipEl.getBoundingClientRect();
       let x = cx + 16;
-      let y = cy - rect.height - 14;
-      if (x + rect.width > window.innerWidth - pad) x = cx - rect.width - 16;
-      if (x < pad) x = pad;
-      if (y < pad) y = cy + 18;
-      if (y + rect.height > window.innerHeight - pad) y = window.innerHeight - rect.height - pad;
+      if (x + rect.width > vw - pad) x = cx - rect.width - 16;
+      x = Math.max(pad, Math.min(x, vw - rect.width - pad));
+      let y = cy - rect.height - 12;
+      if (y < pad) y = cy + 16;
+      y = Math.max(pad, Math.min(y, vh - rect.height - pad));
       tooltipEl.style.setProperty("--tx", `${Math.round(x)}px`);
       tooltipEl.style.setProperty("--ty", `${Math.round(y)}px`);
     }
@@ -1547,7 +1304,16 @@
       tooltipEl.setAttribute("aria-hidden", "true");
     }
 
-    // Suite tabs with roving tabindex + keyboard fallback (modern-web-guidance: tabs)
+    chartRowsEl.addEventListener("pointerleave", hideTooltip);
+    window.addEventListener("scroll", hideTooltip, { passive: true });
+    window.addEventListener("resize", hideTooltip);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") hideTooltip();
+    });
+    document.addEventListener("pointerdown", (e) => {
+      if (!chartRowsEl.contains(e.target)) hideTooltip();
+    });
+
     function selectSuite(tab, shouldFocus = false) {
       activeSuite = tab.dataset.suite;
       for (const t of suiteTabs) {
@@ -1560,7 +1326,7 @@
       tab.scrollIntoView({ block: "nearest", inline: "nearest" });
       if (shouldFocus) tab.focus();
       renderChart();
-      liveStatusEl.textContent = `已切换至${SUITE_META[activeSuite].label}分布视图`;
+      liveStatusEl.textContent = `已切换至${SUITE_META[activeSuite].label}视图`;
     }
 
     for (const tab of suiteTabs) {
@@ -1579,16 +1345,12 @@
       });
     }
 
-    // Table sorting & synchronized global version filter
     function updateTableRanks() {
       let rank = 1;
       for (const row of tbody.rows) {
         if (!row.hidden) {
-          const pill = row.cells[0].querySelector(".rank-pill");
-          if (pill) {
-            pill.textContent = String(rank);
-            pill.className = "rank-pill" + (rank <= 3 ? ` r${rank}` : "");
-          }
+          row.cells[0].textContent = String(rank);
+          row.cells[0].className = rank <= 3 ? "rank is-top" : "rank";
           rank++;
         }
       }
@@ -1611,7 +1373,7 @@
       th.setAttribute("aria-sort", direction);
       updateTableRanks();
       const label = th.querySelector(".th-stack > span")?.textContent.trim() ?? button.textContent.trim();
-      liveStatusEl.textContent = `表格已按${label}${ascending ? "升序" : "降序"}排列`;
+      liveStatusEl.textContent = `分项表格已按${label}${ascending ? "升序" : "降序"}排列`;
     }
 
     const supportsCommand = "commandForElement" in HTMLButtonElement.prototype;
@@ -1638,7 +1400,6 @@
       });
     }
 
-    // Re-pack beeswarm cleanly when track width changes significantly
     if ("ResizeObserver" in window) {
       let resizeTimer = 0;
       const ro = new ResizeObserver(() => {
