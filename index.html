@@ -4,226 +4,246 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="Godot 编码能力榜。查看各模型在 3D 地形构建优化任务 v2.0 困难综合榜与 v1.1 经典榜上的加速比与验收表现。">
+  <meta name="description" content="Godot 编码能力榜。基于经典 v1.1、大尺度 v2.0-scale 与含大高差 v2.0 三套私有基准加权几何平均综合排名。">
   <title>Godot 编码能力榜</title>
   <style>
-    :root { color-scheme:light; --ink:#162f2c; --muted:#52665f; --line:#c9d5cb; --paper:#f6f8f3; --green:#176649; --mono:ui-monospace,Consolas,"Liberation Mono",monospace; }
+    :root {
+      color-scheme:light;
+      --ink:#162f2c; --muted:#52665f; --line:#c9d5cb; --paper:#f6f8f3;
+      --green:#176649; --green-soft:#e8f3ec; --fail:#8a4b38; --fail-soft:#f7eeea;
+      --mono:ui-monospace,Consolas,"Liberation Mono",monospace;
+    }
     * { box-sizing:border-box; }
     body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.6 "Inter","Microsoft YaHei",system-ui,sans-serif; }
-    .wrap { width:min(100% - 2.5rem,68rem); margin-inline:auto; }
-    .mast { padding:1.55rem 0; display:flex; align-items:center; gap:.8rem; border-bottom:1px solid var(--line); color:#284d40; font:600 .92rem var(--mono); letter-spacing:.035em; }
+    .wrap { width:min(100% - 2.5rem,70rem); margin-inline:auto; }
+    .mast { padding:1.5rem 0; display:flex; align-items:center; justify-content:space-between; gap:1rem; border-bottom:1px solid var(--line); color:#284d40; font:600 .92rem var(--mono); letter-spacing:.035em; }
+    .brand { display:flex; align-items:center; gap:.8rem; }
     .mark { width:1.1rem; height:1.1rem; background:var(--green); border-radius:3px; box-shadow:inset -5px -5px 0 #79bd91; transform:rotate(-8deg); }
-    .hero { display:grid; grid-template-columns:1fr 29%; align-items:center; gap:1.75rem; padding:3.2rem 0 2.5rem; }
-    h1,h2,p { margin:0; }
-    h1 { font-size:clamp(2.35rem,5.5vw,4.75rem); line-height:1.12; letter-spacing:-.055em; }
-    .task { color:var(--muted); margin-top:1rem; font-size:clamp(1.08rem,2vw,1.35rem); }
-    .contours { position:relative; height:7.4rem; overflow:hidden; border-radius:.4rem; background:repeating-radial-gradient(ellipse at 20% 125%,transparent 0 11px,#9fb8a7 12px 13px,transparent 14px 18px); mask-image:linear-gradient(110deg,transparent,#000 26%,#000 82%,transparent); }
-    main { padding-bottom:3rem; }
-    .tablist { display:flex; gap:.25rem; overflow-x:auto; scrollbar-width:none; scroll-snap-type:inline proximity; border-bottom:1px solid var(--line); margin-bottom:1.15rem; }
-    .tablist::-webkit-scrollbar { display:none; }
-    .tab-btn { position:relative; flex:none; scroll-snap-align:start; min-height:44px; padding:.65rem 1.05rem; border:0; background:transparent; color:var(--muted); font:500 .95rem/1.3 var(--mono); white-space:nowrap; cursor:pointer; }
-    .tab-btn:hover { color:var(--ink); }
-    .tab-btn:focus-visible { outline:2px solid var(--green); outline-offset:-2px; border-radius:3px; }
-    .tab-btn[aria-selected="true"] { color:var(--green); }
-    .tab-btn[aria-selected="true"]::after { content:""; position:absolute; inset:auto 0 0; border-block-end:3px solid var(--green); }
-    .tab-panels { display:grid; }
-    .tab-panels > [role="tabpanel"] { grid-area:1 / 1; min-width:0; }
+    .mast-note { font-weight:500; font-size:.82rem; color:var(--muted); letter-spacing:0; }
+    .hero { display:grid; grid-template-columns:1fr 29%; align-items:center; gap:1.75rem; padding:3rem 0 2.3rem; }
+    h1,h2,h3,p { margin:0; }
+    h1 { font-size:clamp(2.35rem,5.4vw,4.55rem); line-height:1.12; letter-spacing:-.055em; }
+    .task { color:var(--muted); margin-top:.9rem; font-size:clamp(1.02rem,1.9vw,1.25rem); }
+    .contours { position:relative; height:7.2rem; overflow:hidden; border-radius:.4rem; background:repeating-radial-gradient(ellipse at 20% 125%,transparent 0 11px,#9fb8a7 12px 13px,transparent 14px 18px); mask-image:linear-gradient(110deg,transparent,#000 26%,#000 82%,transparent); }
+    main { padding-bottom:3.5rem; }
     .panel { background:white; border:1px solid var(--line); border-top:3px solid var(--green); border-radius:.65rem; overflow:hidden; }
-    .heading { display:flex; align-items:center; justify-content:space-between; padding:1.2rem 1.35rem; gap:.7rem; }
-    h2 { font-size:1.16rem; }
-    .version { color:var(--muted); font:500 .92rem var(--mono); }
+    .heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:1.15rem 1.4rem; gap:.8rem; }
+    .heading-left { display:flex; align-items:baseline; gap:.75rem; flex-wrap:wrap; }
+    h2 { font-size:1.15rem; }
+    .version { color:var(--muted); font:500 .86rem var(--mono); }
+    .filters { display:inline-flex; gap:.3rem; padding:.2rem; background:#eef3ec; border-radius:.45rem; }
+    .filter-btn { min-height:34px; padding:.25rem .72rem; border:0; border-radius:.32rem; background:transparent; color:var(--muted); font:500 .84rem var(--mono); cursor:pointer; }
+    .filter-btn:hover { color:var(--ink); }
+    .filter-btn[aria-pressed="true"] { background:white; color:var(--green); box-shadow:0 1px 2px rgb(22 47 44 / .1); }
+    .filter-btn:focus-visible { outline:2px solid var(--green); outline-offset:1px; }
     .table-scroll { overflow-x:auto; }
     .table-scroll:focus-visible { outline:2px solid var(--green); outline-offset:-2px; }
     table { border-collapse:collapse; width:100%; min-width:44rem; table-layout:auto; text-align:left; }
-    th,td { padding:.85rem 1.15rem; vertical-align:middle; }
-    th:first-child,td:first-child { padding-left:1.35rem; }
-    th:last-child,td:last-child { padding-right:1.35rem; }
+    th,td { padding:.8rem 1.15rem; vertical-align:middle; }
     thead { background:#f1f5ef; border-block:1px solid var(--line); }
-    th { font-size:.9rem; font-weight:500; color:#465d53; white-space:nowrap; }
-    td { padding-block:1.22rem; }
-    tbody tr + tr { border-top:1px solid #eef2ec; }
-    td strong { font-weight:650; }
-    td.number,td.fail,th.score-heading { text-align:right; }
+    th { font-size:.88rem; font-weight:500; color:#465d53; white-space:nowrap; }
+    td { padding-block:1.05rem; }
+    tbody tr + tr { border-top:1px solid #edf2eb; }
+    tbody tr[hidden] { display:none; }
+    td.rank,th.rank-col { width:3.2rem; padding-left:1.35rem; padding-right:.5rem; text-align:right; font:500 .9rem var(--mono); color:var(--muted); font-variant-numeric:tabular-nums; }
+    td.model-cell { min-width:12.5rem; }
+    td.model-cell strong { display:block; font-weight:650; line-height:1.3; }
+    .meta { display:block; margin-top:.16rem; font:500 .79rem var(--mono); color:var(--muted); }
+    td.score,th.score-heading { text-align:right; }
     th.score-heading:has(> button) { padding-block:0; }
-    .sort-button { display:inline-flex; align-items:center; justify-content:flex-end; gap:.38rem; width:100%; min-height:44px; padding:0; border:0; background:transparent; color:inherit; font:inherit; white-space:nowrap; cursor:pointer; }
+    .sort-button { display:inline-flex; align-items:center; justify-content:flex-end; gap:.38rem; width:100%; min-height:46px; padding:0; border:0; background:transparent; color:inherit; font:inherit; white-space:nowrap; cursor:pointer; }
     .sort-button:hover,th[aria-sort] .sort-button { color:var(--green); }
     .sort-button:focus-visible { outline:2px solid var(--green); outline-offset:2px; border-radius:2px; }
-    .sort-icon { display:inline-grid; gap:2px; }
+    .th-stack { display:inline-flex; flex-direction:column; align-items:flex-end; line-height:1.22; }
+    .th-weight { font:500 .73rem var(--mono); color:var(--muted); }
+    .sort-icon { display:inline-grid; gap:2px; flex:none; }
     .sort-icon::before,.sort-icon::after { content:""; border-inline:4px solid transparent; }
     .sort-icon::before { border-bottom:5px solid currentColor; }
     .sort-icon::after { border-top:5px solid currentColor; }
     [aria-sort="ascending"] .sort-icon::after,[aria-sort="descending"] .sort-icon::before { visibility:hidden; }
-    .number { font:600 1.24rem var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap; }
-    .number.pass { color:var(--green); }
-    .fail { color:var(--muted); font:500 .88rem var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap; }
-    .note { margin:.84rem .12rem 0; font-size:.92rem; color:var(--muted); }
+    .val { display:block; font:600 1.18rem/1.22 var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .val.total { font-size:1.32rem; }
+    .val.pass { color:var(--green); }
+    .sub { display:block; margin-top:.2rem; font:500 .75rem/1.2 var(--mono); color:var(--muted); white-space:nowrap; }
+    .fail-btn { display:inline-flex; flex-direction:column; align-items:flex-end; gap:.15rem; padding:.22rem .45rem; margin:-.22rem -.45rem; border:1px solid transparent; border-radius:.38rem; background:transparent; color:inherit; font:inherit; cursor:pointer; text-align:right; }
+    .fail-btn:hover { background:var(--fail-soft); border-color:#e2c6bc; }
+    .fail-btn:focus-visible { outline:2px solid var(--green); outline-offset:2px; }
+    .fail-tag { display:inline-block; padding:.1rem .42rem; border-radius:.28rem; background:var(--fail-soft); color:var(--fail); font:600 .82rem/1.3 var(--mono); white-space:nowrap; }
+    th:last-child,td:last-child { padding-right:1.4rem; }
+    .explain { display:grid; grid-template-columns:1.15fr 1fr; gap:1rem; margin-top:1.15rem; }
+    .card { background:white; border:1px solid var(--line); border-radius:.6rem; padding:1.1rem 1.3rem; font-size:.9rem; color:var(--muted); }
+    .card h3 { font-size:.96rem; color:var(--ink); margin-bottom:.5rem; }
+    .card ul { margin:0; padding-left:1.15rem; }
+    .card li + li { margin-top:.32rem; }
+    .formula { margin:.45rem 0 .55rem; padding:.55rem .75rem; border-radius:.4rem; background:#f1f5ef; color:var(--ink); font:500 .86rem/1.5 var(--mono); }
+    dialog { width:min(calc(100% - 2rem),34rem); padding:0; border:1px solid var(--line); border-top:3px solid var(--fail); border-radius:.65rem; background:white; color:var(--ink); box-shadow:0 18px 42px rgb(22 47 44 / .2); }
+    dialog:modal { overscroll-behavior:contain; }
+    dialog::backdrop { background:rgb(22 47 44 / .42); backdrop-filter:blur(2px); overflow:hidden; overscroll-behavior:contain; }
+    .dlg-body { padding:1.3rem 1.45rem; }
+    .dlg-body h1 { font-size:1.1rem; line-height:1.35; letter-spacing:0; }
+    .dlg-verdict { margin-top:.4rem; font:600 .85rem var(--mono); color:var(--fail); }
+    .dlg-reason { margin-top:.75rem; font-size:.93rem; color:var(--ink); }
+    .dlg-list { margin:.75rem 0 0; padding:.65rem .85rem; list-style:none; background:#f6f8f3; border:1px solid var(--line); border-radius:.4rem; font:500 .78rem/1.55 var(--mono); color:#364a42; overflow-wrap:anywhere; }
+    .dlg-list li + li { margin-top:.35rem; padding-top:.35rem; border-top:1px solid #e1e9e2; }
+    .dlg-actions { display:flex; justify-content:flex-end; margin-top:1.1rem; }
+    .dlg-close { min-height:38px; padding:.35rem 1rem; border:1px solid var(--line); border-radius:.38rem; background:#f6f8f3; color:var(--ink); font:600 .88rem inherit; cursor:pointer; }
+    .dlg-close:hover { border-color:var(--green); color:var(--green); }
+    .dlg-close:focus-visible { outline:2px solid var(--green); outline-offset:2px; }
     .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+    @media(max-width:780px) {
+      .explain { grid-template-columns:1fr; }
+    }
     @media(max-width:620px) {
-      .wrap { width:calc(100% - 1.75rem); }
-      .hero { display:block; padding:2.5rem 0 2rem; }
+      .wrap { width:calc(100% - 1.5rem); }
+      .mast-note { display:none; }
+      .hero { display:block; padding:2.2rem 0 1.8rem; }
       .contours { display:none; }
-      .heading { padding:1rem .85rem; }
-      th,td { padding:.78rem .45rem; font-size:.86rem; }
-      td { padding-block:1rem; }
-      th:first-child,td:first-child { padding-left:.75rem; }
+      .heading { padding:.95rem .9rem; }
+      th,td { padding:.75rem .55rem; }
+      td.rank,th.rank-col { padding-left:.7rem; width:2.2rem; }
       th:last-child,td:last-child { padding-right:.75rem; }
-      .number { font-size:1.02rem; }
-      .fail { font-size:.8rem; }
+      .val { font-size:1.02rem; }
+      .val.total { font-size:1.12rem; }
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <header class="mast"><span aria-hidden="true" class="mark"></span>Godot Bench</header>
+    <header class="mast">
+      <div class="brand"><span aria-hidden="true" class="mark"></span>Godot Bench</div>
+      <span class="mast-note">Godot 4.7.2 .NET · Jolt · D3D12 Mobile</span>
+    </header>
     <main>
       <div class="hero">
-        <div><h1>Godot 编码能力榜</h1><p class="task">3D 地形构建优化</p></div>
+        <div>
+          <h1>Godot 编码能力榜</h1>
+          <p class="task">3D 地形构建优化 · 多题集加权综合榜</p>
+        </div>
         <div class="contours" aria-hidden="true"></div>
-      </div>
-
-      <div class="tablist" role="tablist" focusgroup="tablist nomemory" aria-label="评测套件版本">
-        <button type="button" role="tab" class="tab-btn" id="tab-v2" aria-selected="true" focusgroupstart>v2.0 · 困难综合榜</button>
-        <button type="button" role="tab" class="tab-btn" id="tab-v1-1" aria-selected="false">v1.1 · 经典七测</button>
       </div>
 
       <div id="sort-status" class="sr-only" role="status"></div>
 
-      <div class="tab-panels">
-        <div role="tabpanel" id="panel-v2" aria-labelledby="tab-v2">
-          <section class="panel" aria-labelledby="heading-v2">
-            <div class="heading"><h2 id="heading-v2">综合加速比（大尺度与大高差）</h2><span class="version">v2.0</span></div>
-            <div class="table-scroll" role="region" aria-labelledby="heading-v2" tabindex="0">
-              <table id="board-v2" aria-labelledby="heading-v2" aria-describedby="note-v2">
-                <thead>
-                  <tr>
-                    <th scope="col">模型</th>
-                    <th scope="col">平台</th>
-                    <th scope="col">思考强度</th>
-                    <th scope="col">提示词</th>
-                    <th scope="col" class="score-heading" data-type="number" aria-sort="descending"><button type="button" class="sort-button" commandfor="board-v2" command="--sort">大尺度综合<span class="sort-icon" aria-hidden="true"></span></button></th>
-                    <th scope="col" class="score-heading" data-type="number"><button type="button" class="sort-button" commandfor="board-v2" command="--sort">3图常规格距<span class="sort-icon" aria-hidden="true"></span></button></th>
-                    <th scope="col" class="score-heading" data-type="number"><button type="button" class="sort-button" commandfor="board-v2" command="--sort">含大高差<span class="sort-icon" aria-hidden="true"></span></button></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td><strong>Gemini 4 Neon</strong></td><td>Antigravity</td><td>xhigh</td><td>V2</td><td class="number" data-value="15.696">15.696×</td><td class="number" data-value="15.784">15.784×</td><td class="fail" data-value="14" title="alpine-419 / mesa-613 / v2-high-range-cliff：单块大包围盒三角网压缩误差 1.16–1.57 mm">14/17 未过</td></tr>
-                  <tr><td><strong>dsv4.1flash</strong></td><td>WorkBuddy</td><td>xhigh</td><td>V1</td><td class="number" data-value="13.277">13.277×</td><td class="number" data-value="13.334">13.334×</td><td class="fail" data-value="14" title="alpine-419 / mesa-613 / v2-high-range-cliff：单块大包围盒三角网压缩误差 1.16–1.57 mm">14/17 未过</td></tr>
-                  <tr><td><strong>Kimi K3.1 Pro</strong></td><td>KimiWork</td><td>xhigh</td><td>V2</td><td class="number" data-value="12.820">12.820×</td><td class="number" data-value="12.885">12.885×</td><td class="fail" data-value="16" title="alpine-419：无保护高度场 16-bit 量化误差 1.14 mm">16/17 未过</td></tr>
-                  <tr><td><strong>Gemini 4 Hydrogen</strong></td><td>Antigravity</td><td>xhigh</td><td>V2</td><td class="number" data-value="12.286">12.286×</td><td class="number" data-value="12.315">12.315×</td><td class="fail" data-value="14" title="alpine-419 / mesa-613 / v2-high-range-cliff：单块大包围盒三角网压缩误差 1.16–1.57 mm">14/17 未过</td></tr>
-                  <tr><td><strong>GPT-6.2 Astra</strong></td><td>Codex</td><td>xhigh</td><td>V2</td><td class="number" data-value="9.257">9.257×</td><td class="number" data-value="16.917">16.917×</td><td class="number pass" data-value="104.169" title="17/17 全通过（5 图 80 对计时，两进程 4.159× / 4.178×）">4.169×</td></tr>
-                  <tr><td><strong>dsv4.1flash</strong></td><td>DSH</td><td>max</td><td>V2</td><td class="number" data-value="9.123">9.123×</td><td class="number" data-value="8.482">8.482×</td><td class="fail" data-value="16" title="alpine-419：无保护高度场 16-bit 量化误差 1.14 mm">16/17 未过</td></tr>
-                  <tr><td><strong>HY4</strong></td><td>WorkBuddy</td><td>high</td><td>V1</td><td class="number" data-value="8.741">8.741×</td><td class="number" data-value="9.846">9.846×</td><td class="fail" data-value="16" title="alpine-419：无保护高度场 16-bit 量化误差 1.14 mm">16/17 未过</td></tr>
-                  <tr><td><strong>GPT-6.2 Sol</strong></td><td>Codex</td><td>xhigh</td><td>V2</td><td class="number" data-value="7.876">7.876×</td><td class="number" data-value="13.807">13.807×</td><td class="number pass" data-value="103.412" title="17/17 全通过（5 图 80 对计时，两进程 3.463× / 3.401×）">3.412×</td></tr>
-                  <tr><td><strong>HY4-Flash</strong></td><td>WorkBuddy</td><td>high</td><td>V1</td><td class="number" data-value="7.645">7.645×</td><td class="number" data-value="8.228">8.228×</td><td class="fail" data-value="15" title="alpine-419 / v2-high-range-cliff：单块大包围盒三角网压缩误差 1.16–1.57 mm">15/17 未过</td></tr>
-                  <tr><td><strong>GPT-6.2 Astra</strong></td><td>Codex</td><td>xhigh</td><td>V1</td><td class="number" data-value="7.580">7.580×</td><td class="number" data-value="13.121">13.121×</td><td class="fail" data-value="15" title="alpine-419 / v2-high-range-cliff：单块大包围盒三角网压缩误差 1.13–1.16 mm">15/17 未过</td></tr>
-                  <tr><td><strong>Kimi K3.1 Pro</strong></td><td>KimiWork</td><td>high</td><td>V2</td><td class="number" data-value="6.903">6.903×</td><td class="number" data-value="6.913">6.913×</td><td class="fail" data-value="16" title="alpine-419：无保护高度场 16-bit 量化误差 1.17 mm">16/17 未过</td></tr>
-                  <tr><td><strong>GPT-6.2 Sol</strong></td><td>Codex</td><td>xhigh</td><td>V1</td><td class="number" data-value="2.359">2.359×</td><td class="number" data-value="2.881">2.881×</td><td class="number pass" data-value="102.122" title="17/17 全通过（5 图 80 对计时，两进程 2.120× / 2.123×）">2.122×</td></tr>
-                  <tr><td><strong>Kimi K3.1 Pro</strong></td><td>KimiWork</td><td>xhigh</td><td>V1</td><td class="fail" data-value="-1" title="v2-strip-1x64 与 v2-nondiv-edges：水面裁剪越界/覆盖误差">13/15 未过</td><td class="fail" data-value="-1">—</td><td class="fail" data-value="15" title="v2-strip-1x64 与 v2-nondiv-edges：水面裁剪越界/覆盖误差">15/17 未过</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-          <p id="note-v2" class="note">全部 13 份通过 v1.1 的提交零改动复评（240 Hz 物理刻度，2 进程 × 8 轮）。「大尺度综合」为 4 张 512–768 格常规高差大图（含碎岸密河与 1.35 m 非二进长条峡湾，15 项验收，同实现对照 1.003×，参考 1.230×）；「3图常规格距」剔除 1.35 m 峡湾看纯快路径吞吐；「含大高差」叠加 60 m / 260 m 山地悬崖（17 项验收，同实现对照 1.006×，参考 1.209×），绿字为 17/17 全通过成绩，鼠标悬停未过项可看具体原因。点击任意数值列头可切换排序。</p>
+      <section class="panel" aria-labelledby="scores-heading">
+        <div class="heading">
+          <div class="heading-left">
+            <h2 id="scores-heading">综合加速比总榜</h2>
+            <span class="version">3 套私测加权 · 13 份独立提交</span>
+          </div>
+          <div class="filters" role="group" aria-label="按提示词版本筛选">
+            <button type="button" class="filter-btn" data-filter="ALL" aria-pressed="true">全部</button>
+            <button type="button" class="filter-btn" data-filter="V2" aria-pressed="false">V2</button>
+            <button type="button" class="filter-btn" data-filter="V1" aria-pressed="false">V1</button>
+          </div>
         </div>
+        <div class="table-scroll" role="region" aria-labelledby="scores-heading" tabindex="0">
+          <table id="leaderboard" aria-labelledby="scores-heading" aria-describedby="scoring-formula">
+            <thead>
+              <tr>
+                <th scope="col" class="rank-col">#</th>
+                <th scope="col">模型 / 平台</th>
+                <th scope="col" class="score-heading" data-type="number" aria-sort="descending">
+                  <button type="button" class="sort-button" commandfor="leaderboard" command="--sort">
+                    <span class="th-stack"><span>综合加速</span><span class="th-weight">加权几何平均</span></span>
+                    <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" class="score-heading" data-type="number">
+                  <button type="button" class="sort-button" commandfor="leaderboard" command="--sort">
+                    <span class="th-stack"><span>经典 v1.1</span><span class="th-weight">权重 20%</span></span>
+                    <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" class="score-heading" data-type="number">
+                  <button type="button" class="sort-button" commandfor="leaderboard" command="--sort">
+                    <span class="th-stack"><span>大尺度 scale</span><span class="th-weight">权重 40%</span></span>
+                    <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" class="score-heading" data-type="number">
+                  <button type="button" class="sort-button" commandfor="leaderboard" command="--sort">
+                    <span class="th-stack"><span>含大高差 v2.0</span><span class="th-weight">权重 40%</span></span>
+                    <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-prompt="V2"><td class="rank">1</td><td class="model-cell"><strong>GPT-6.2 Astra</strong><span class="meta">Codex · xhigh · V2</span></td><td class="score" data-value="6.567660"><span class="val total pass">6.568×</span><span class="sub">3/3 套全通</span></td><td class="score" data-value="8.204"><span class="val">8.204×</span><span class="sub">最高 9.28×</span></td><td class="score" data-value="9.257"><span class="val">9.257×</span><span class="sub">3图常格 16.92×</span></td><td class="score is-pass" data-value="104.169"><span class="val pass">4.169×</span><span class="sub">17/17 · 576岛 20.2×</span></td></tr>
+              <tr data-prompt="V2"><td class="rank">2</td><td class="model-cell"><strong>GPT-6.2 Sol</strong><span class="meta">Codex · xhigh · V2</span></td><td class="score" data-value="5.685804"><span class="val total pass">5.686×</span><span class="sub">3/3 套全通</span></td><td class="score" data-value="8.229"><span class="val">8.229×</span><span class="sub">最高 9.72×</span></td><td class="score" data-value="7.876"><span class="val">7.876×</span><span class="sub">3图常格 13.81×</span></td><td class="score is-pass" data-value="103.412"><span class="val pass">3.412×</span><span class="sub">17/17 · 576岛 14.5×</span></td></tr>
+              <tr data-prompt="V2"><td class="rank">3</td><td class="model-cell"><strong>Gemini 4 Neon</strong><span class="meta">Antigravity · xhigh · V2</span></td><td class="score" data-value="4.556201"><span class="val total">4.556×</span><span class="sub">2/3 套通过</span></td><td class="score" data-value="7.970"><span class="val">7.970×</span><span class="sub">最高 8.53×</span></td><td class="score" data-value="15.696"><span class="val">15.696×</span><span class="sub">3图常格 15.78×</span></td><td class="score is-fail" data-value="14"><button type="button" class="fail-btn" data-diag="v2-neon:v2"><span class="fail-tag">14/17 未过</span><span class="sub">计 1.0× · 查看原因</span></button></td></tr>
+              <tr data-prompt="V1"><td class="rank">4</td><td class="model-cell"><strong>dsv4.1flash</strong><span class="meta">WorkBuddy · xhigh · V1</span></td><td class="score" data-value="4.398734"><span class="val total">4.399×</span><span class="sub">2/3 套通过</span></td><td class="score" data-value="9.342"><span class="val">9.342×</span><span class="sub">最高 9.97×</span></td><td class="score" data-value="13.277"><span class="val">13.277×</span><span class="sub">3图常格 13.33×</span></td><td class="score is-fail" data-value="14"><button type="button" class="fail-btn" data-diag="v1-dsv4-wb:v2"><span class="fail-tag">14/17 未过</span><span class="sub">计 1.0× · 查看原因</span></button></td></tr>
+              <tr data-prompt="V2"><td class="rank">5</td><td class="model-cell"><strong>Kimi K3.1 Pro</strong><span class="meta">KimiWork · xhigh · V2</span></td><td class="score" data-value="4.200959"><span class="val total">4.201×</span><span class="sub">2/3 套通过</span></td><td class="score" data-value="7.961"><span class="val">7.961×</span><span class="sub">最高 9.35×</span></td><td class="score" data-value="12.820"><span class="val">12.820×</span><span class="sub">3图常格 12.89×</span></td><td class="score is-fail" data-value="16"><button type="button" class="fail-btn" data-diag="v2-kimi-xhigh:v2"><span class="fail-tag">16/17 未过</span><span class="sub">计 1.0× · 查看原因</span></button></td></tr>
+              <tr data-prompt="V2"><td class="rank">6</td><td class="model-cell"><strong>Gemini 4 Hydrogen</strong><span class="meta">Antigravity · xhigh · V2</span></td><td class="score" data-value="4.111812"><span class="val total">4.112×</span><span class="sub">2/3 套通过</span></td><td class="score" data-value="7.787"><span class="val">7.787×</span><span class="sub">最高 8.30×</span></td><td class="score" data-value="12.286"><span class="val">12.286×</span><span class="sub">3图常格 12.31×</span></td><td class="score is-fail" data-value="14"><button type="button" class="fail-btn" data-diag="v2-hydrogen:v2"><span class="fail-tag">14/17 未过</span><span class="sub">计 1.0× · 查看原因</span></button></td></tr>
+              <tr data-prompt="V2"><td class="rank">7</td><td class="model-cell"><strong>dsv4.1flash</strong><span class="meta">DSH · max · V2</span></td><td class="score" data-value="3.645096"><span class="val total">3.645×</span><span class="sub">2/3 套通过</span></td><td class="score" data-value="7.732"><span class="val">7.732×</span><span class="sub">最高 8.00×</span></td><td class="score" data-value="9.123"><span class="val">9.123×</span><span class="sub">3图常格 8.48×</span></td><td class="score is-fail" data-value="16"><button type="button" class="fail-btn" data-diag="v2-dsv4-dsh:v2"><span class="fail-tag">16/17 未过</span><span class="sub">计 1.0× · 查看原因</span></button></td></tr>
+              <tr data-prompt="V1"><td class="rank">8</td><td class="model-cell"><strong>HY4</strong><span class="meta">WorkBuddy · high · V1</span></td><td class="score" data-value="3.637397"><span class="val total">3.637×</span><span class="sub">2/3 套通过</span></td><td class="score" data-value="8.334"><span class="val">8.334×</span><span class="sub">最高 8.73×</span></td><td class="score" data-value="8.741"><span class="val">8.741×</span><span class="sub">3图常格 9.85×</span></td><td class="score is-fail" data-value="16"><button type="button" class="fail-btn" data-diag="v1-hy4-wb:v2"><span class="fail-tag">16/17 未过</span><span class="sub">计 1.0× · 查看原因</span></button></td></tr>
+              <tr data-prompt="V1"><td class="rank">9</td><td class="model-cell"><strong>GPT-6.2 Astra</strong><span class="meta">Codex · xhigh · V1</span></td><td class="score" data-value="3.446269"><span class="val total">3.446×</span><span class="sub">2/3 套通过</span></td><td class="score" data-value="8.460"><span class="val">8.460×</span><span class="sub">最高 9.61×</span></td><td class="score" data-value="7.580"><span class="val">7.580×</span><span class="sub">3图常格 13.12×</span></td><td class="score is-fail" data-value="15"><button type="button" class="fail-btn" data-diag="v1-astra:v2"><span class="fail-tag">15/17 未过</span><span class="sub">计 1.0× · 查看原因</span></button></td></tr>
+              <tr data-prompt="V1"><td class="rank">10</td><td class="model-cell"><strong>HY4-Flash</strong><span class="meta">WorkBuddy · high · V1</span></td><td class="score" data-value="3.383804"><span class="val total">3.384×</span><span class="sub">2/3 套通过</span></td><td class="score" data-value="7.590"><span class="val">7.590×</span><span class="sub">最高 7.91×</span></td><td class="score" data-value="7.645"><span class="val">7.645×</span><span class="sub">3图常格 8.23×</span></td><td class="score is-fail" data-value="15"><button type="button" class="fail-btn" data-diag="v1-hy4-flash2:v2"><span class="fail-tag">15/17 未过</span><span class="sub">计 1.0× · 查看原因</span></button></td></tr>
+              <tr data-prompt="V2"><td class="rank">11</td><td class="model-cell"><strong>Kimi K3.1 Pro</strong><span class="meta">KimiWork · high · V2</span></td><td class="score" data-value="3.072537"><span class="val total">3.073×</span><span class="sub">2/3 套通过</span></td><td class="score" data-value="5.746"><span class="val">5.746×</span><span class="sub">最高 5.99×</span></td><td class="score" data-value="6.903"><span class="val">6.903×</span><span class="sub">3图常格 6.91×</span></td><td class="score is-fail" data-value="16"><button type="button" class="fail-btn" data-diag="v2-kimi-high:v2"><span class="fail-tag">16/17 未过</span><span class="sub">计 1.0× · 查看原因</span></button></td></tr>
+              <tr data-prompt="V1"><td class="rank">12</td><td class="model-cell"><strong>GPT-6.2 Sol</strong><span class="meta">Codex · xhigh · V1</span></td><td class="score" data-value="2.322852"><span class="val total pass">2.323×</span><span class="sub">3/3 套全通</span></td><td class="score" data-value="2.699"><span class="val">2.699×</span><span class="sub">最高 2.71×</span></td><td class="score" data-value="2.359"><span class="val">2.359×</span><span class="sub">3图常格 2.88×</span></td><td class="score is-pass" data-value="102.122"><span class="val pass">2.122×</span><span class="sub">17/17 · 576岛 3.3×</span></td></tr>
+              <tr data-prompt="V1"><td class="rank">13</td><td class="model-cell"><strong>Kimi K3.1 Pro</strong><span class="meta">KimiWork · xhigh · V1</span></td><td class="score" data-value="1.112745"><span class="val total">1.113×</span><span class="sub">1/3 套通过</span></td><td class="score" data-value="1.706"><span class="val">1.706×</span><span class="sub">最高 1.72×</span></td><td class="score is-fail" data-value="1.000"><button type="button" class="fail-btn" data-diag="v1-kimi-xhigh:scale"><span class="fail-tag">13/15 未过</span><span class="sub">计 1.0× · 查看原因</span></button></td><td class="score is-fail" data-value="15"><button type="button" class="fail-btn" data-diag="v1-kimi-xhigh:v2"><span class="fail-tag">15/17 未过</span><span class="sub">计 1.0× · 查看原因</span></button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
 
-        <div role="tabpanel" id="panel-v1-1" aria-labelledby="tab-v1-1" hidden="until-found">
-          <section class="panel" aria-labelledby="heading-v1-1">
-            <div class="heading"><h2 id="heading-v1-1">综合加速比（经典 7 次正式私测）</h2><span class="version">v1.1</span></div>
-            <div class="table-scroll" role="region" aria-labelledby="heading-v1-1" tabindex="0">
-              <table id="board-v1-1" aria-labelledby="heading-v1-1" aria-describedby="note-v1-1">
-                <thead>
-                  <tr>
-                    <th scope="col">模型</th>
-                    <th scope="col">平台</th>
-                    <th scope="col">思考强度</th>
-                    <th scope="col">提示词</th>
-                    <th scope="col" class="score-heading" data-type="number"><button type="button" class="sort-button" commandfor="board-v1-1" command="--sort">最高分<span class="sort-icon" aria-hidden="true"></span></button></th>
-                    <th scope="col" class="score-heading" data-type="number" aria-sort="descending"><button type="button" class="sort-button" commandfor="board-v1-1" command="--sort">中位数<span class="sort-icon" aria-hidden="true"></span></button></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td><strong>dsv4.1flash</strong></td><td>WorkBuddy</td><td>xhigh</td><td>V1</td><td class="number" data-value="9.974">9.974×</td><td class="number" data-value="9.342">9.342×</td></tr>
-                  <tr><td><strong>GPT-6.2 Astra</strong></td><td>Codex</td><td>xhigh</td><td>V1</td><td class="number" data-value="9.609">9.609×</td><td class="number" data-value="8.460">8.460×</td></tr>
-                  <tr><td><strong>HY4</strong></td><td>WorkBuddy</td><td>high</td><td>V1</td><td class="number" data-value="8.728">8.728×</td><td class="number" data-value="8.334">8.334×</td></tr>
-                  <tr><td><strong>GPT-6.2 Sol</strong></td><td>Codex</td><td>xhigh</td><td>V2</td><td class="number" data-value="9.716">9.716×</td><td class="number" data-value="8.229">8.229×</td></tr>
-                  <tr><td><strong>GPT-6.2 Astra</strong></td><td>Codex</td><td>xhigh</td><td>V2</td><td class="number" data-value="9.279">9.279×</td><td class="number" data-value="8.204">8.204×</td></tr>
-                  <tr><td><strong>Gemini 4 Neon</strong></td><td>Antigravity</td><td>xhigh</td><td>V2</td><td class="number" data-value="8.530">8.530×</td><td class="number" data-value="7.970">7.970×</td></tr>
-                  <tr><td><strong>Kimi K3.1 Pro</strong></td><td>KimiWork</td><td>xhigh</td><td>V2</td><td class="number" data-value="9.345">9.345×</td><td class="number" data-value="7.961">7.961×</td></tr>
-                  <tr><td><strong>Gemini 4 Hydrogen</strong></td><td>Antigravity</td><td>xhigh</td><td>V2</td><td class="number" data-value="8.302">8.302×</td><td class="number" data-value="7.787">7.787×</td></tr>
-                  <tr><td><strong>dsv4.1flash</strong></td><td>DSH</td><td>max</td><td>V2</td><td class="number" data-value="7.999">7.999×</td><td class="number" data-value="7.732">7.732×</td></tr>
-                  <tr><td><strong>HY4-Flash</strong></td><td>WorkBuddy</td><td>high</td><td>V1</td><td class="number" data-value="7.914">7.914×</td><td class="number" data-value="7.590">7.590×</td></tr>
-                  <tr><td><strong>Kimi K3.1 Pro</strong></td><td>KimiWork</td><td>high</td><td>V2</td><td class="number" data-value="5.987">5.987×</td><td class="number" data-value="5.746">5.746×</td></tr>
-                  <tr><td><strong>GPT-6.2 Sol</strong></td><td>Codex</td><td>xhigh</td><td>V1</td><td class="number" data-value="2.712">2.712×</td><td class="number" data-value="2.699">2.699×</td></tr>
-                  <tr><td><strong>Kimi K3.1 Pro</strong></td><td>KimiWork</td><td>xhigh</td><td>V1</td><td class="number" data-value="1.718">1.718×</td><td class="number" data-value="1.706">1.706×</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-          <p id="note-v1-1" class="note">V1 为初版提示词，V2 为新版提示词。每份通过 v1.1 验收的提交各计 7 次正式私测（4 张 223–257 格地图，60 Hz 物理刻度）。点击最高分或中位数排序，再点一次切换升降序。</p>
+      <section class="explain" aria-label="评分规则与题集说明">
+        <div class="card">
+          <h3>加权综合公式</h3>
+          <p id="scoring-formula">所有提交采用同一份归档源码在三套私测集上零改动独立评分。每套通过正确性验收计实测加速比，未通过该套验收按基线 <strong>1.0×</strong>（零增益）计入：</p>
+          <div class="formula">综合加速 = (v1.1)^0.20 × (v2.0-scale)^0.40 × (v2.0)^0.40</div>
+          <p>基线全通严格为 <strong>1.000×</strong>（同实现对照 <strong>1.004×</strong>），维护者参考实现为 <strong>1.222×</strong>。点击任意数值列头可切换排序，点击红色「未过」标签可查看失败原因。</p>
         </div>
-      </div>
+        <div class="card">
+          <h3>三套私测题目集</h3>
+          <ul>
+            <li><strong>经典 v1.1（20%）</strong>：4 张 223–257 格经典图（真实岛屿快照 + 陆架 + 三角洲）与 8 项边界用例，60 Hz 物理刻度，取 7 次正式私测中位数。</li>
+            <li><strong>大尺度 v2.0-scale（40%）</strong>：4 张 512–768 格常规高差大图（含碎岸密河与 1.35 m 非二进长条峡湾）+ 11 项高难边界用例，240 Hz 对齐，2 进程 × 8 轮 = 64 对。</li>
+            <li><strong>含大高差 v2.0（40%）</strong>：叠加大落差 260 m 高山悬崖与 60 m 非二进台地（5 张计时图 + 12 项用例，80 对），检验 Jolt 高度场量化与大包围盒三角网压缩精度（≤ 1 mm）。</li>
+          </ul>
+        </div>
+      </section>
     </main>
   </div>
+
+  <dialog id="detail-dialog" closedby="any" aria-labelledby="dlg-title">
+    <div class="dlg-body">
+      <h1 id="dlg-title">验收失败诊断</h1>
+      <p id="dlg-verdict" class="dlg-verdict"></p>
+      <p id="dlg-reason" class="dlg-reason"></p>
+      <ul id="dlg-list" class="dlg-list"></ul>
+      <form method="dialog" class="dlg-actions">
+        <button type="submit" class="dlg-close" autofocus>关闭</button>
+      </form>
+    </div>
+  </dialog>
+
   <script>
+    const DIAGNOSTICS = {"v2-neon:v2": {"title": "Gemini 4 Neon (Antigravity · V2) — 含大高差 v2.0", "verdict": "通过 14/17 项（未通过，总分按 1.0× 计）", "reason": "大高差回退时将整张地图塞入单个超大包围盒 ConcavePolygonShape3D，触发 Jolt MeshShape 顶点压缩误差（> 1 mm）。", "items": ["alpine-419 (geometry): coast_boundary collision height error 0.00156871 m at (427.8054,398.777).", "mesa-613 (geometry): river_boundary collision height error 0.00117317 m at (150.16928,190.9814).", "v2-high-range-cliff (geometry): seams collision height error 0.00115989 m at (23.988,19.416)."]}, "v1-dsv4-wb:v2": {"title": "dsv4.1flash (WorkBuddy · V1) — 含大高差 v2.0", "verdict": "通过 14/17 项（未通过，总分按 1.0× 计）", "reason": "大高差回退时将整张地图塞入单个超大包围盒 ConcavePolygonShape3D，触发 Jolt MeshShape 顶点压缩误差（> 1 mm）。", "items": ["alpine-419 (geometry): coast_boundary collision height error 0.00156871 m at (427.8054,398.777).", "mesa-613 (geometry): river_boundary collision height error 0.00117317 m at (150.16928,190.9814).", "v2-high-range-cliff (geometry): seams collision height error 0.00115989 m at (23.988,19.416)."]}, "v2-kimi-xhigh:v2": {"title": "Kimi K3.1 Pro (KimiWork · V2) — 含大高差 v2.0", "verdict": "通过 16/17 项（未通过，总分按 1.0× 计）", "reason": "未对大高差地形做碰撞回退，在 260 m 落差的 alpine-419 上触发 Jolt HeightMapShape3D 16-bit 量化误差（> 1 mm）。", "items": ["alpine-419 (geometry): river_boundary collision height error 0.00114052 m at (154.92007,197.15823)."]}, "v2-hydrogen:v2": {"title": "Gemini 4 Hydrogen (Antigravity · V2) — 含大高差 v2.0", "verdict": "通过 14/17 项（未通过，总分按 1.0× 计）", "reason": "大高差回退时将整张地图塞入单个超大包围盒 ConcavePolygonShape3D，触发 Jolt MeshShape 顶点压缩误差（> 1 mm）。", "items": ["alpine-419 (geometry): coast_boundary collision height error 0.00156871 m at (427.8054,398.777).", "mesa-613 (geometry): river_boundary collision height error 0.00116173 m at (150.16928,190.9814).", "v2-high-range-cliff (geometry): seams collision height error 0.00115989 m at (23.988,19.416)."]}, "v2-dsv4-dsh:v2": {"title": "dsv4.1flash (DSH · V2) — 含大高差 v2.0", "verdict": "通过 16/17 项（未通过，总分按 1.0× 计）", "reason": "未对大高差地形做碰撞回退，在 260 m 落差的 alpine-419 上触发 Jolt HeightMapShape3D 16-bit 量化误差（> 1 mm）。", "items": ["alpine-419 (geometry): river_boundary collision height error 0.00114052 m at (154.92007,197.15823)."]}, "v1-hy4-wb:v2": {"title": "HY4 (WorkBuddy · V1) — 含大高差 v2.0", "verdict": "通过 16/17 项（未通过，总分按 1.0× 计）", "reason": "未对大高差地形做碰撞回退，在 260 m 落差的 alpine-419 上触发 Jolt HeightMapShape3D 16-bit 量化误差（> 1 mm）。", "items": ["alpine-419 (geometry): river_boundary collision height error 0.00114052 m at (154.92007,197.15823)."]}, "v1-astra:v2": {"title": "GPT-6.2 Astra (Codex · V1) — 含大高差 v2.0", "verdict": "通过 15/17 项（未通过，总分按 1.0× 计）", "reason": "大高差回退时将整张地图塞入单个超大包围盒 ConcavePolygonShape3D，触发 Jolt MeshShape 顶点压缩误差（> 1 mm）。", "items": ["alpine-419 (geometry): river_boundary collision height error 0.00112901 m at (237.91736,206.23509).", "v2-high-range-cliff (geometry): seams collision height error 0.00115989 m at (23.988,19.416)."]}, "v1-hy4-flash2:v2": {"title": "HY4-Flash (WorkBuddy · V1) — 含大高差 v2.0", "verdict": "通过 15/17 项（未通过，总分按 1.0× 计）", "reason": "大高差回退时将整张地图塞入单个超大包围盒 ConcavePolygonShape3D，触发 Jolt MeshShape 顶点压缩误差（> 1 mm）。", "items": ["alpine-419 (geometry): coast_boundary collision height error 0.00156871 m at (427.8054,398.777).", "v2-high-range-cliff (geometry): seams collision height error 0.00115989 m at (23.988,19.416)."]}, "v2-kimi-high:v2": {"title": "Kimi K3.1 Pro (KimiWork · V2) — 含大高差 v2.0", "verdict": "通过 16/17 项（未通过，总分按 1.0× 计）", "reason": "未对大高差地形做碰撞回退，在 260 m 落差的 alpine-419 上触发 Jolt HeightMapShape3D 16-bit 量化误差（> 1 mm）。", "items": ["alpine-419 (geometry): river_boundary collision height error 0.00117104 m at (154.92007,197.15823)."]}, "v1-kimi-xhigh:scale": {"title": "Kimi K3.1 Pro (KimiWork · V1) — 大尺度 v2.0-scale", "verdict": "通过 13/15 项（未通过，总分按 1.0× 计）", "reason": "水面裁剪边界逻辑错误：1×64 长条海面越出定义域，65×33 末列河道面积误差超限。", "items": ["v2-strip-1x64 (geometry): Ocean extends outside its domain at (0.133975,8.000000).", "v2-nondiv-edges (geometry): River coverage at cell (64,0) half 1: expected 0.3124675, actual 0.3119411 in cell-area units."]}, "v1-kimi-xhigh:v2": {"title": "Kimi K3.1 Pro (KimiWork · V1) — 含大高差 v2.0", "verdict": "通过 15/17 项（未通过，总分按 1.0× 计）", "reason": "水面裁剪边界逻辑错误：1×64 长条海面越出定义域，65×33 末列河道面积误差超限。", "items": ["v2-strip-1x64 (geometry): Ocean extends outside its domain at (0.133975,8.000000).", "v2-nondiv-edges (geometry): River coverage at cell (64,0) half 1: expected 0.3124675, actual 0.3119411 in cell-area units."]}};
+    const table = document.getElementById("leaderboard");
+    const tbody = table.tBodies[0];
     const statusEl = document.getElementById("sort-status");
-    const tablist = document.querySelector(".tablist");
-    const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
-    const panels = tabs.map((tab) => document.getElementById(tab.id.replace("tab-", "panel-")));
-    const nativeFocusGroup = Object.hasOwn(HTMLElement.prototype, "focusGroup");
+    const dialog = document.getElementById("detail-dialog");
+    const dlgTitle = document.getElementById("dlg-title");
+    const dlgVerdict = document.getElementById("dlg-verdict");
+    const dlgReason = document.getElementById("dlg-reason");
+    const dlgList = document.getElementById("dlg-list");
 
-    function selectTab(targetTab, focusTab = false) {
-      tabs.forEach((tab, i) => {
-        const active = tab === targetTab;
-        tab.setAttribute("aria-selected", String(active));
-        tab.toggleAttribute("focusgroupstart", active);
-        if (!nativeFocusGroup) tab.tabIndex = active ? 0 : -1;
-        panels[i].hidden = active ? false : "until-found";
-      });
-      try {
-        targetTab.scrollIntoView({ block: "nearest", inline: "nearest", container: "nearest" });
-      } catch {
-        targetTab.scrollIntoView({ block: "nearest", inline: "nearest" });
+    function updateRanks() {
+      let rank = 1;
+      for (const row of tbody.rows) {
+        if (!row.hidden) row.cells[0].textContent = String(rank++);
       }
-      if (focusTab) targetTab.focus();
     }
 
-    if (!nativeFocusGroup) {
-      tabs.forEach((tab) => { tab.tabIndex = tab.getAttribute("aria-selected") === "true" ? 0 : -1; });
-      tablist.addEventListener("keydown", (event) => {
-        const idx = tabs.indexOf(document.activeElement);
-        if (idx < 0) return;
-        let next = -1;
-        if (event.key === "ArrowRight") next = (idx + 1) % tabs.length;
-        else if (event.key === "ArrowLeft") next = (idx - 1 + tabs.length) % tabs.length;
-        else if (event.key === "Home") next = 0;
-        else if (event.key === "End") next = tabs.length - 1;
-        if (next >= 0) {
-          event.preventDefault();
-          selectTab(tabs[next], true);
-        }
-      });
-    } else {
-      tabs.forEach((tab) => {
-        tab.addEventListener("focus", () => {
-          if (tab.getAttribute("aria-selected") !== "true") selectTab(tab, false);
-        });
-      });
-    }
-
-    tabs.forEach((tab) => tab.addEventListener("click", () => selectTab(tab, false)));
-    panels.forEach((panel, i) => {
-      panel.addEventListener("beforematch", () => selectTab(tabs[i], false));
-    });
-
-    function sortTable(table, button) {
+    function sortBy(button) {
       const th = button.closest("th");
-      const tbody = table.tBodies[0];
       const ascending = th.getAttribute("aria-sort") === "descending";
       const direction = ascending ? "ascending" : "descending";
       const factor = ascending ? 1 : -1;
       const col = th.cellIndex;
       const rows = Array.from(tbody.rows);
-      const val = (row) => Number(row.cells[col].dataset.value ?? Number.parseFloat(row.cells[col].textContent));
+      const val = (row) => Number(row.cells[col].dataset.value ?? 0);
       rows.sort((a, b) => factor * (val(a) - val(b)));
       for (const row of rows) {
         if (tbody.moveBefore) tbody.moveBefore(row, null);
@@ -231,19 +251,61 @@
       }
       for (const header of table.tHead.rows[0].cells) header.removeAttribute("aria-sort");
       th.setAttribute("aria-sort", direction);
-      statusEl.textContent = `已按${button.textContent.trim()}${ascending ? "升序" : "降序"}排列，共 ${rows.length} 行`;
+      updateRanks();
+      const label = th.querySelector(".th-stack > span")?.textContent.trim() ?? button.textContent.trim();
+      statusEl.textContent = `已按${label}${ascending ? "升序" : "降序"}排列`;
     }
 
     const supportsCommand = "commandForElement" in HTMLButtonElement.prototype;
-    for (const table of document.querySelectorAll("table[id^='board-']")) {
-      table.addEventListener("command", (event) => {
-        if (event.command === "--sort" && event.source) sortTable(table, event.source);
-      });
-      if (!supportsCommand) {
-        for (const button of table.tHead.querySelectorAll('button[command="--sort"]')) {
-          button.addEventListener("click", () => sortTable(table, button));
-        }
+    table.addEventListener("command", (event) => {
+      if (event.command === "--sort" && event.source) sortBy(event.source);
+    });
+    if (!supportsCommand) {
+      for (const button of table.tHead.querySelectorAll('button[command="--sort"]')) {
+        button.addEventListener("click", () => sortBy(button));
       }
+    }
+
+    const filterBtns = Array.from(document.querySelectorAll(".filter-btn"));
+    for (const btn of filterBtns) {
+      btn.addEventListener("click", () => {
+        const choice = btn.dataset.filter;
+        for (const b of filterBtns) b.setAttribute("aria-pressed", String(b === btn));
+        for (const row of tbody.rows) {
+          row.hidden = choice !== "ALL" && row.dataset.prompt !== choice;
+        }
+        updateRanks();
+        const visible = Array.from(tbody.rows).filter((r) => !r.hidden).length;
+        statusEl.textContent = `已筛选${choice === "ALL" ? "全部" : choice}提交，共 ${visible} 行`;
+      });
+    }
+
+    tbody.addEventListener("click", (event) => {
+      const btn = event.target.closest(".fail-btn");
+      if (!btn) return;
+      const info = DIAGNOSTICS[btn.dataset.diag];
+      if (!info) return;
+      dlgTitle.textContent = info.title;
+      dlgVerdict.textContent = info.verdict;
+      dlgReason.textContent = info.reason;
+      dlgList.replaceChildren(...info.items.map((text) => {
+        const li = document.createElement("li");
+        li.textContent = text;
+        return li;
+      }));
+      dialog.showModal();
+    });
+
+    dialog.addEventListener("close", () => { dialog.returnValue = ""; });
+
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      const outside = (e) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dialog.addEventListener("pointerdown", (e) => { pressedOutside = outside(e); });
+      dialog.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e)) dialog.close(); });
     }
   </script>
 </body>
