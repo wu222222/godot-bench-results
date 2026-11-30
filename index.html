@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="Godot 编码能力榜。基于经典 v1.1、大尺度 v2.0-scale 与含大高差 v2.0 三套私有基准加权几何平均综合排名。">
+  <meta name="description" content="Godot 编码能力榜。基于标准集、进阶集与极限集三套私有基准的加权几何平均综合排名。">
   <title>Godot 编码能力榜</title>
   <style>
     :root {
       color-scheme:light;
       --ink:#162f2c; --muted:#52665f; --line:#c9d5cb; --paper:#f6f8f3;
-      --green:#176649; --green-soft:#e8f3ec; --fail:#8a4b38; --fail-soft:#f7eeea;
+      --green:#176649; --fail:#8a4b38; --fail-soft:#f7eeea;
       --mono:ui-monospace,Consolas,"Liberation Mono",monospace;
     }
     * { box-sizing:border-box; }
     body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.6 "Inter","Microsoft YaHei",system-ui,sans-serif; }
-    .wrap { width:min(100% - 2.5rem,70rem); margin-inline:auto; }
+    .wrap { width:min(100% - 2.5rem,68rem); margin-inline:auto; }
     .mast { padding:1.5rem 0; display:flex; align-items:center; justify-content:space-between; gap:1rem; border-bottom:1px solid var(--line); color:#284d40; font:600 .92rem var(--mono); letter-spacing:.035em; }
     .brand { display:flex; align-items:center; gap:.8rem; }
     .mark { width:1.1rem; height:1.1rem; background:var(--green); border-radius:3px; box-shadow:inset -5px -5px 0 #79bd91; transform:rotate(-8deg); }
@@ -38,7 +38,7 @@
     .filter-btn:focus-visible { outline:2px solid var(--green); outline-offset:1px; }
     .table-scroll { overflow-x:auto; }
     .table-scroll:focus-visible { outline:2px solid var(--green); outline-offset:-2px; }
-    table { border-collapse:collapse; width:100%; min-width:44rem; table-layout:auto; text-align:left; }
+    table { border-collapse:collapse; width:100%; min-width:42rem; table-layout:auto; text-align:left; }
     th,td { padding:.8rem 1.15rem; vertical-align:middle; }
     thead { background:#f1f5ef; border-block:1px solid var(--line); }
     th { font-size:.88rem; font-weight:500; color:#465d53; white-space:nowrap; }
@@ -65,30 +65,14 @@
     .val.total { font-size:1.32rem; }
     .val.pass { color:var(--green); }
     .sub { display:block; margin-top:.2rem; font:500 .75rem/1.2 var(--mono); color:var(--muted); white-space:nowrap; }
-    .fail-btn { display:inline-flex; flex-direction:column; align-items:flex-end; gap:.15rem; padding:.22rem .45rem; margin:-.22rem -.45rem; border:1px solid transparent; border-radius:.38rem; background:transparent; color:inherit; font:inherit; cursor:pointer; text-align:right; }
-    .fail-btn:hover { background:var(--fail-soft); border-color:#e2c6bc; }
-    .fail-btn:focus-visible { outline:2px solid var(--green); outline-offset:2px; }
-    .fail-tag { display:inline-block; padding:.1rem .42rem; border-radius:.28rem; background:var(--fail-soft); color:var(--fail); font:600 .82rem/1.3 var(--mono); white-space:nowrap; }
+    .fail-tag { display:inline-block; padding:.12rem .46rem; border-radius:.28rem; background:var(--fail-soft); color:var(--fail); font:600 .8rem/1.3 var(--mono); white-space:nowrap; }
     th:last-child,td:last-child { padding-right:1.4rem; }
-    .explain { display:grid; grid-template-columns:1.15fr 1fr; gap:1rem; margin-top:1.15rem; }
+    .explain { display:grid; grid-template-columns:1.1fr 1fr; gap:1rem; margin-top:1.15rem; }
     .card { background:white; border:1px solid var(--line); border-radius:.6rem; padding:1.1rem 1.3rem; font-size:.9rem; color:var(--muted); }
     .card h3 { font-size:.96rem; color:var(--ink); margin-bottom:.5rem; }
     .card ul { margin:0; padding-left:1.15rem; }
     .card li + li { margin-top:.32rem; }
     .formula { margin:.45rem 0 .55rem; padding:.55rem .75rem; border-radius:.4rem; background:#f1f5ef; color:var(--ink); font:500 .86rem/1.5 var(--mono); }
-    dialog { width:min(calc(100% - 2rem),34rem); padding:0; border:1px solid var(--line); border-top:3px solid var(--fail); border-radius:.65rem; background:white; color:var(--ink); box-shadow:0 18px 42px rgb(22 47 44 / .2); }
-    dialog:modal { overscroll-behavior:contain; }
-    dialog::backdrop { background:rgb(22 47 44 / .42); backdrop-filter:blur(2px); overflow:hidden; overscroll-behavior:contain; }
-    .dlg-body { padding:1.3rem 1.45rem; }
-    .dlg-body h1 { font-size:1.1rem; line-height:1.35; letter-spacing:0; }
-    .dlg-verdict { margin-top:.4rem; font:600 .85rem var(--mono); color:var(--fail); }
-    .dlg-reason { margin-top:.75rem; font-size:.93rem; color:var(--ink); }
-    .dlg-list { margin:.75rem 0 0; padding:.65rem .85rem; list-style:none; background:#f6f8f3; border:1px solid var(--line); border-radius:.4rem; font:500 .78rem/1.55 var(--mono); color:#364a42; overflow-wrap:anywhere; }
-    .dlg-list li + li { margin-top:.35rem; padding-top:.35rem; border-top:1px solid #e1e9e2; }
-    .dlg-actions { display:flex; justify-content:flex-end; margin-top:1.1rem; }
-    .dlg-close { min-height:38px; padding:.35rem 1rem; border:1px solid var(--line); border-radius:.38rem; background:#f6f8f3; color:var(--ink); font:600 .88rem inherit; cursor:pointer; }
-    .dlg-close:hover { border-color:var(--green); color:var(--green); }
-    .dlg-close:focus-visible { outline:2px solid var(--green); outline-offset:2px; }
     .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
     @media(max-width:780px) {
       .explain { grid-template-columns:1fr; }
@@ -111,13 +95,13 @@
   <div class="wrap">
     <header class="mast">
       <div class="brand"><span aria-hidden="true" class="mark"></span>Godot Bench</div>
-      <span class="mast-note">Godot 4.7.2 .NET · Jolt · D3D12 Mobile</span>
+      <span class="mast-note">3D 地形构建优化私有基准</span>
     </header>
     <main>
       <div class="hero">
         <div>
           <h1>Godot 编码能力榜</h1>
-          <p class="task">3D 地形构建优化 · 多题集加权综合榜</p>
+          <p class="task">3D 地形构建优化 · 综合加速比总榜</p>
         </div>
         <div class="contours" aria-hidden="true"></div>
       </div>
@@ -127,8 +111,8 @@
       <section class="panel" aria-labelledby="scores-heading">
         <div class="heading">
           <div class="heading-left">
-            <h2 id="scores-heading">综合加速比总榜</h2>
-            <span class="version">3 套私测加权 · 13 份独立提交</span>
+            <h2 id="scores-heading">综合加速比</h2>
+            <span class="version">三套私有集加权</span>
           </div>
           <div class="filters" role="group" aria-label="按提示词版本筛选">
             <button type="button" class="filter-btn" data-filter="ALL" aria-pressed="true">全部</button>
@@ -150,84 +134,66 @@
                 </th>
                 <th scope="col" class="score-heading" data-type="number">
                   <button type="button" class="sort-button" commandfor="leaderboard" command="--sort">
-                    <span class="th-stack"><span>经典 v1.1</span><span class="th-weight">权重 20%</span></span>
+                    <span class="th-stack"><span>标准集</span><span class="th-weight">权重 20%</span></span>
                     <span class="sort-icon" aria-hidden="true"></span>
                   </button>
                 </th>
                 <th scope="col" class="score-heading" data-type="number">
                   <button type="button" class="sort-button" commandfor="leaderboard" command="--sort">
-                    <span class="th-stack"><span>大尺度 scale</span><span class="th-weight">权重 40%</span></span>
+                    <span class="th-stack"><span>进阶集</span><span class="th-weight">权重 40%</span></span>
                     <span class="sort-icon" aria-hidden="true"></span>
                   </button>
                 </th>
                 <th scope="col" class="score-heading" data-type="number">
                   <button type="button" class="sort-button" commandfor="leaderboard" command="--sort">
-                    <span class="th-stack"><span>含大高差 v2.0</span><span class="th-weight">权重 40%</span></span>
+                    <span class="th-stack"><span>极限集</span><span class="th-weight">权重 40%</span></span>
                     <span class="sort-icon" aria-hidden="true"></span>
                   </button>
                 </th>
               </tr>
             </thead>
             <tbody>
-              <tr data-prompt="V2"><td class="rank">1</td><td class="model-cell"><strong>GPT-6.2 Astra</strong><span class="meta">Codex · xhigh · V2</span></td><td class="score" data-value="6.567660"><span class="val total pass">6.568×</span><span class="sub">3/3 套全通</span></td><td class="score" data-value="8.204"><span class="val">8.204×</span><span class="sub">最高 9.28×</span></td><td class="score" data-value="9.257"><span class="val">9.257×</span><span class="sub">3图常格 16.92×</span></td><td class="score is-pass" data-value="104.169"><span class="val pass">4.169×</span><span class="sub">17/17 · 576岛 20.2×</span></td></tr>
-              <tr data-prompt="V2"><td class="rank">2</td><td class="model-cell"><strong>GPT-6.2 Sol</strong><span class="meta">Codex · xhigh · V2</span></td><td class="score" data-value="5.685804"><span class="val total pass">5.686×</span><span class="sub">3/3 套全通</span></td><td class="score" data-value="8.229"><span class="val">8.229×</span><span class="sub">最高 9.72×</span></td><td class="score" data-value="7.876"><span class="val">7.876×</span><span class="sub">3图常格 13.81×</span></td><td class="score is-pass" data-value="103.412"><span class="val pass">3.412×</span><span class="sub">17/17 · 576岛 14.5×</span></td></tr>
-              <tr data-prompt="V2"><td class="rank">3</td><td class="model-cell"><strong>Gemini 4 Neon</strong><span class="meta">Antigravity · xhigh · V2</span></td><td class="score" data-value="4.556201"><span class="val total">4.556×</span><span class="sub">2/3 套通过</span></td><td class="score" data-value="7.970"><span class="val">7.970×</span><span class="sub">最高 8.53×</span></td><td class="score" data-value="15.696"><span class="val">15.696×</span><span class="sub">3图常格 15.78×</span></td><td class="score is-fail" data-value="14"><button type="button" class="fail-btn" data-diag="v2-neon:v2"><span class="fail-tag">14/17 未过</span><span class="sub">计 1.0× · 查看原因</span></button></td></tr>
-              <tr data-prompt="V1"><td class="rank">4</td><td class="model-cell"><strong>dsv4.1flash</strong><span class="meta">WorkBuddy · xhigh · V1</span></td><td class="score" data-value="4.398734"><span class="val total">4.399×</span><span class="sub">2/3 套通过</span></td><td class="score" data-value="9.342"><span class="val">9.342×</span><span class="sub">最高 9.97×</span></td><td class="score" data-value="13.277"><span class="val">13.277×</span><span class="sub">3图常格 13.33×</span></td><td class="score is-fail" data-value="14"><button type="button" class="fail-btn" data-diag="v1-dsv4-wb:v2"><span class="fail-tag">14/17 未过</span><span class="sub">计 1.0× · 查看原因</span></button></td></tr>
-              <tr data-prompt="V2"><td class="rank">5</td><td class="model-cell"><strong>Kimi K3.1 Pro</strong><span class="meta">KimiWork · xhigh · V2</span></td><td class="score" data-value="4.200959"><span class="val total">4.201×</span><span class="sub">2/3 套通过</span></td><td class="score" data-value="7.961"><span class="val">7.961×</span><span class="sub">最高 9.35×</span></td><td class="score" data-value="12.820"><span class="val">12.820×</span><span class="sub">3图常格 12.89×</span></td><td class="score is-fail" data-value="16"><button type="button" class="fail-btn" data-diag="v2-kimi-xhigh:v2"><span class="fail-tag">16/17 未过</span><span class="sub">计 1.0× · 查看原因</span></button></td></tr>
-              <tr data-prompt="V2"><td class="rank">6</td><td class="model-cell"><strong>Gemini 4 Hydrogen</strong><span class="meta">Antigravity · xhigh · V2</span></td><td class="score" data-value="4.111812"><span class="val total">4.112×</span><span class="sub">2/3 套通过</span></td><td class="score" data-value="7.787"><span class="val">7.787×</span><span class="sub">最高 8.30×</span></td><td class="score" data-value="12.286"><span class="val">12.286×</span><span class="sub">3图常格 12.31×</span></td><td class="score is-fail" data-value="14"><button type="button" class="fail-btn" data-diag="v2-hydrogen:v2"><span class="fail-tag">14/17 未过</span><span class="sub">计 1.0× · 查看原因</span></button></td></tr>
-              <tr data-prompt="V2"><td class="rank">7</td><td class="model-cell"><strong>dsv4.1flash</strong><span class="meta">DSH · max · V2</span></td><td class="score" data-value="3.645096"><span class="val total">3.645×</span><span class="sub">2/3 套通过</span></td><td class="score" data-value="7.732"><span class="val">7.732×</span><span class="sub">最高 8.00×</span></td><td class="score" data-value="9.123"><span class="val">9.123×</span><span class="sub">3图常格 8.48×</span></td><td class="score is-fail" data-value="16"><button type="button" class="fail-btn" data-diag="v2-dsv4-dsh:v2"><span class="fail-tag">16/17 未过</span><span class="sub">计 1.0× · 查看原因</span></button></td></tr>
-              <tr data-prompt="V1"><td class="rank">8</td><td class="model-cell"><strong>HY4</strong><span class="meta">WorkBuddy · high · V1</span></td><td class="score" data-value="3.637397"><span class="val total">3.637×</span><span class="sub">2/3 套通过</span></td><td class="score" data-value="8.334"><span class="val">8.334×</span><span class="sub">最高 8.73×</span></td><td class="score" data-value="8.741"><span class="val">8.741×</span><span class="sub">3图常格 9.85×</span></td><td class="score is-fail" data-value="16"><button type="button" class="fail-btn" data-diag="v1-hy4-wb:v2"><span class="fail-tag">16/17 未过</span><span class="sub">计 1.0× · 查看原因</span></button></td></tr>
-              <tr data-prompt="V1"><td class="rank">9</td><td class="model-cell"><strong>GPT-6.2 Astra</strong><span class="meta">Codex · xhigh · V1</span></td><td class="score" data-value="3.446269"><span class="val total">3.446×</span><span class="sub">2/3 套通过</span></td><td class="score" data-value="8.460"><span class="val">8.460×</span><span class="sub">最高 9.61×</span></td><td class="score" data-value="7.580"><span class="val">7.580×</span><span class="sub">3图常格 13.12×</span></td><td class="score is-fail" data-value="15"><button type="button" class="fail-btn" data-diag="v1-astra:v2"><span class="fail-tag">15/17 未过</span><span class="sub">计 1.0× · 查看原因</span></button></td></tr>
-              <tr data-prompt="V1"><td class="rank">10</td><td class="model-cell"><strong>HY4-Flash</strong><span class="meta">WorkBuddy · high · V1</span></td><td class="score" data-value="3.383804"><span class="val total">3.384×</span><span class="sub">2/3 套通过</span></td><td class="score" data-value="7.590"><span class="val">7.590×</span><span class="sub">最高 7.91×</span></td><td class="score" data-value="7.645"><span class="val">7.645×</span><span class="sub">3图常格 8.23×</span></td><td class="score is-fail" data-value="15"><button type="button" class="fail-btn" data-diag="v1-hy4-flash2:v2"><span class="fail-tag">15/17 未过</span><span class="sub">计 1.0× · 查看原因</span></button></td></tr>
-              <tr data-prompt="V2"><td class="rank">11</td><td class="model-cell"><strong>Kimi K3.1 Pro</strong><span class="meta">KimiWork · high · V2</span></td><td class="score" data-value="3.072537"><span class="val total">3.073×</span><span class="sub">2/3 套通过</span></td><td class="score" data-value="5.746"><span class="val">5.746×</span><span class="sub">最高 5.99×</span></td><td class="score" data-value="6.903"><span class="val">6.903×</span><span class="sub">3图常格 6.91×</span></td><td class="score is-fail" data-value="16"><button type="button" class="fail-btn" data-diag="v2-kimi-high:v2"><span class="fail-tag">16/17 未过</span><span class="sub">计 1.0× · 查看原因</span></button></td></tr>
-              <tr data-prompt="V1"><td class="rank">12</td><td class="model-cell"><strong>GPT-6.2 Sol</strong><span class="meta">Codex · xhigh · V1</span></td><td class="score" data-value="2.322852"><span class="val total pass">2.323×</span><span class="sub">3/3 套全通</span></td><td class="score" data-value="2.699"><span class="val">2.699×</span><span class="sub">最高 2.71×</span></td><td class="score" data-value="2.359"><span class="val">2.359×</span><span class="sub">3图常格 2.88×</span></td><td class="score is-pass" data-value="102.122"><span class="val pass">2.122×</span><span class="sub">17/17 · 576岛 3.3×</span></td></tr>
-              <tr data-prompt="V1"><td class="rank">13</td><td class="model-cell"><strong>Kimi K3.1 Pro</strong><span class="meta">KimiWork · xhigh · V1</span></td><td class="score" data-value="1.112745"><span class="val total">1.113×</span><span class="sub">1/3 套通过</span></td><td class="score" data-value="1.706"><span class="val">1.706×</span><span class="sub">最高 1.72×</span></td><td class="score is-fail" data-value="1.000"><button type="button" class="fail-btn" data-diag="v1-kimi-xhigh:scale"><span class="fail-tag">13/15 未过</span><span class="sub">计 1.0× · 查看原因</span></button></td><td class="score is-fail" data-value="15"><button type="button" class="fail-btn" data-diag="v1-kimi-xhigh:v2"><span class="fail-tag">15/17 未过</span><span class="sub">计 1.0× · 查看原因</span></button></td></tr>
+              <tr data-prompt="V2"><td class="rank">1</td><td class="model-cell"><strong>GPT-6.2 Astra</strong><span class="meta">Codex · xhigh · V2</span></td><td class="score" data-value="6.567660"><span class="val total pass">6.568×</span><span class="sub">全套通过</span></td><td class="score" data-value="8.204"><span class="val">8.204×</span><span class="sub">最高 9.28×</span></td><td class="score" data-value="9.257"><span class="val">9.257×</span></td><td class="score is-pass" data-value="104.169"><span class="val pass">4.169×</span></td></tr>
+              <tr data-prompt="V2"><td class="rank">2</td><td class="model-cell"><strong>GPT-6.2 Sol</strong><span class="meta">Codex · xhigh · V2</span></td><td class="score" data-value="5.685804"><span class="val total pass">5.686×</span><span class="sub">全套通过</span></td><td class="score" data-value="8.229"><span class="val">8.229×</span><span class="sub">最高 9.72×</span></td><td class="score" data-value="7.876"><span class="val">7.876×</span></td><td class="score is-pass" data-value="103.412"><span class="val pass">3.412×</span></td></tr>
+              <tr data-prompt="V2"><td class="rank">3</td><td class="model-cell"><strong>Gemini 4 Neon</strong><span class="meta">Antigravity · xhigh · V2</span></td><td class="score" data-value="4.556201"><span class="val total">4.556×</span><span class="sub">通过 2/3 套</span></td><td class="score" data-value="7.970"><span class="val">7.970×</span><span class="sub">最高 8.53×</span></td><td class="score" data-value="15.696"><span class="val">15.696×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
+              <tr data-prompt="V1"><td class="rank">4</td><td class="model-cell"><strong>dsv4.1flash</strong><span class="meta">WorkBuddy · xhigh · V1</span></td><td class="score" data-value="4.398734"><span class="val total">4.399×</span><span class="sub">通过 2/3 套</span></td><td class="score" data-value="9.342"><span class="val">9.342×</span><span class="sub">最高 9.97×</span></td><td class="score" data-value="13.277"><span class="val">13.277×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
+              <tr data-prompt="V2"><td class="rank">5</td><td class="model-cell"><strong>Kimi K3.1 Pro</strong><span class="meta">KimiWork · xhigh · V2</span></td><td class="score" data-value="4.200959"><span class="val total">4.201×</span><span class="sub">通过 2/3 套</span></td><td class="score" data-value="7.961"><span class="val">7.961×</span><span class="sub">最高 9.35×</span></td><td class="score" data-value="12.820"><span class="val">12.820×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
+              <tr data-prompt="V2"><td class="rank">6</td><td class="model-cell"><strong>Gemini 4 Hydrogen</strong><span class="meta">Antigravity · xhigh · V2</span></td><td class="score" data-value="4.111812"><span class="val total">4.112×</span><span class="sub">通过 2/3 套</span></td><td class="score" data-value="7.787"><span class="val">7.787×</span><span class="sub">最高 8.30×</span></td><td class="score" data-value="12.286"><span class="val">12.286×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
+              <tr data-prompt="V2"><td class="rank">7</td><td class="model-cell"><strong>dsv4.1flash</strong><span class="meta">DSH · max · V2</span></td><td class="score" data-value="3.645096"><span class="val total">3.645×</span><span class="sub">通过 2/3 套</span></td><td class="score" data-value="7.732"><span class="val">7.732×</span><span class="sub">最高 8.00×</span></td><td class="score" data-value="9.123"><span class="val">9.123×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
+              <tr data-prompt="V1"><td class="rank">8</td><td class="model-cell"><strong>HY4</strong><span class="meta">WorkBuddy · high · V1</span></td><td class="score" data-value="3.637397"><span class="val total">3.637×</span><span class="sub">通过 2/3 套</span></td><td class="score" data-value="8.334"><span class="val">8.334×</span><span class="sub">最高 8.73×</span></td><td class="score" data-value="8.741"><span class="val">8.741×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
+              <tr data-prompt="V1"><td class="rank">9</td><td class="model-cell"><strong>GPT-6.2 Astra</strong><span class="meta">Codex · xhigh · V1</span></td><td class="score" data-value="3.446269"><span class="val total">3.446×</span><span class="sub">通过 2/3 套</span></td><td class="score" data-value="8.460"><span class="val">8.460×</span><span class="sub">最高 9.61×</span></td><td class="score" data-value="7.580"><span class="val">7.580×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
+              <tr data-prompt="V1"><td class="rank">10</td><td class="model-cell"><strong>HY4-Flash</strong><span class="meta">WorkBuddy · high · V1</span></td><td class="score" data-value="3.383804"><span class="val total">3.384×</span><span class="sub">通过 2/3 套</span></td><td class="score" data-value="7.590"><span class="val">7.590×</span><span class="sub">最高 7.91×</span></td><td class="score" data-value="7.645"><span class="val">7.645×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
+              <tr data-prompt="V2"><td class="rank">11</td><td class="model-cell"><strong>Kimi K3.1 Pro</strong><span class="meta">KimiWork · high · V2</span></td><td class="score" data-value="3.072537"><span class="val total">3.073×</span><span class="sub">通过 2/3 套</span></td><td class="score" data-value="5.746"><span class="val">5.746×</span><span class="sub">最高 5.99×</span></td><td class="score" data-value="6.903"><span class="val">6.903×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
+              <tr data-prompt="V1"><td class="rank">12</td><td class="model-cell"><strong>GPT-6.2 Sol</strong><span class="meta">Codex · xhigh · V1</span></td><td class="score" data-value="2.322852"><span class="val total pass">2.323×</span><span class="sub">全套通过</span></td><td class="score" data-value="2.699"><span class="val">2.699×</span><span class="sub">最高 2.71×</span></td><td class="score" data-value="2.359"><span class="val">2.359×</span></td><td class="score is-pass" data-value="102.122"><span class="val pass">2.122×</span></td></tr>
+              <tr data-prompt="V1"><td class="rank">13</td><td class="model-cell"><strong>Kimi K3.1 Pro</strong><span class="meta">KimiWork · xhigh · V1</span></td><td class="score" data-value="1.112745"><span class="val total">1.113×</span><span class="sub">通过 1/3 套</span></td><td class="score" data-value="1.706"><span class="val">1.706×</span><span class="sub">最高 1.72×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <section class="explain" aria-label="评分规则与题集说明">
+      <section class="explain" aria-label="评分规则与测试集说明">
         <div class="card">
-          <h3>加权综合公式</h3>
-          <p id="scoring-formula">所有提交采用同一份归档源码在三套私测集上零改动独立评分。每套通过正确性验收计实测加速比，未通过该套验收按基线 <strong>1.0×</strong>（零增益）计入：</p>
-          <div class="formula">综合加速 = (v1.1)^0.20 × (v2.0-scale)^0.40 × (v2.0)^0.40</div>
-          <p>基线全通严格为 <strong>1.000×</strong>（同实现对照 <strong>1.004×</strong>），维护者参考实现为 <strong>1.222×</strong>。点击任意数值列头可切换排序，点击红色「未过」标签可查看失败原因。</p>
+          <h3>综合计分</h3>
+          <p id="scoring-formula">每份提交在三套私有测试集上独立完成正确性验收与计时。通过计实测加速比，未通过该套验收按基线 <strong>1.0×</strong> 计入：</p>
+          <div class="formula">综合加速 = (标准集)^0.20 × (进阶集)^0.40 × (极限集)^0.40</div>
+          <p>基线全通为 <strong>1.000×</strong>（同实现对照 <strong>1.004×</strong>），参考实现为 <strong>1.222×</strong>。点击任意数值列头可切换排序。</p>
         </div>
         <div class="card">
-          <h3>三套私测题目集</h3>
+          <h3>私有测试集</h3>
           <ul>
-            <li><strong>经典 v1.1（20%）</strong>：4 张 223–257 格经典图（真实岛屿快照 + 陆架 + 三角洲）与 8 项边界用例，60 Hz 物理刻度，取 7 次正式私测中位数。</li>
-            <li><strong>大尺度 v2.0-scale（40%）</strong>：4 张 512–768 格常规高差大图（含碎岸密河与 1.35 m 非二进长条峡湾）+ 11 项高难边界用例，240 Hz 对齐，2 进程 × 8 轮 = 64 对。</li>
-            <li><strong>含大高差 v2.0（40%）</strong>：叠加大落差 260 m 高山悬崖与 60 m 非二进台地（5 张计时图 + 12 项用例，80 对），检验 Jolt 高度场量化与大包围盒三角网压缩精度（≤ 1 mm）。</li>
+            <li><strong>标准集（20%）</strong>：常规尺寸与地形条件下的私有测试集，取多次正式评测中位数。</li>
+            <li><strong>进阶集（40%）</strong>：更大规模与更复杂地形结构下的性能与边界测试集。</li>
+            <li><strong>极限集（40%）</strong>：覆盖极端地形起伏与更严苛边界条件的综合压力测试集。</li>
           </ul>
         </div>
       </section>
     </main>
   </div>
 
-  <dialog id="detail-dialog" closedby="any" aria-labelledby="dlg-title">
-    <div class="dlg-body">
-      <h1 id="dlg-title">验收失败诊断</h1>
-      <p id="dlg-verdict" class="dlg-verdict"></p>
-      <p id="dlg-reason" class="dlg-reason"></p>
-      <ul id="dlg-list" class="dlg-list"></ul>
-      <form method="dialog" class="dlg-actions">
-        <button type="submit" class="dlg-close" autofocus>关闭</button>
-      </form>
-    </div>
-  </dialog>
-
   <script>
-    const DIAGNOSTICS = {"v2-neon:v2": {"title": "Gemini 4 Neon (Antigravity · V2) — 含大高差 v2.0", "verdict": "通过 14/17 项（未通过，总分按 1.0× 计）", "reason": "大高差回退时将整张地图塞入单个超大包围盒 ConcavePolygonShape3D，触发 Jolt MeshShape 顶点压缩误差（> 1 mm）。", "items": ["alpine-419 (geometry): coast_boundary collision height error 0.00156871 m at (427.8054,398.777).", "mesa-613 (geometry): river_boundary collision height error 0.00117317 m at (150.16928,190.9814).", "v2-high-range-cliff (geometry): seams collision height error 0.00115989 m at (23.988,19.416)."]}, "v1-dsv4-wb:v2": {"title": "dsv4.1flash (WorkBuddy · V1) — 含大高差 v2.0", "verdict": "通过 14/17 项（未通过，总分按 1.0× 计）", "reason": "大高差回退时将整张地图塞入单个超大包围盒 ConcavePolygonShape3D，触发 Jolt MeshShape 顶点压缩误差（> 1 mm）。", "items": ["alpine-419 (geometry): coast_boundary collision height error 0.00156871 m at (427.8054,398.777).", "mesa-613 (geometry): river_boundary collision height error 0.00117317 m at (150.16928,190.9814).", "v2-high-range-cliff (geometry): seams collision height error 0.00115989 m at (23.988,19.416)."]}, "v2-kimi-xhigh:v2": {"title": "Kimi K3.1 Pro (KimiWork · V2) — 含大高差 v2.0", "verdict": "通过 16/17 项（未通过，总分按 1.0× 计）", "reason": "未对大高差地形做碰撞回退，在 260 m 落差的 alpine-419 上触发 Jolt HeightMapShape3D 16-bit 量化误差（> 1 mm）。", "items": ["alpine-419 (geometry): river_boundary collision height error 0.00114052 m at (154.92007,197.15823)."]}, "v2-hydrogen:v2": {"title": "Gemini 4 Hydrogen (Antigravity · V2) — 含大高差 v2.0", "verdict": "通过 14/17 项（未通过，总分按 1.0× 计）", "reason": "大高差回退时将整张地图塞入单个超大包围盒 ConcavePolygonShape3D，触发 Jolt MeshShape 顶点压缩误差（> 1 mm）。", "items": ["alpine-419 (geometry): coast_boundary collision height error 0.00156871 m at (427.8054,398.777).", "mesa-613 (geometry): river_boundary collision height error 0.00116173 m at (150.16928,190.9814).", "v2-high-range-cliff (geometry): seams collision height error 0.00115989 m at (23.988,19.416)."]}, "v2-dsv4-dsh:v2": {"title": "dsv4.1flash (DSH · V2) — 含大高差 v2.0", "verdict": "通过 16/17 项（未通过，总分按 1.0× 计）", "reason": "未对大高差地形做碰撞回退，在 260 m 落差的 alpine-419 上触发 Jolt HeightMapShape3D 16-bit 量化误差（> 1 mm）。", "items": ["alpine-419 (geometry): river_boundary collision height error 0.00114052 m at (154.92007,197.15823)."]}, "v1-hy4-wb:v2": {"title": "HY4 (WorkBuddy · V1) — 含大高差 v2.0", "verdict": "通过 16/17 项（未通过，总分按 1.0× 计）", "reason": "未对大高差地形做碰撞回退，在 260 m 落差的 alpine-419 上触发 Jolt HeightMapShape3D 16-bit 量化误差（> 1 mm）。", "items": ["alpine-419 (geometry): river_boundary collision height error 0.00114052 m at (154.92007,197.15823)."]}, "v1-astra:v2": {"title": "GPT-6.2 Astra (Codex · V1) — 含大高差 v2.0", "verdict": "通过 15/17 项（未通过，总分按 1.0× 计）", "reason": "大高差回退时将整张地图塞入单个超大包围盒 ConcavePolygonShape3D，触发 Jolt MeshShape 顶点压缩误差（> 1 mm）。", "items": ["alpine-419 (geometry): river_boundary collision height error 0.00112901 m at (237.91736,206.23509).", "v2-high-range-cliff (geometry): seams collision height error 0.00115989 m at (23.988,19.416)."]}, "v1-hy4-flash2:v2": {"title": "HY4-Flash (WorkBuddy · V1) — 含大高差 v2.0", "verdict": "通过 15/17 项（未通过，总分按 1.0× 计）", "reason": "大高差回退时将整张地图塞入单个超大包围盒 ConcavePolygonShape3D，触发 Jolt MeshShape 顶点压缩误差（> 1 mm）。", "items": ["alpine-419 (geometry): coast_boundary collision height error 0.00156871 m at (427.8054,398.777).", "v2-high-range-cliff (geometry): seams collision height error 0.00115989 m at (23.988,19.416)."]}, "v2-kimi-high:v2": {"title": "Kimi K3.1 Pro (KimiWork · V2) — 含大高差 v2.0", "verdict": "通过 16/17 项（未通过，总分按 1.0× 计）", "reason": "未对大高差地形做碰撞回退，在 260 m 落差的 alpine-419 上触发 Jolt HeightMapShape3D 16-bit 量化误差（> 1 mm）。", "items": ["alpine-419 (geometry): river_boundary collision height error 0.00117104 m at (154.92007,197.15823)."]}, "v1-kimi-xhigh:scale": {"title": "Kimi K3.1 Pro (KimiWork · V1) — 大尺度 v2.0-scale", "verdict": "通过 13/15 项（未通过，总分按 1.0× 计）", "reason": "水面裁剪边界逻辑错误：1×64 长条海面越出定义域，65×33 末列河道面积误差超限。", "items": ["v2-strip-1x64 (geometry): Ocean extends outside its domain at (0.133975,8.000000).", "v2-nondiv-edges (geometry): River coverage at cell (64,0) half 1: expected 0.3124675, actual 0.3119411 in cell-area units."]}, "v1-kimi-xhigh:v2": {"title": "Kimi K3.1 Pro (KimiWork · V1) — 含大高差 v2.0", "verdict": "通过 15/17 项（未通过，总分按 1.0× 计）", "reason": "水面裁剪边界逻辑错误：1×64 长条海面越出定义域，65×33 末列河道面积误差超限。", "items": ["v2-strip-1x64 (geometry): Ocean extends outside its domain at (0.133975,8.000000).", "v2-nondiv-edges (geometry): River coverage at cell (64,0) half 1: expected 0.3124675, actual 0.3119411 in cell-area units."]}};
     const table = document.getElementById("leaderboard");
     const tbody = table.tBodies[0];
     const statusEl = document.getElementById("sort-status");
-    const dialog = document.getElementById("detail-dialog");
-    const dlgTitle = document.getElementById("dlg-title");
-    const dlgVerdict = document.getElementById("dlg-verdict");
-    const dlgReason = document.getElementById("dlg-reason");
-    const dlgList = document.getElementById("dlg-list");
 
     function updateRanks() {
       let rank = 1;
@@ -278,34 +244,6 @@
         const visible = Array.from(tbody.rows).filter((r) => !r.hidden).length;
         statusEl.textContent = `已筛选${choice === "ALL" ? "全部" : choice}提交，共 ${visible} 行`;
       });
-    }
-
-    tbody.addEventListener("click", (event) => {
-      const btn = event.target.closest(".fail-btn");
-      if (!btn) return;
-      const info = DIAGNOSTICS[btn.dataset.diag];
-      if (!info) return;
-      dlgTitle.textContent = info.title;
-      dlgVerdict.textContent = info.verdict;
-      dlgReason.textContent = info.reason;
-      dlgList.replaceChildren(...info.items.map((text) => {
-        const li = document.createElement("li");
-        li.textContent = text;
-        return li;
-      }));
-      dialog.showModal();
-    });
-
-    dialog.addEventListener("close", () => { dialog.returnValue = ""; });
-
-    if (!("closedBy" in HTMLDialogElement.prototype)) {
-      const outside = (e) => {
-        const r = dialog.getBoundingClientRect();
-        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-      };
-      let pressedOutside = false;
-      dialog.addEventListener("pointerdown", (e) => { pressedOutside = outside(e); });
-      dialog.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e)) dialog.close(); });
     }
   </script>
 </body>
