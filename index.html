@@ -24,37 +24,46 @@
     :root {
       color-scheme: light;
 
-      /* Archival Luxury Palette (Ivory Paper × Obsidian Gallery × Burnished Brass) */
-      --paper: #f4f2ec;
-      --plate: #fbfaf6;
-      --recess: #ece9e0;
-      --hairline: #d6d2c7;
-      --hairline-soft: #e6e3da;
-      --ink: #141413;
-      --ink-secondary: #4b4740;
-
+      /* Cohesive Exhibition Palette: Obsidian Gallery -> Smoked Charcoal Bridge -> Warm Limestone Paper */
       --obsidian: #111214;
-      --obsidian-surface: #181a1e;
-      --obsidian-hairline: rgba(255, 255, 255, 0.12);
+      --obsidian-mid: #16181c;
+      --obsidian-deck: #1b1d22;
+      --obsidian-surface: #22252b;
+      --obsidian-hairline: rgba(255, 255, 255, 0.10);
+      --obsidian-brass-line: rgba(212, 177, 106, 0.34);
       --ivory: #f5f2ea;
-      --ivory-muted: #9e988e;
+      --ivory-soft: #cdc7bc;
+      --ivory-muted: #9a9489;
 
+      --stone: #ebe7de;
+      --plate: #faf8f3;
+      --plate-warm: #f3efe6;
+      --recess: #eeeae0;
+      --hairline: #d6cfc0;
+      --hairline-soft: #e6e1d6;
+      --ink: #161614;
+      --ink-secondary: #4c4840;
+
+      /* Sole Metallic Luxury Accent + Semantic Tones */
       --gold: #d4b16a;
+      --gold-dim: #b4924c;
       --brass: #8b6523;
-      --brass-soft: #f4ede0;
-      --brass-border: #decba6;
-      --verdigris: #1f5c46;
-      --verdigris-soft: #eaf2ee;
+      --brass-soft: #f5eedf;
+      --brass-border: #d9c49a;
+      --podium-bg: #f6f2e7;
+      --podium-hover: #efe9da;
+      --verdigris: #1c5743;
+      --verdigris-soft: #e9f2ee;
       --terracotta: #9b3e2d;
       --terracotta-soft: #f8ece9;
 
       /* 6-Step Archival Mineral Pigment Heatmap Scale */
-      --hm-5-bg: #164435; --hm-5-fg: #f5f2ea; --hm-5-sub: #d7c394;
-      --hm-4-bg: #2e6b56; --hm-4-fg: #f5f2ea; --hm-4-sub: #cfe0d8;
-      --hm-3-bg: #b9cfc3; --hm-3-fg: #141413; --hm-3-sub: #303f37;
-      --hm-2-bg: #e7dfd0; --hm-2-fg: #141413; --hm-2-sub: #574e40;
-      --hm-1-bg: #f3efe6; --hm-1-fg: #423e37; --hm-1-sub: #5f5a50; --hm-1-bd: #dfd9cc;
-      --hm-0-bg: #f6e4e0; --hm-0-fg: #9b3e2d; --hm-0-sub: #9b3e2d; --hm-0-bd: #d8a99f;
+      --hm-5-bg: #164435; --hm-5-fg: #f5f2ea; --hm-5-sub: #eadab4;
+      --hm-4-bg: #2d6a55; --hm-4-fg: #f5f2ea; --hm-4-sub: #dceae3;
+      --hm-3-bg: #b9cfc3; --hm-3-fg: #141413; --hm-3-sub: #2e3d35;
+      --hm-2-bg: #e7dfd0; --hm-2-fg: #141413; --hm-2-sub: #544b3d;
+      --hm-1-bg: #f3efe6; --hm-1-fg: #423e37; --hm-1-sub: #5e594f; --hm-1-bd: #ddd6c7;
+      --hm-0-bg: #f6e4e0; --hm-0-fg: #9b3e2d; --hm-0-sub: #9b3e2d; --hm-0-bd: #d6a69c;
 
       /* Cartographic Suite Accents */
       --chart-std: #9c6525;
@@ -64,7 +73,8 @@
       --tab-accent: var(--brass);
 
       --r: 0px;
-      --shadow-popover: 0 14px 36px -8px rgb(17 18 20 / .24), 0 2px 8px rgb(17 18 20 / .10);
+      --shadow-folio: 0 24px 56px -28px rgb(17 18 20 / .24), 0 2px 10px -2px rgb(17 18 20 / .06);
+      --shadow-popover: 0 18px 42px -10px rgb(17 18 20 / .34), 0 2px 10px rgb(17 18 20 / .14);
 
       --serif: "Cormorant Garamond", "Noto Serif SC", "Songti SC", Georgia, serif;
       --sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
@@ -78,7 +88,7 @@
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      background: var(--paper);
+      background: var(--stone);
       color: var(--ink);
       font: 400 15px/1.7 var(--sans);
       -webkit-font-smoothing: antialiased;
@@ -93,14 +103,21 @@
     }
 
     /* =====================================================================
-       SECTION 1: OBSIDIAN GALLERY MASTHEAD & 7-CAPABILITY MONOGRAPH STRIP
+       SECTION 1: OBSIDIAN GALLERY MASTHEAD + STEPPED PLINTH TRANSITION
        ===================================================================== */
     .gallery-band {
       position: relative;
-      background: var(--obsidian);
+      background: linear-gradient(180deg, var(--obsidian) 0%, var(--obsidian) 62%, var(--obsidian-mid) 100%);
       color: var(--ivory);
-      border-bottom: 1px solid var(--obsidian-hairline);
+      padding-bottom: 64px; /* Architectural plinth runway for the inlaid Folio */
       overflow: hidden;
+    }
+    .gallery-band::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--obsidian-brass-line) 20%, var(--obsidian-brass-line) 80%, transparent);
     }
     .topo-engraving {
       position: absolute;
@@ -153,7 +170,7 @@
       display: grid;
       grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
       gap: 32px 56px;
-      padding: 42px 0 38px;
+      padding: 40px 0 36px;
       align-items: end;
     }
     .eyebrow {
@@ -239,6 +256,7 @@
       color: var(--ivory);
     }
 
+    /* 7-Capability Monograph Strip */
     .monograph-header {
       display: flex;
       align-items: baseline;
@@ -259,6 +277,8 @@
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
       border-top: 1px solid var(--obsidian-hairline);
+      border-bottom: 1px solid var(--obsidian-hairline);
+      background: rgba(255, 255, 255, 0.015);
     }
     .monograph-cell {
       position: relative;
@@ -319,10 +339,13 @@
     }
 
     /* =====================================================================
-       SECTION 2: ARCHIVAL WORKSPACE & 7-TILE HEATMAP MATRIX
+       SECTION 2: INLAID EXHIBITION FOLIO (SEAMLESS DARK-DECK -> PAPER BRIDGE)
        ===================================================================== */
     main {
-      padding: 40px 0 80px;
+      position: relative;
+      z-index: 2;
+      margin-top: -40px; /* Gently bridges onto the Obsidian plinth! */
+      padding-bottom: 64px;
       display: flex;
       flex-direction: column;
       gap: 48px;
@@ -331,65 +354,90 @@
     .archive-section {
       background: var(--plate);
       border: 1px solid var(--hairline);
+      border-top: 1px solid var(--obsidian-brass-line);
+      box-shadow: var(--shadow-folio);
     }
 
+    /* Smoked Charcoal Luxury Control Deck — Unifies Top Gallery & Bottom Data Folio */
     .control-deck {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 14px 20px;
-      padding: 18px 28px;
-      border-bottom: 1px solid var(--hairline);
-      background: var(--plate);
+      padding: 16px 28px;
+      background: var(--obsidian-deck);
+      color: var(--ivory);
+      border-bottom: 1px solid rgba(212, 177, 106, 0.42);
     }
-    .lens-switch { display: inline-flex; border: 1px solid var(--ink); background: var(--plate); }
+    .lens-switch {
+      display: inline-flex;
+      border: 1px solid rgba(212, 177, 106, 0.36);
+      background: rgba(255, 255, 255, 0.02);
+    }
     .lens-btn {
-      min-height: 38px;
-      padding: 0 20px;
+      position: relative;
+      min-height: 36px;
+      padding: 0 18px;
       border: 0;
       background: transparent;
-      color: var(--ink);
+      color: var(--ivory-soft);
       font: 500 13.5px/1 var(--sans);
+      letter-spacing: 0.02em;
       white-space: nowrap;
-      transition: background-color 360ms var(--ease-lux), color 360ms var(--ease-lux);
+      transition: background-color 320ms var(--ease-lux), color 320ms var(--ease-lux);
     }
-    .lens-btn + .lens-btn { border-left: 1px solid var(--ink); }
-    .lens-btn[aria-pressed="true"] { background: var(--obsidian); color: var(--ivory); }
-    .lens-btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+    .lens-btn + .lens-btn { border-left: 1px solid rgba(212, 177, 106, 0.25); }
+    .lens-btn:hover { color: var(--ivory); background: rgba(212, 177, 106, 0.07); }
+    .lens-btn[aria-pressed="true"] {
+      background: rgba(212, 177, 106, 0.16);
+      color: var(--gold);
+    }
+    .lens-btn[aria-pressed="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 2px solid var(--gold);
+    }
+    .lens-btn:focus-visible { outline: 1px solid var(--gold); outline-offset: -2px; }
 
     .deck-right { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; }
-    .seg-group { display: inline-flex; border: 1px solid var(--hairline); background: var(--paper); }
+    .seg-group {
+      display: inline-flex;
+      border: 1px solid var(--obsidian-hairline);
+      background: rgba(0, 0, 0, 0.20);
+    }
     .filter-btn, .scope-btn, .mode-btn {
       min-height: 34px;
       padding: 0 12px;
       border: 0;
       background: transparent;
-      color: var(--ink-secondary);
-      font: 500 12.5px/1 var(--mono);
+      color: var(--ivory-muted);
+      font: 500 12px/1 var(--mono);
       white-space: nowrap;
-      transition: background-color 280ms var(--ease-lux), color 280ms var(--ease-lux);
+      transition: background-color 260ms var(--ease-lux), color 260ms var(--ease-lux);
     }
-    .scope-btn, .mode-btn { font-family: var(--sans); font-size: 13px; }
+    .scope-btn, .mode-btn { font-family: var(--sans); font-size: 12.5px; }
     .filter-btn + .filter-btn, .scope-btn + .scope-btn, .mode-btn + .mode-btn {
-      border-left: 1px solid var(--hairline-soft);
+      border-left: 1px solid rgba(255, 255, 255, 0.07);
     }
-    .filter-btn:hover, .scope-btn:hover, .mode-btn:hover { color: var(--ink); }
+    .filter-btn:hover, .scope-btn:hover, .mode-btn:hover { color: var(--ivory); }
     .filter-btn[aria-pressed="true"], .scope-btn[aria-pressed="true"], .mode-btn[aria-pressed="true"] {
-      background: var(--plate);
-      color: var(--ink);
+      background: rgba(212, 177, 106, 0.14);
+      color: var(--ivory);
       font-weight: 600;
+      box-shadow: inset 0 -1.5px 0 var(--gold);
     }
     .filter-btn:focus-visible, .scope-btn:focus-visible, .mode-btn:focus-visible {
-      outline: 2px solid var(--brass);
+      outline: 1px solid var(--gold);
       outline-offset: -2px;
     }
 
-    /* Single-Row Scrollable Tablist with Anchor-Positioned Underline & Edge Fades */
+    /* Single-Row Scrollable Tablist on Warm Archival Paper */
     .tablist-shell {
       border-bottom: 1px solid var(--hairline);
       padding: 0 28px;
-      background: var(--plate);
+      background: var(--plate-warm);
     }
     .tablist {
       position: relative;
@@ -426,7 +474,7 @@
       inset-block-end: 0;
       inset-inline-start: anchor(self-start);
       inset-inline-end: anchor(self-end);
-      border-block-end: 2px solid var(--tab-accent);
+      border-block-end: 2.5px solid var(--tab-accent);
       pointer-events: none;
     }
     #tabs-caps::before { position-anchor: --active-cap-tab; }
@@ -440,12 +488,12 @@
       align-items: center;
       gap: 7px;
       flex: none;
-      min-height: 50px;
+      min-height: 48px;
       padding: 0 13px;
       border: 0;
       background: transparent;
       color: var(--ink-secondary);
-      font: 400 14px/1 var(--sans);
+      font: 400 13.5px/1 var(--sans);
       white-space: nowrap;
       scroll-snap-align: start;
       transition: color 240ms;
@@ -463,7 +511,7 @@
       .sub-tab[aria-selected="true"] { border-block-end: 2px solid var(--tab-accent); }
     }
 
-    /* View Brief + Mineral Pigment Legend */
+    /* Editorial View Brief + Mineral Pigment Legend */
     .view-brief {
       display: flex;
       align-items: center;
@@ -472,7 +520,7 @@
       gap: 10px 24px;
       padding: 14px 28px;
       border-bottom: 1px solid var(--hairline-soft);
-      background: var(--recess);
+      background: var(--plate);
       font-size: 13px;
       color: var(--ink-secondary);
     }
@@ -480,19 +528,22 @@
     .brief-desc { color: var(--ink); font-size: 13.5px; line-height: 1.5; }
     .legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; }
     .lg-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-    .lg-chip {
-      width: 14px;
-      height: 12px;
-      flex: none;
-      display: inline-block;
-    }
+    .lg-chip { width: 15px; height: 10px; flex: none; display: inline-block; }
     .lg-chip.lv-5 { background: var(--hm-5-bg); }
     .lg-chip.lv-4 { background: var(--hm-4-bg); }
     .lg-chip.lv-3 { background: var(--hm-3-bg); }
     .lg-chip.lv-2 { background: var(--hm-2-bg); }
     .lg-chip.lv-1 { background: var(--hm-1-bg); border: 1px solid var(--hm-1-bd); }
     .lg-chip.lv-0 { background: var(--hm-0-bg); border: 1px dashed var(--hm-0-bd); }
-    .lg-chip.is-crown { background: var(--hm-5-bg); box-shadow: inset 0 0 0 1.5px var(--gold); }
+    .lg-chip.is-crown {
+      display: inline-grid;
+      place-items: center;
+      background: var(--hm-5-bg);
+      box-shadow: inset 0 0 0 1.5px var(--gold);
+      color: var(--gold);
+      font-size: 7px;
+      line-height: 1;
+    }
     .lg-bar {
       width: 16px;
       height: 7px;
@@ -507,7 +558,14 @@
     .lg-dot.partial-ring { background: var(--plate); border: 2px solid var(--brass); }
     .lg-whisker { width: 14px; height: 1.5px; background: color-mix(in srgb, var(--tab-accent) 45%, transparent); }
     .lg-base { width: 0; height: 12px; border-left: 1px dashed #777269; }
-    .scope-count { font: 500 12.5px/1.4 var(--mono); color: var(--ink-secondary); white-space: nowrap; }
+    .scope-count {
+      padding: 4px 10px;
+      border: 1px solid var(--hairline-soft);
+      background: var(--plate-warm);
+      font: 500 12px/1.3 var(--mono);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
 
     /* =====================================================================
        EDITORIAL 7-TILE CAPABILITY HEATMAP MATRIX (HOMEPAGE CENTERPIECE)
@@ -529,12 +587,13 @@
       position: sticky;
       inset-block-start: 0;
       z-index: 4;
-      background: var(--plate);
+      background: var(--plate-warm);
     }
     .hm-table thead th {
       padding: 0 3px;
+      border-top: 1px solid var(--hairline-soft);
       border-bottom: 1px solid var(--hairline);
-      background: var(--plate);
+      background: var(--plate-warm);
       font-size: 12.5px;
       font-weight: 500;
       color: var(--ink-secondary);
@@ -544,34 +603,24 @@
       width: 46px;
       padding: 12px 8px 12px 22px;
       text-align: right;
-      font: 500 12px/1 var(--mono);
+      font: 500 11.5px/1 var(--mono);
+      color: var(--brass);
     }
     .hm-table thead th.model-head-col {
       width: 224px;
       min-width: 214px;
       padding: 12px 14px 12px 10px;
-      font: 500 11.5px/1.2 var(--mono);
-      letter-spacing: 0.08em;
+      font: 500 11px/1.2 var(--mono);
+      letter-spacing: 0.12em;
       text-transform: uppercase;
+      color: var(--ink-secondary);
     }
-    .hm-table thead th.hm-th {
-      width: 112px;
-      min-width: 104px;
-      text-align: center;
-    }
-    .hm-table thead th.comp-th {
-      width: 126px;
-      min-width: 118px;
-      padding-right: 22px;
-      text-align: right;
-    }
-    .hm-table thead th.sticky-col {
-      position: sticky;
-      inset-inline-start: 0;
-      z-index: 5;
-    }
+    .hm-table thead th.hm-th { width: 112px; min-width: 104px; text-align: center; }
+    .hm-table thead th.comp-th { width: 128px; min-width: 120px; padding-right: 22px; text-align: right; }
+    .hm-table thead th.sticky-col { position: sticky; inset-inline-start: 0; z-index: 5; }
 
     .hm-sort-btn {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -587,34 +636,22 @@
       white-space: nowrap;
       transition: background-color 200ms, color 200ms;
     }
-    .hm-table thead th.comp-th .hm-sort-btn {
-      align-items: flex-end;
-      padding-right: 4px;
+    .hm-table thead th.comp-th .hm-sort-btn { align-items: flex-end; padding-right: 4px; }
+    .hm-sort-btn:hover { background: rgba(139, 101, 35, 0.06); color: var(--ink); }
+    th[aria-sort] .hm-sort-btn { color: var(--ink); }
+    th[aria-sort] .hm-sort-btn::after {
+      content: "";
+      position: absolute;
+      inset: auto 4px 0;
+      border-block-end: 2px solid var(--brass);
     }
-    .hm-sort-btn:hover, th[aria-sort] .hm-sort-btn { color: var(--ink); }
-    th[aria-sort] .hm-sort-btn { background: var(--recess); }
-    .hm-sort-btn:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; }
-    .hm-th-top {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-weight: 600;
-      font-size: 13px;
-      color: var(--ink);
-    }
-    .hm-th-num {
-      font: 500 10.5px/1 var(--mono);
-      color: var(--brass);
-    }
-    .hm-th-sub {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font: 400 11px/1.2 var(--mono);
-      color: var(--ink-secondary);
-    }
+    .hm-table thead th.comp-th[aria-sort] .hm-sort-btn::after { inset: auto 0 0 10px; }
+    .hm-sort-btn:focus-visible { outline: 1px solid var(--brass); outline-offset: -2px; }
+    .hm-th-top { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; font-size: 13px; color: var(--ink); }
+    .hm-th-num { font: 500 10.5px/1 var(--mono); color: var(--brass); }
+    .hm-th-sub { display: inline-flex; align-items: center; gap: 5px; font: 400 11px/1.2 var(--mono); color: var(--ink-secondary); }
 
-    .sort-icon { display: inline-grid; gap: 2px; flex: none; opacity: .42; }
+    .sort-icon { display: inline-grid; gap: 2px; flex: none; opacity: .40; }
     th[aria-sort] .sort-icon { opacity: 1; color: var(--brass); }
     .sort-icon::before, .sort-icon::after { content: ""; border-inline: 3px solid transparent; }
     .sort-icon::before { border-bottom: 4px solid currentColor; }
@@ -631,25 +668,37 @@
       background: var(--plate);
       vertical-align: middle;
     }
+    /* Whispered Champagne Editorial Podium Highlight for Top 3 */
+    .hm-table tbody tr.is-podium td,
+    .hm-table tbody tr.is-podium th,
+    .hm-table tbody tr.is-podium-1 td,
+    .hm-table tbody tr.is-podium-1 th {
+      background: var(--podium-bg);
+    }
+    .hm-table tbody tr.is-podium-1 td.rank {
+      box-shadow: inset 3px 0 0 var(--brass);
+    }
     .hm-table tbody tr:hover td, .hm-table tbody tr:hover th,
     .hm-table tbody tr:focus-visible td, .hm-table tbody tr:focus-visible th {
       background: var(--recess);
     }
-    .hm-table tbody tr:focus-visible { outline: none; }
-    .hm-table tbody tr:focus-visible th.sticky-col {
-      box-shadow: inset 2px 0 0 var(--brass);
+    .hm-table tbody tr.is-podium:hover td, .hm-table tbody tr.is-podium:hover th,
+    .hm-table tbody tr.is-podium-1:hover td, .hm-table tbody tr.is-podium-1:hover th {
+      background: var(--podium-hover);
     }
+    .hm-table tbody tr:focus-visible { outline: none; }
+    .hm-table tbody tr:focus-visible th.sticky-col { box-shadow: inset 2px 0 0 var(--brass); }
 
     .hm-table tbody th.sticky-col {
       position: sticky;
       inset-inline-start: 0;
       z-index: 2;
-      padding: 8px 14px 8px 10px;
+      padding: 9px 14px 9px 10px;
       text-align: left;
       font-weight: 400;
     }
     .hm-table tbody td.rank {
-      padding: 8px 8px 8px 22px;
+      padding: 9px 8px 9px 22px;
       text-align: right;
       font: 500 13px/1 var(--mono);
       font-variant-numeric: tabular-nums;
@@ -657,17 +706,14 @@
     }
     .hm-table tbody td.rank.is-top {
       font-family: var(--serif);
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 600;
       font-variant-numeric: lining-nums tabular-nums;
       color: var(--brass);
     }
 
     /* The 7 Tactile Mineral-Pigment Capability Color Blocks */
-    .hm-cell {
-      padding: 5px 3px;
-      text-align: center;
-    }
+    .hm-cell { padding: 5px 3px; text-align: center; }
     .hm-tile {
       position: relative;
       display: flex;
@@ -677,14 +723,10 @@
       height: 48px;
       padding: 4px 5px;
       border-radius: var(--r);
-      transition: transform 220ms var(--ease-lux), box-shadow 220ms var(--ease-lux);
+      transition: box-shadow 220ms var(--ease-lux);
     }
-    .hm-row:hover .hm-tile {
-      box-shadow: inset 0 0 0 1px rgba(20, 20, 19, 0.14);
-    }
-    .hm-tile:hover {
-      box-shadow: inset 0 0 0 1.5px var(--gold) !important;
-    }
+    .hm-row:hover .hm-tile { box-shadow: inset 0 0 0 1px rgba(20, 20, 19, 0.14); }
+    .hm-tile:hover { box-shadow: inset 0 0 0 1.5px var(--gold) !important; }
     .hm-tile.lv-5 { background: var(--hm-5-bg); color: var(--hm-5-fg); }
     .hm-tile.lv-5 .hm-raw { color: var(--hm-5-sub); }
     .hm-tile.lv-4 { background: var(--hm-4-bg); color: var(--hm-4-fg); }
@@ -698,23 +740,9 @@
     .hm-tile.lv-0 { background: var(--hm-0-bg); color: var(--hm-0-fg); border: 1px dashed var(--hm-0-bd); }
     .hm-tile.lv-0 .hm-raw { color: var(--hm-0-sub); }
 
-    .hm-tile.is-crown {
-      box-shadow: inset 0 0 0 1.5px var(--gold);
-    }
-    .crown-pip {
-      position: absolute;
-      top: 2px;
-      right: 4px;
-      font-size: 7.5px;
-      line-height: 1;
-      color: var(--gold);
-    }
-    .hm-pts {
-      display: block;
-      font: 600 14px/1.15 var(--mono);
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.01em;
-    }
+    .hm-tile.is-crown { box-shadow: inset 0 0 0 1.5px var(--gold); }
+    .crown-pip { position: absolute; top: 2px; right: 4px; font-size: 7.5px; line-height: 1; color: var(--gold); }
+    .hm-pts { display: block; font: 600 14px/1.15 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
     .hm-raw {
       display: block;
       margin-top: 2px;
@@ -726,15 +754,12 @@
       max-width: 100%;
     }
 
-    /* Right Climax Column: Composite Score Plate */
-    .comp-cell {
-      padding: 6px 22px 6px 14px;
-      text-align: right;
-    }
+    /* Right Climax Column: Editorial Composite Score Plate */
+    .comp-cell { padding: 6px 22px 6px 14px; text-align: right; }
     .comp-num {
       display: block;
       font-family: var(--serif);
-      font-size: 24px;
+      font-size: 25px;
       font-weight: 600;
       line-height: 1.05;
       font-variant-numeric: lining-nums tabular-nums;
@@ -745,23 +770,15 @@
     .comp-meter {
       display: block;
       width: 72px;
-      height: 3px;
+      height: 2.5px;
       margin: 4px 0 3px auto;
       background: var(--hairline-soft);
       overflow: hidden;
     }
-    .comp-meter-fill {
-      display: block;
-      height: 100%;
-      background: var(--verdigris);
-    }
-    .comp-meter-fill.is-partial { background: var(--brass); }
-    .comp-sub {
-      display: block;
-      font: 400 11px/1.15 var(--mono);
-      color: var(--ink-secondary);
-      white-space: nowrap;
-    }
+    .comp-meter-fill { display: block; height: 100%; background: var(--verdigris); }
+    .comp-meter-fill.is-gold { background: var(--brass); }
+    .comp-meter-fill.is-partial { background: var(--gold-dim); }
+    .comp-sub { display: block; font: 400 11px/1.15 var(--mono); color: var(--ink-secondary); white-space: nowrap; }
     .comp-sub.is-partial { color: var(--brass); }
 
     .model-head { display: flex; align-items: center; gap: 7px; }
@@ -770,11 +787,12 @@
 
     .pv-tag {
       display: inline-block;
-      padding: 1px 6px;
+      padding: 0 5px;
       border: 1px solid var(--hairline);
-      background: var(--paper);
+      background: transparent;
       color: var(--ink-secondary);
-      font: 500 10.5px/1.4 var(--mono);
+      font: 500 10px/1.55 var(--mono);
+      letter-spacing: 0.04em;
       flex: none;
     }
     .pv-tag.is-latest {
@@ -857,7 +875,7 @@
     }
     .row-rank.is-top {
       font-family: var(--serif);
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 600;
       font-variant-numeric: lining-nums tabular-nums;
       color: var(--brass);
@@ -939,7 +957,7 @@
       transform: translate(-50%, calc(-50% + var(--y, 0px)));
       pointer-events: none;
       z-index: 4;
-      box-shadow: 0 0 0 1px rgb(251 250 246 / .75);
+      box-shadow: 0 0 0 1px rgb(250 248 243 / .75);
     }
     .dot.suite-dot { width: 8.5px; height: 8.5px; opacity: .96; box-shadow: 0 0 0 2px var(--plate); z-index: 5; }
     .dot.suite-dot.is-partial-dot { background: var(--plate); border: 2px solid var(--dot-color); }
@@ -970,13 +988,15 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px 20px;
-      padding: 20px 28px;
-      border-bottom: 1px solid var(--hairline);
+      padding: 18px 28px;
+      background: var(--obsidian-deck);
+      color: var(--ivory);
+      border-bottom: 1px solid rgba(212, 177, 106, 0.42);
     }
     .table-title-wrap { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
-    .table-head-bar h2 { font-family: var(--serif); font-size: 24px; font-weight: 500; line-height: 1.2; color: var(--ink); }
-    .table-eyebrow { font: 500 11px/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--brass); }
-    .table-hint { font-size: 13px; color: var(--ink-secondary); }
+    .table-head-bar h2 { font-family: var(--serif); font-size: 23px; font-weight: 400; line-height: 1.2; color: var(--ivory); }
+    .table-eyebrow { font: 500 11px/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
+    .table-hint { font-size: 12.5px; color: var(--ivory-muted); }
 
     table.suite-table {
       border-collapse: separate;
@@ -986,23 +1006,24 @@
       text-align: left;
     }
     .suite-table th, .suite-table td { padding: 11px 16px; vertical-align: middle; border-bottom: 1px solid var(--hairline-soft); }
-    .suite-table thead th { background: var(--recess); border-bottom: 1px solid var(--hairline); font-size: 13px; font-weight: 500; color: var(--ink-secondary); white-space: nowrap; }
+    .suite-table thead th { background: var(--plate-warm); border-bottom: 1px solid var(--hairline); font-size: 13px; font-weight: 500; color: var(--ink-secondary); white-space: nowrap; }
     .suite-table tbody tr { view-transition-name: match-element; transition: background-color 180ms; }
     .suite-table tbody tr:hover td, .suite-table tbody tr:hover th { background: var(--recess); }
     .suite-table tbody tr[hidden] { display: none; }
     .suite-table tbody th.sticky-col { position: sticky; inset-inline-start: 0; background: var(--plate); z-index: 2; font-weight: 400; text-align: left; }
     .suite-table td.rank, .suite-table th.rank-col { width: 50px; padding-left: 26px; padding-right: 8px; text-align: right; font: 500 13px/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-secondary); }
-    .suite-table td.rank.is-top { font-family: var(--serif); font-size: 18px; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; color: var(--brass); }
+    .suite-table td.rank.is-top { font-family: var(--serif); font-size: 19px; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; color: var(--brass); }
     .suite-table td.rank.is-partial { color: var(--brass); opacity: .75; }
     .suite-table td.score, .suite-table th.score-heading { text-align: right; }
     .suite-table th.score-heading:has(> button) { padding-block: 0; }
     .sort-button {
+      position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: flex-end;
       gap: 5px;
       width: 100%;
-      min-height: 46px;
+      min-height: 48px;
       padding: 0;
       border: 0;
       background: transparent;
@@ -1012,6 +1033,12 @@
     }
     .sort-button:hover, th[aria-sort] .sort-button { color: var(--ink); }
     th[aria-sort] .sort-button { font-weight: 600; }
+    .suite-table th[aria-sort] .sort-button::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 2px solid var(--brass);
+    }
     .sort-button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
     .th-stack { display: inline-flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
     .th-weight { font: 400 11px/1.2 var(--mono); color: var(--ink-secondary); }
@@ -1038,31 +1065,60 @@
     }
 
     /* =====================================================================
-       SECTION 4: EDITORIAL COLOPHON & METHODOLOGY FOOTER
+       SECTION 3: EDITORIAL METHODOLOGY & OBSIDIAN COLOPHON BOOKEND
        ===================================================================== */
     .methodology {
       display: grid;
       grid-template-columns: 1fr 1.18fr;
       gap: 28px 48px;
-      padding-top: 32px;
-      border-top: 1px solid var(--hairline);
+      padding: 28px 32px;
+      background: var(--plate);
+      border: 1px solid var(--hairline);
       font-size: 13.5px;
       line-height: 1.75;
       color: var(--ink-secondary);
     }
-    .methodology h3 { font-family: var(--serif); font-size: 20px; font-weight: 500; color: var(--ink); margin-bottom: 10px; }
+    .methodology h3 { font-family: var(--serif); font-size: 21px; font-weight: 500; color: var(--ink); margin-bottom: 10px; }
     .methodology ul { margin: 0; padding-left: 18px; }
     .methodology li + li { margin-top: 5px; }
     .methodology strong { color: var(--ink); font-weight: 600; }
     .formula {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 2px 6px;
       margin: 12px 0;
       padding: 10px 14px;
-      background: var(--plate);
-      border: 1px solid var(--hairline);
+      background: var(--plate-warm);
+      border: 1px solid var(--hairline-soft);
       border-left: 2px solid var(--brass);
       color: var(--ink);
-      font: 500 12.5px/1.55 var(--mono);
+      font: 500 12.5px/1.65 var(--mono);
     }
+    .f-term { white-space: nowrap; }
+
+    .colophon-band {
+      background: var(--obsidian);
+      color: var(--ivory-muted);
+      border-top: 1px solid var(--obsidian-brass-line);
+      padding: 20px 0;
+    }
+    .colophon-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+      font: 400 11.5px/1.4 var(--mono);
+      letter-spacing: 0.1em;
+    }
+    .colophon-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ivory);
+    }
+    .colophon-mark .brand-seal { width: 22px; height: 22px; font-size: 13px; }
 
     /* Floating Popover Tooltip (Obsidian Luxury Plate) */
     .tooltip {
@@ -1074,7 +1130,7 @@
       padding: 14px 16px;
       background: var(--obsidian);
       color: var(--ivory);
-      border: 1px solid rgba(212, 177, 106, 0.35);
+      border: 1px solid rgba(212, 177, 106, 0.40);
       box-shadow: var(--shadow-popover);
       pointer-events: none;
       opacity: 0;
@@ -1094,7 +1150,7 @@
       align-items: baseline;
       justify-content: space-between;
       padding: 9px 11px;
-      background: var(--obsidian-surface);
+      background: var(--obsidian-deck);
       border: 1px solid var(--obsidian-hairline);
       margin-bottom: 10px;
     }
@@ -1102,8 +1158,8 @@
     .tt-main-val { font: 600 19px/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--gold); }
     .tt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
     .tt-grid.is-quad { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .tt-stat { padding: 6px 8px; background: var(--obsidian-surface); border: 1px solid rgba(255, 255, 255, 0.06); }
-    .tt-stat.is-focus { border-color: rgba(212, 177, 106, 0.55); background: rgba(212, 177, 106, 0.08); }
+    .tt-stat { padding: 6px 8px; background: var(--obsidian-deck); border: 1px solid rgba(255, 255, 255, 0.06); }
+    .tt-stat.is-focus { border-color: rgba(212, 177, 106, 0.55); background: rgba(212, 177, 106, 0.10); }
     .tt-stat-k { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 11px; color: var(--ivory-muted); white-space: nowrap; }
     .tt-stat-v { display: block; margin-top: 2px; font: 500 12.5px/1.25 var(--mono); font-variant-numeric: tabular-nums; color: var(--ivory); }
     .tt-stat-v.is-partial { color: var(--gold); }
@@ -1133,15 +1189,32 @@
       .hero-split { grid-template-columns: 1fr; gap: 28px; }
       .champion-plate { padding: 24px 0 0; border-left: 0; border-top: 1px solid var(--obsidian-hairline); }
       .axis-row, .chart-row { grid-template-columns: 204px minmax(0, 1fr) 104px; gap: 14px; }
-      .methodology { grid-template-columns: 1fr; }
+      .methodology { grid-template-columns: 1fr; padding: 24px; }
     }
     @media (max-width: 680px) {
       .wrap { width: calc(100% - 24px); }
+      .gallery-band { padding-bottom: 44px; }
+      main { margin-top: -24px; gap: 36px; }
       .monograph-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .monograph-cell:nth-child(4n) { border-right: 1px solid var(--obsidian-hairline); }
       .monograph-cell:nth-child(even) { border-right: 0; }
-      .monograph-cell:last-child { grid-column: 1 / -1; border-right: 0; border-bottom: 0; }
+      .monograph-cell:last-child {
+        grid-column: 1 / -1;
+        border-right: 0;
+        border-bottom: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: baseline;
+        column-gap: 16px;
+      }
+      .monograph-cell:last-child .mono-num { grid-column: 1; grid-row: 1; }
+      .monograph-cell:last-child .mono-cap { grid-column: 1; grid-row: 2; margin-top: 6px; }
+      .monograph-cell:last-child .mono-val { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; align-self: center; font-size: 30px; }
+      .monograph-cell:last-child .mono-model { grid-column: 1; grid-row: 3; margin-top: 8px; }
+      .monograph-cell:last-child .mono-note { grid-column: 2; grid-row: 3; margin-top: 8px; text-align: right; }
+      .tablist { --fade-size: 3.2rem; }
       .control-deck, .tablist-shell, .view-brief, .chart-wrap, .table-head-bar { padding-inline: 16px; }
+      .methodology { padding: 20px 16px; }
       .hm-table thead th.rank-col, .hm-table tbody td.rank { padding-left: 12px; width: 38px; }
       .hm-table thead th.model-head-col, .hm-table tbody th.sticky-col { min-width: 158px; width: 158px; padding: 8px 10px 8px 8px; }
       .hm-table tbody th.sticky-col strong { font-size: 13px; }
@@ -1160,7 +1233,7 @@
 </head>
 <body>
 
-  <!-- SECTION 1: OBSIDIAN ARCHIVAL GALLERY BAND -->
+  <!-- SECTION 1: OBSIDIAN GALLERY MASTHEAD & STEPPED PLINTH -->
   <header class="gallery-band">
     <svg class="topo-engraving" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <g fill="none" stroke="#d4b16a" stroke-width="0.9">
@@ -1273,10 +1346,11 @@
 
   <div id="live-status" class="sr-only" role="status"></div>
 
-  <!-- SECTION 2: ARCHIVAL PAPER LEADERBOARD WORKSPACE -->
+  <!-- SECTION 2: INLAID ARCHIVAL FOLIO WORKSPACE -->
   <div class="wrap">
     <main id="leaderboard-workspace">
       <section class="archive-section" aria-label="七维工程能力热力谱系与子榜">
+        <!-- Smoked Charcoal Bridge Deck -->
         <div class="control-deck">
           <div class="lens-switch" role="group" aria-label="切换主榜单视角">
             <button type="button" class="lens-btn" data-lens="caps" aria-pressed="true">七维能力榜</button>
@@ -1302,7 +1376,7 @@
           </div>
         </div>
 
-        <!-- Primary 7-Capability Tabs (DEFAULT VISIBLE) -->
+        <!-- Primary 7-Capability Tabs -->
         <div class="tablist-shell" id="shell-caps">
           <div class="tablist" id="tabs-caps" role="tablist" focusgroup="tablist nomemory" aria-label="按七维能力切换排行榜">
             <button type="button" class="sub-tab" id="tab-composite" role="tab" data-view="composite" aria-selected="true" focusgroupstart>
@@ -1421,9 +1495,9 @@
                 </tr>
               </thead>
               <tbody>
-              <tr class="hm-row" tabindex="0" data-id="m2" data-prompt="V2.1" data-full="1"><td class="rank is-top">1</td><th scope="row" class="model-cell sticky-col"><div class="model-head"><strong>Gemini 4 Neon</strong><span class="pv-tag">V2.1</span></div><span class="meta">Antigravity · xhigh</span></th><td class="hm-cell" data-cap="arch" data-value="15.4330"><div class="hm-tile lv-5"><span class="hm-pts">91.3</span><span class="hm-raw">15.43×</span></div></td><td class="hm-cell" data-cap="rigor" data-value="99789.0000"><div class="hm-tile lv-5 is-crown"><span class="crown-pip" aria-hidden="true">◆</span><span class="hm-pts">99.7</span><span class="hm-raw">100%·余64%</span></div></td><td class="hm-cell" data-cap="floor" data-value="4.6320"><div class="hm-tile lv-5"><span class="hm-pts">85.6</span><span class="hm-raw">4.63×</span></div></td><td class="hm-cell" data-cap="memory" data-value="151.5700"><div class="hm-tile lv-5 is-crown"><span class="crown-pip" aria-hidden="true">◆</span><span class="hm-pts">100.0</span><span class="hm-raw">152×·0.4M</span></div></td><td class="hm-cell" data-cap="cold" data-value="8.2270"><div class="hm-tile lv-4"><span class="hm-pts">76.0</span><span class="hm-raw">8.2×·99ms</span></div></td><td class="hm-cell" data-cap="teardown" data-value="145.4300"><div class="hm-tile lv-5"><span class="hm-pts">90.2</span><span class="hm-raw">145×·0.39ms</span></div></td><td class="hm-cell" data-cap="craft" data-value="2.2700"><div class="hm-tile lv-3"><span class="hm-pts">63.3</span><span class="hm-raw">2.27·2135L</span></div></td><td class="comp-cell" data-value="89.000"><span class="comp-num is-top">89.0</span><span class="comp-meter" aria-hidden="true"><span class="comp-meter-fill" style="width:89.0%"></span></span><span class="comp-sub ">100% 全通</span></td></tr>
-              <tr class="hm-row" tabindex="0" data-id="m4" data-prompt="V2.2" data-full="1"><td class="rank is-top">2</td><th scope="row" class="model-cell sticky-col"><div class="model-head"><strong>Gemini 4 Carbon</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">Antigravity · high</span></th><td class="hm-cell" data-cap="arch" data-value="13.2100"><div class="hm-tile lv-5"><span class="hm-pts">86.2</span><span class="hm-raw">13.21×</span></div></td><td class="hm-cell" data-cap="rigor" data-value="97178.7000"><div class="hm-tile lv-5"><span class="hm-pts">97.1</span><span class="hm-raw">100%·余52%</span></div></td><td class="hm-cell" data-cap="floor" data-value="3.7150"><div class="hm-tile lv-4"><span class="hm-pts">73.2</span><span class="hm-raw">3.71×</span></div></td><td class="hm-cell" data-cap="memory" data-value="6.8900"><div class="hm-tile lv-2"><span class="hm-pts">44.0</span><span class="hm-raw">6.9×·8M</span></div></td><td class="hm-cell" data-cap="cold" data-value="7.9620"><div class="hm-tile lv-4"><span class="hm-pts">74.8</span><span class="hm-raw">8.0×·104ms</span></div></td><td class="hm-cell" data-cap="teardown" data-value="184.2700"><div class="hm-tile lv-5"><span class="hm-pts">94.5</span><span class="hm-raw">184×·0.29ms</span></div></td><td class="hm-cell" data-cap="craft" data-value="2.0100"><div class="hm-tile lv-3"><span class="hm-pts">58.9</span><span class="hm-raw">2.01·1923L</span></div></td><td class="comp-cell" data-value="78.700"><span class="comp-num is-top">78.7</span><span class="comp-meter" aria-hidden="true"><span class="comp-meter-fill" style="width:78.7%"></span></span><span class="comp-sub ">100% 全通</span></td></tr>
-              <tr class="hm-row" tabindex="0" data-id="m1" data-prompt="V2.2" data-full="1"><td class="rank is-top">3</td><th scope="row" class="model-cell sticky-col"><div class="model-head"><strong>Claude Opus 5.5</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">Claude Code · extra</span></th><td class="hm-cell" data-cap="arch" data-value="17.4840"><div class="hm-tile lv-5 is-crown"><span class="crown-pip" aria-hidden="true">◆</span><span class="hm-pts">95.5</span><span class="hm-raw">17.48×</span></div></td><td class="hm-cell" data-cap="rigor" data-value="98576.7000"><div class="hm-tile lv-5"><span class="hm-pts">98.5</span><span class="hm-raw">100%·余59%</span></div></td><td class="hm-cell" data-cap="floor" data-value="3.5920"><div class="hm-tile lv-4"><span class="hm-pts">71.4</span><span class="hm-raw">3.59×</span></div></td><td class="hm-cell" data-cap="memory" data-value="2.8300"><div class="hm-tile lv-1"><span class="hm-pts">23.8</span><span class="hm-raw">2.8×·19M</span></div></td><td class="hm-cell" data-cap="cold" data-value="9.1360"><div class="hm-tile lv-4"><span class="hm-pts">79.8</span><span class="hm-raw">9.1×·91ms</span></div></td><td class="hm-cell" data-cap="teardown" data-value="17.7400"><div class="hm-tile lv-3"><span class="hm-pts">52.1</span><span class="hm-raw">18×·2.16ms</span></div></td><td class="hm-cell" data-cap="craft" data-value="3.4400"><div class="hm-tile lv-4"><span class="hm-pts">79.7</span><span class="hm-raw">3.44·956L</span></div></td><td class="comp-cell" data-value="76.700"><span class="comp-num is-top">76.7</span><span class="comp-meter" aria-hidden="true"><span class="comp-meter-fill" style="width:76.7%"></span></span><span class="comp-sub ">100% 全通</span></td></tr>
+              <tr class="hm-row is-podium-1" tabindex="0" data-id="m2" data-prompt="V2.1" data-full="1"><td class="rank is-top">1</td><th scope="row" class="model-cell sticky-col"><div class="model-head"><strong>Gemini 4 Neon</strong><span class="pv-tag">V2.1</span></div><span class="meta">Antigravity · xhigh</span></th><td class="hm-cell" data-cap="arch" data-value="15.4330"><div class="hm-tile lv-5"><span class="hm-pts">91.3</span><span class="hm-raw">15.43×</span></div></td><td class="hm-cell" data-cap="rigor" data-value="99789.0000"><div class="hm-tile lv-5 is-crown"><span class="crown-pip" aria-hidden="true">◆</span><span class="hm-pts">99.7</span><span class="hm-raw">100%·余64%</span></div></td><td class="hm-cell" data-cap="floor" data-value="4.6320"><div class="hm-tile lv-5"><span class="hm-pts">85.6</span><span class="hm-raw">4.63×</span></div></td><td class="hm-cell" data-cap="memory" data-value="151.5700"><div class="hm-tile lv-5 is-crown"><span class="crown-pip" aria-hidden="true">◆</span><span class="hm-pts">100.0</span><span class="hm-raw">152×·0.4M</span></div></td><td class="hm-cell" data-cap="cold" data-value="8.2270"><div class="hm-tile lv-4"><span class="hm-pts">76.0</span><span class="hm-raw">8.2×·99ms</span></div></td><td class="hm-cell" data-cap="teardown" data-value="145.4300"><div class="hm-tile lv-5"><span class="hm-pts">90.2</span><span class="hm-raw">145×·0.39ms</span></div></td><td class="hm-cell" data-cap="craft" data-value="2.2700"><div class="hm-tile lv-3"><span class="hm-pts">63.3</span><span class="hm-raw">2.27·2135L</span></div></td><td class="comp-cell" data-value="89.000"><span class="comp-num is-top">89.0</span><span class="comp-meter" aria-hidden="true"><span class="comp-meter-fill is-gold" style="width:89.0%"></span></span><span class="comp-sub ">100% 全通</span></td></tr>
+              <tr class="hm-row is-podium" tabindex="0" data-id="m4" data-prompt="V2.2" data-full="1"><td class="rank is-top">2</td><th scope="row" class="model-cell sticky-col"><div class="model-head"><strong>Gemini 4 Carbon</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">Antigravity · high</span></th><td class="hm-cell" data-cap="arch" data-value="13.2100"><div class="hm-tile lv-5"><span class="hm-pts">86.2</span><span class="hm-raw">13.21×</span></div></td><td class="hm-cell" data-cap="rigor" data-value="97178.7000"><div class="hm-tile lv-5"><span class="hm-pts">97.1</span><span class="hm-raw">100%·余52%</span></div></td><td class="hm-cell" data-cap="floor" data-value="3.7150"><div class="hm-tile lv-4"><span class="hm-pts">73.2</span><span class="hm-raw">3.71×</span></div></td><td class="hm-cell" data-cap="memory" data-value="6.8900"><div class="hm-tile lv-2"><span class="hm-pts">44.0</span><span class="hm-raw">6.9×·8M</span></div></td><td class="hm-cell" data-cap="cold" data-value="7.9620"><div class="hm-tile lv-4"><span class="hm-pts">74.8</span><span class="hm-raw">8.0×·104ms</span></div></td><td class="hm-cell" data-cap="teardown" data-value="184.2700"><div class="hm-tile lv-5"><span class="hm-pts">94.5</span><span class="hm-raw">184×·0.29ms</span></div></td><td class="hm-cell" data-cap="craft" data-value="2.0100"><div class="hm-tile lv-3"><span class="hm-pts">58.9</span><span class="hm-raw">2.01·1923L</span></div></td><td class="comp-cell" data-value="78.700"><span class="comp-num is-top">78.7</span><span class="comp-meter" aria-hidden="true"><span class="comp-meter-fill is-gold" style="width:78.7%"></span></span><span class="comp-sub ">100% 全通</span></td></tr>
+              <tr class="hm-row is-podium" tabindex="0" data-id="m1" data-prompt="V2.2" data-full="1"><td class="rank is-top">3</td><th scope="row" class="model-cell sticky-col"><div class="model-head"><strong>Claude Opus 5.5</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">Claude Code · extra</span></th><td class="hm-cell" data-cap="arch" data-value="17.4840"><div class="hm-tile lv-5 is-crown"><span class="crown-pip" aria-hidden="true">◆</span><span class="hm-pts">95.5</span><span class="hm-raw">17.48×</span></div></td><td class="hm-cell" data-cap="rigor" data-value="98576.7000"><div class="hm-tile lv-5"><span class="hm-pts">98.5</span><span class="hm-raw">100%·余59%</span></div></td><td class="hm-cell" data-cap="floor" data-value="3.5920"><div class="hm-tile lv-4"><span class="hm-pts">71.4</span><span class="hm-raw">3.59×</span></div></td><td class="hm-cell" data-cap="memory" data-value="2.8300"><div class="hm-tile lv-1"><span class="hm-pts">23.8</span><span class="hm-raw">2.8×·19M</span></div></td><td class="hm-cell" data-cap="cold" data-value="9.1360"><div class="hm-tile lv-4"><span class="hm-pts">79.8</span><span class="hm-raw">9.1×·91ms</span></div></td><td class="hm-cell" data-cap="teardown" data-value="17.7400"><div class="hm-tile lv-3"><span class="hm-pts">52.1</span><span class="hm-raw">18×·2.16ms</span></div></td><td class="hm-cell" data-cap="craft" data-value="3.4400"><div class="hm-tile lv-4"><span class="hm-pts">79.7</span><span class="hm-raw">3.44·956L</span></div></td><td class="comp-cell" data-value="76.700"><span class="comp-num is-top">76.7</span><span class="comp-meter" aria-hidden="true"><span class="comp-meter-fill is-gold" style="width:76.7%"></span></span><span class="comp-sub ">100% 全通</span></td></tr>
               <tr class="hm-row" tabindex="0" data-id="m6" data-prompt="V2.1" data-full="1"><td class="rank">4</td><th scope="row" class="model-cell sticky-col"><div class="model-head"><strong>dsv4.1flash</strong><span class="pv-tag">V2.1</span></div><span class="meta">Trae</span></th><td class="hm-cell" data-cap="arch" data-value="10.1730"><div class="hm-tile lv-4"><span class="hm-pts">77.4</span><span class="hm-raw">10.17×</span></div></td><td class="hm-cell" data-cap="rigor" data-value="89874.6000"><div class="hm-tile lv-5"><span class="hm-pts">89.8</span><span class="hm-raw">100%·余21%</span></div></td><td class="hm-cell" data-cap="floor" data-value="5.0990"><div class="hm-tile lv-5 is-crown"><span class="crown-pip" aria-hidden="true">◆</span><span class="hm-pts">90.9</span><span class="hm-raw">5.10×</span></div></td><td class="hm-cell" data-cap="memory" data-value="1.7500"><div class="hm-tile lv-1"><span class="hm-pts">12.8</span><span class="hm-raw">1.8×·30M</span></div></td><td class="hm-cell" data-cap="cold" data-value="8.1430"><div class="hm-tile lv-4"><span class="hm-pts">75.6</span><span class="hm-raw">8.1×·104ms</span></div></td><td class="hm-cell" data-cap="teardown" data-value="79.2600"><div class="hm-tile lv-4"><span class="hm-pts">79.2</span><span class="hm-raw">79×·0.60ms</span></div></td><td class="hm-cell" data-cap="craft" data-value="3.5200"><div class="hm-tile lv-4"><span class="hm-pts">80.6</span><span class="hm-raw">3.52·483L</span></div></td><td class="comp-cell" data-value="74.600"><span class="comp-num">74.6</span><span class="comp-meter" aria-hidden="true"><span class="comp-meter-fill" style="width:74.6%"></span></span><span class="comp-sub ">100% 全通</span></td></tr>
               <tr class="hm-row" tabindex="0" data-id="m3" data-prompt="V2.2" data-full="1"><td class="rank">5</td><th scope="row" class="model-cell sticky-col"><div class="model-head"><strong>GPT-6.2 Astra</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">Codex · xhigh</span></th><td class="hm-cell" data-cap="arch" data-value="13.5180"><div class="hm-tile lv-5"><span class="hm-pts">86.9</span><span class="hm-raw">13.52×</span></div></td><td class="hm-cell" data-cap="rigor" data-value="98871.3000"><div class="hm-tile lv-5"><span class="hm-pts">98.8</span><span class="hm-raw">100%·余60%</span></div></td><td class="hm-cell" data-cap="floor" data-value="1.3900"><div class="hm-tile lv-1"><span class="hm-pts">18.4</span><span class="hm-raw">1.39×</span></div></td><td class="hm-cell" data-cap="memory" data-value="3.8200"><div class="hm-tile lv-2"><span class="hm-pts">30.6</span><span class="hm-raw">3.8×·14M</span></div></td><td class="hm-cell" data-cap="cold" data-value="10.8330"><div class="hm-tile lv-5"><span class="hm-pts">85.9</span><span class="hm-raw">10.8×·77ms</span></div></td><td class="hm-cell" data-cap="teardown" data-value="63.6900"><div class="hm-tile lv-4"><span class="hm-pts">75.2</span><span class="hm-raw">64×·0.66ms</span></div></td><td class="hm-cell" data-cap="craft" data-value="3.5600"><div class="hm-tile lv-4"><span class="hm-pts">81.1</span><span class="hm-raw">3.56·628L</span></div></td><td class="comp-cell" data-value="71.300"><span class="comp-num">71.3</span><span class="comp-meter" aria-hidden="true"><span class="comp-meter-fill" style="width:71.3%"></span></span><span class="comp-sub ">100% 全通</span></td></tr>
               <tr class="hm-row" tabindex="0" data-id="m5" data-prompt="V2.2" data-full="1"><td class="rank">6</td><th scope="row" class="model-cell sticky-col"><div class="model-head"><strong>Gemini 4 Neon</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">Antigravity · xhigh</span></th><td class="hm-cell" data-cap="arch" data-value="13.2660"><div class="hm-tile lv-5"><span class="hm-pts">86.3</span><span class="hm-raw">13.27×</span></div></td><td class="hm-cell" data-cap="rigor" data-value="96070.4000"><div class="hm-tile lv-5"><span class="hm-pts">96.0</span><span class="hm-raw">100%·余48%</span></div></td><td class="hm-cell" data-cap="floor" data-value="1.3860"><div class="hm-tile lv-1"><span class="hm-pts">18.2</span><span class="hm-raw">1.39×</span></div></td><td class="hm-cell" data-cap="memory" data-value="6.9300"><div class="hm-tile lv-2"><span class="hm-pts">44.2</span><span class="hm-raw">6.9×·9M</span></div></td><td class="hm-cell" data-cap="cold" data-value="10.0460"><div class="hm-tile lv-4"><span class="hm-pts">83.2</span><span class="hm-raw">10.0×·82ms</span></div></td><td class="hm-cell" data-cap="teardown" data-value="135.3100"><div class="hm-tile lv-5"><span class="hm-pts">88.9</span><span class="hm-raw">135×·0.36ms</span></div></td><td class="hm-cell" data-cap="craft" data-value="1.6800"><div class="hm-tile lv-3"><span class="hm-pts">52.6</span><span class="hm-raw">1.68·2360L</span></div></td><td class="comp-cell" data-value="70.400"><span class="comp-num">70.4</span><span class="comp-meter" aria-hidden="true"><span class="comp-meter-fill" style="width:70.4%"></span></span><span class="comp-sub ">100% 全通</span></td></tr>
@@ -1570,12 +1644,12 @@
         </div>
       </section>
 
-      <!-- Editorial Colophon & Methodology -->
-      <footer class="methodology" aria-label="七维能力综合评分方法与统一题池规则">
+      <!-- Editorial Methodology Card -->
+      <section class="methodology" aria-label="七维能力综合评分方法与统一题池规则">
         <div>
           <h3>统一评测池与七维综合评分（0–100）</h3>
           <p id="scoring-formula">将全部私有测试集打通去重为统一场景与契约验收池，消除跨套重复题面带来的重复扣分。全部提交在 7 个正交能力维度上无隔断同台评分，每项能力基于固定物理对数/有界锚点映射至 0–100 分（确保后续新增提交纵向可比），按工程优先级加权合成总分：</p>
-          <div class="formula">综合能力 = 0.22×架构上限 + 0.22×边界严谨 + 0.14×抗压下限 + 0.12×内存节制 + 0.10×首次冷启 + 0.10×释放卫生 + 0.10×工程精炼</div>
+          <div class="formula"><span class="f-term">综合能力 =</span><span class="f-term">0.22×架构上限</span><span class="f-term">+ 0.22×边界严谨</span><span class="f-term">+ 0.14×抗压下限</span><span class="f-term">+ 0.12×内存节制</span><span class="f-term">+ 0.10×首次冷启</span><span class="f-term">+ 0.10×释放卫生</span><span class="f-term">+ 0.10×工程精炼</span></div>
           <p>每个色块内同时展示该维度的 <strong>0–100 归一化得分</strong> 与 <strong>真实物理实测值</strong>；点击热力表任意列头即可按该维度原地重排，点击上方 <strong>01–07</strong> 子榜或首屏专刊卡可深入查看单维度分布与对数坐标图。</p>
         </div>
         <div>
@@ -1590,9 +1664,20 @@
             <li><strong>07 工程精炼度（10%）</strong>：以 <code>(统一加速 - 1) / √(有效代码行数 / 100)</code> 衡量代码信噪比，全员同台并透明旁注通过率。</li>
           </ul>
         </div>
-      </footer>
+      </section>
     </main>
   </div>
+
+  <!-- OBSIDIAN EDITORIAL COLOPHON BOOKEND -->
+  <footer class="colophon-band" aria-label="页面归档铭牌">
+    <div class="wrap colophon-inner">
+      <span class="colophon-mark">
+        <span class="brand-seal" aria-hidden="true">G</span>
+        <span>GODOT CODING CAPABILITY MONOGRAPH · 2026</span>
+      </span>
+      <span>UNIFIED SEVEN-DIMENSION POOL · 13 MODELS · 39 SUBMISSIONS</span>
+    </div>
+  </footer>
 
   <div class="tooltip" id="tooltip" role="tooltip" aria-hidden="true"></div>
 
@@ -1601,19 +1686,17 @@
     const BY_ID = Object.fromEntries(BENCH_DATA.map((d) => [d.id, d]));
 
     const VIEW_META = {
-      // Primary 7-Capability Index (Heatmap Matrix + 7 Deep-Dive Charts)
-      composite:{ lens: "caps",   label: "综合热力总榜", accent: "#1f5c46", desc: "七维工程能力热力谱系矩阵（0–100 分 · 全量 39 份无隔断同台）。每块同时展示归一化分与实测值，点击任意列头可原地重排，悬浮查看完整七维明细。" },
-      arch:     { lens: "caps",   label: "纯构建加速",   accent: "#1f5c46", scale: "linear", min: 0, max: 35,  ticks: [1, 5, 10, 15, 20, 25, 30, 35], desc: "01 架构与算力上限（权重 22%）· 仅对通过验证的统一场景池统计核心构建加速几何平均，圆点为单景分布，彻底剥离边界失守的连坐扣分。" },
+      composite:{ lens: "caps",   label: "综合热力总榜", accent: "#8b6523", desc: "七维工程能力热力谱系矩阵（0–100 分 · 全量 39 份无隔断同台）。每块同时展示归一化分与实测值，点击任意列头可原地重排，悬浮查看完整七维明细。" },
+      arch:     { lens: "caps",   label: "纯构建加速",   accent: "#1c5743", scale: "linear", min: 0, max: 35,  ticks: [1, 5, 10, 15, 20, 25, 30, 35], desc: "01 架构与算力上限（权重 22%）· 仅对通过验证的统一场景池统计核心构建加速几何平均，圆点为单景分布，彻底剥离边界失守的连坐扣分。" },
       rigor:    { lens: "caps",   label: "严谨度分",     accent: "#274f78", scale: "linear", min: 0, max: 100, ticks: [0, 25, 50, 75, 85, 100], unit: "", baseVal: 85, desc: "02 边界防御严谨度（权重 22%）· 统一去重验收池连续评分：85 分虚线为 100% 满通达标线（85–100 分按精度安全余量细分），未满通按去重通过率连续排序。" },
       floor:    { lens: "caps",   label: "最差单景",     accent: "#8b6523", scale: "linear", min: 0, max: 6,   ticks: [1, 2, 3, 4, 5, 6], desc: "03 极端抗压下限（权重 14%）· 统一场景池中最差单景的端到端加速比（木桶最短板），未通过验证的场景记 1.0× 失守。" },
-      memory:   { lens: "caps",   label: "降分配倍数",   accent: "#1f5c46", scale: "log",    min: 1, max: 200, ticks: [1, 2, 5, 10, 25, 50, 100, 200], desc: "04 内存与 GC 节制（权重 12%）· 统一场景池托管堆分配压缩倍数（基线/候选，对数坐标），衡量对象池、Span 与零拷贝底层素养。" },
+      memory:   { lens: "caps",   label: "降分配倍数",   accent: "#1c5743", scale: "log",    min: 1, max: 200, ticks: [1, 2, 5, 10, 25, 50, 100, 200], desc: "04 内存与 GC 节制（权重 12%）· 统一场景池托管堆分配压缩倍数（基线/候选，对数坐标），衡量对象池、Span 与零拷贝底层素养。" },
       cold:     { lens: "caps",   label: "冷启动加速",   accent: "#274f78", scale: "linear", min: 0, max: 16,  ticks: [1, 4, 8, 12, 16], desc: "05 首次冷启动响应（权重 10%）· 全新独立进程无预热首帧端到端加速比，全部 39 份提交均通过该基准场景验证并同台对比。" },
       teardown: { lens: "caps",   label: "释放加速",     accent: "#5d4578", scale: "log",    min: 1, max: 400, ticks: [1, 5, 20, 100, 400], desc: "06 资源释放卫生（权重 10%）· 同步销毁释放耗时加速比（对数坐标）叠加生命周期零泄漏与防卡死门禁。" },
       craft:    { lens: "caps",   label: "精炼指数",     accent: "#8b6523", scale: "linear", min: 0, max: 6,   ticks: [0, 1, 2, 3, 4, 5, 6], unit: "", desc: "07 工程精炼度（权重 10%）· (统一加速 - 1) / √(有效代码行数 / 100)，全员同台并透明标注通过率，直观看清极简方案与全防工程的真实权衡。" },
-      // Secondary 4-Suite Archive (5 views)
-      total:    { lens: "suites", label: "端到端加速",   accent: "#1f5c46", scale: "linear", min: 0, max: 20,  ticks: [1, 5, 10, 15, 20], desc: "历史四套私有基准加权几何平均端到端就绪加速比，彩色圆点标示四套各自表现（空心环为单套部分通过）。" },
+      total:    { lens: "suites", label: "端到端加速",   accent: "#1c5743", scale: "linear", min: 0, max: 20,  ticks: [1, 5, 10, 15, 20], desc: "历史四套私有基准加权几何平均端到端就绪加速比，彩色圆点标示四套各自表现（空心环为单套部分通过）。" },
       std:      { lens: "suites", label: "标准集",       accent: "#9c6525", scale: "linear", min: 0, max: 20,  ticks: [1, 5, 10, 15, 20], desc: "标准场景热构建端到端加速比与多轮配对采样分布（权重 15%）。" },
-      adv:      { lens: "suites", label: "进阶集",       accent: "#1f5c46", scale: "linear", min: 0, max: 26,  ticks: [1, 5, 10, 15, 20, 25], desc: "更大尺度与复杂地貌结构下的吞吐与边界表现（权重 25%）。" },
+      adv:      { lens: "suites", label: "进阶集",       accent: "#1c5743", scale: "linear", min: 0, max: 26,  ticks: [1, 5, 10, 15, 20, 25], desc: "更大尺度与复杂地貌结构下的吞吐与边界表现（权重 25%）。" },
       ext:      { lens: "suites", label: "极限集",       accent: "#274f78", scale: "linear", min: 0, max: 25,  ticks: [1, 5, 10, 15, 20, 25], desc: "叠加极端起伏与严苛精度约束的综合压力表现（权重 30%）。" },
       str:      { lens: "suites", label: "重压集",       accent: "#5d4578", scale: "linear", min: 0, max: 32,  ticks: [1, 5, 10, 15, 20, 25, 30], desc: "超大规模、高密陡崖、满幅水域及生命周期资源门禁下的高压表现（权重 30%）。" },
     };
@@ -1747,7 +1830,7 @@
           '<span class="lg-item"><span class="lg-chip lv-2"></span>25–49 常规</span>' +
           '<span class="lg-item"><span class="lg-chip lv-1"></span>1–24 偏弱</span>' +
           '<span class="lg-item"><span class="lg-chip lv-0"></span>失守 / 淘汰</span>' +
-          '<span class="lg-item"><span class="lg-chip is-crown"></span>◆ 单项榜首</span>';
+          '<span class="lg-item"><span class="lg-chip is-crown" aria-hidden="true">◆</span>单项榜首</span>';
       } else if (view === "arch") {
         chartLegendEl.innerHTML =
           '<span class="lg-item"><span class="lg-bar"></span>100% 全通均速</span>' +
@@ -1834,7 +1917,6 @@
         return;
       }
 
-      // Render single-capability or suite deep-dive horizontal chart
       renderAxis(meta);
       const rows = sortForView(filtered, view);
       const baseRef = meta.baseVal !== undefined ? meta.baseVal : 1;
@@ -2146,7 +2228,6 @@
       tooltipEl.setAttribute("aria-hidden", "true");
     }
 
-    // Hover & keyboard tooltip wiring for Heatmap Matrix rows/tiles (skip touch hover to keep mobile scroll clean)
     tableCaps.tBodies[0].addEventListener("pointerover", (e) => {
       if (e.pointerType === "touch") return;
       const tr = e.target.closest("tr.hm-row");
@@ -2270,7 +2351,6 @@
     const selectCapTab = wireTabs(capTabs, true);
     const selectSuiteTab = wireTabs(suiteTabs, false);
 
-    // Hero Champion Plate & 7-Capability Monograph quick jumps
     document.getElementById("jump-composite").addEventListener("click", () => {
       setLens("caps");
       selectCapTab(document.getElementById("tab-composite"));
@@ -2288,7 +2368,6 @@
       });
     }
 
-    // Sortable Table Reordering (moveBefore + fallback + element-scoped startViewTransition)
     function reorderNodes(container, orderedNodes) {
       const move = Object.hasOwn(Element.prototype, "moveBefore")
         ? (node) => container.moveBefore(node, null)
@@ -2306,12 +2385,15 @@
         if (row.hidden) continue;
         const cell = row.cells[activeCol];
         if (isCapsTbl) {
+          row.classList.remove("is-podium-1", "is-podium");
           if (activeCol === 7 && Number(cell.dataset.value) < 0) {
             row.cells[0].textContent = "—";
             row.cells[0].className = "rank";
           } else {
             row.cells[0].textContent = String(rank);
             row.cells[0].className = rank <= 3 ? "rank is-top" : "rank";
+            if (rank === 1) row.classList.add("is-podium-1");
+            else if (rank <= 3) row.classList.add("is-podium");
             rank++;
           }
         } else {
@@ -2375,7 +2457,6 @@
     wireTableSort(tableCaps);
     wireTableSort(tableSuites);
 
-    // Version Filter
     for (const btn of filterBtns) {
       btn.addEventListener("click", () => {
         activeFilter = btn.dataset.filter;
@@ -2387,7 +2468,6 @@
       });
     }
 
-    // Scope Toggle (All 39 Unified vs Full-Pass Only)
     for (const btn of scopeBtns) {
       btn.addEventListener("click", () => {
         const next = btn.dataset.scope;
@@ -2400,7 +2480,6 @@
       });
     }
 
-    // 4-Suite Archive Mode Toggle (Tiered vs Mixed)
     for (const btn of modeBtns) {
       btn.addEventListener("click", () => {
         const nextMode = btn.dataset.mode;
