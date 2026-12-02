@@ -10,7 +10,7 @@
     :root {
       color-scheme: light;
 
-      /* 7-role restrained color tokens (low saturation, high contrast >= 4.5:1) */
+      /* Restrained color tokens (low saturation, high contrast >= 4.5:1) */
       --bg: #f6f7f4;
       --surface: #ffffff;
       --surface-subtle: #f9faf8;
@@ -19,6 +19,9 @@
       --text-primary: #14221f;
       --text-secondary: #51615b;
       --accent: #156649;
+      --partial: #925c14;
+      --partial-soft: #fbf4e8;
+      --partial-border: #ead7b7;
       --destructive: #a14330;
       --destructive-soft: #f9eeeb;
 
@@ -58,68 +61,60 @@
 
     h1, h2, h3, p { margin: 0; }
 
-    /* Compact Page Header: leaderboard is the protagonist, zero bloat above the fold */
+    /* Compact Page Header */
     .page-header {
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 12px 24px;
-      padding: 28px 0 20px;
+      padding: 28px 0 18px;
     }
-    .title-block {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .title-block { min-width: 0; }
     .title-row {
       display: flex;
       align-items: center;
       gap: 10px;
     }
     .mark {
-      width: 14px;
-      height: 14px;
-      background: var(--accent);
+      width: 10px;
+      height: 10px;
       border-radius: 3px;
-      box-shadow: inset -4px -4px 0 #7ec096;
+      background: var(--accent);
       flex: none;
     }
     h1 {
-      font-size: 28px;
+      font-size: clamp(24px, 3.2vw, 30px);
       font-weight: 700;
-      line-height: 1.3;
-      letter-spacing: 0;
-      color: var(--text-primary);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
     }
     .subtitle {
+      margin-top: 4px;
       font-size: 14px;
-      line-height: 1.5;
       color: var(--text-secondary);
     }
     .header-meta {
       display: flex;
       align-items: center;
-      gap: 16px;
       flex-wrap: wrap;
-      font: 500 13px/1.4 var(--mono);
-      color: var(--text-secondary);
+      gap: 6px 14px;
+      font: 400 13px/1.4 var(--mono);
       font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
     }
     .header-meta strong {
-      color: var(--text-primary);
       font-weight: 600;
+      color: var(--text-primary);
     }
 
-    /* Main Stack (4pt scale, 24px section rhythm) */
+    /* Flat Card Surfaces */
     main {
       display: flex;
       flex-direction: column;
       gap: 24px;
-      padding-bottom: 56px;
+      padding-bottom: 48px;
     }
-
-    /* Flat hairline-bordered panel (no heavy card shadows) */
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -127,7 +122,7 @@
       overflow: hidden;
     }
 
-    /* Unified Top Toolbar: Suite Tabs left + Prompt Version Filter right */
+    /* Integrated Toolbar: Suite Tabs (left) + Version Filter (right) */
     .toolbar {
       display: flex;
       align-items: center;
@@ -135,10 +130,7 @@
       gap: 12px 16px;
       padding: 0 20px;
       border-bottom: 1px solid var(--border);
-      background: var(--surface);
     }
-
-    /* Suite Tablist (modern-web-guidance: tabs + anchor-positioning-tab-underline) */
     .suite-tabs {
       position: relative;
       display: flex;
@@ -146,48 +138,47 @@
       gap: 4px;
       overflow-x: auto;
       scrollbar-width: none;
-      scroll-snap-type: inline proximity;
+      margin-bottom: -1px;
     }
     .suite-tabs::-webkit-scrollbar { display: none; }
     .suite-tabs::before {
       content: "";
       position: absolute;
-      position-anchor: --active-suite-tab;
-      inset-block-end: 0;
-      inset-inline-start: anchor(self-start);
-      inset-inline-end: anchor(self-end);
-      border-block-end: 2px solid var(--tab-accent);
+      bottom: 0;
+      left: anchor(--active-suite-tab left);
+      right: anchor(--active-suite-tab right);
+      height: 2px;
+      background: var(--tab-accent);
+      border-radius: 2px 2px 0 0;
       pointer-events: none;
     }
     @media (prefers-reduced-motion: no-preference) {
       .suite-tabs::before {
-        transition: inset 180ms cubic-bezier(.4, 0, .2, 1), border-color 150ms;
+        transition: left 200ms cubic-bezier(.4, 0, .2, 1), right 200ms cubic-bezier(.4, 0, .2, 1), background-color 160ms;
       }
     }
     .suite-tab {
-      position: relative;
-      flex: none;
-      scroll-snap-align: start;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      height: 48px;
+      gap: 7px;
+      min-height: 46px;
       padding: 0 12px;
       border: 0;
       background: transparent;
       color: var(--text-secondary);
       font: 500 14px/1 var(--sans);
-      cursor: pointer;
       white-space: nowrap;
+      cursor: pointer;
       transition: color 140ms;
     }
     .suite-tab:hover { color: var(--text-primary); }
     .suite-tab[aria-selected="true"] {
-      color: var(--tab-accent);
+      color: var(--text-primary);
+      font-weight: 600;
       anchor-name: --active-suite-tab;
     }
     .suite-tab:focus-visible {
-      outline: 2px solid var(--tab-accent);
+      outline: 2px solid var(--accent);
       outline-offset: -3px;
       border-radius: 4px;
     }
@@ -208,8 +199,8 @@
       }
     }
 
-    /* Version Segmented Filter */
-    .filters {
+    /* Segmented Pill Controls (Version Filter & Ranking Mode) */
+    .filters, .rank-mode {
       display: inline-flex;
       align-items: center;
       gap: 2px;
@@ -219,7 +210,7 @@
       border-radius: var(--r-control);
       flex: none;
     }
-    .filter-btn {
+    .filter-btn, .mode-btn {
       height: 28px;
       padding: 0 10px;
       border: 0;
@@ -231,18 +222,23 @@
       white-space: nowrap;
       transition: color 140ms, background-color 140ms;
     }
-    .filter-btn:hover { color: var(--text-primary); }
-    .filter-btn[aria-pressed="true"] {
+    .mode-btn {
+      height: 26px;
+      font-family: var(--sans);
+      font-size: 12.5px;
+    }
+    .filter-btn:hover, .mode-btn:hover { color: var(--text-primary); }
+    .filter-btn[aria-pressed="true"], .mode-btn[aria-pressed="true"] {
       background: var(--surface);
       color: var(--text-primary);
       box-shadow: 0 1px 2px rgb(20 34 31 / .08);
     }
-    .filter-btn:focus-visible {
+    .filter-btn:focus-visible, .mode-btn:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 1px;
     }
 
-    /* Slim Chart Legend Subbar */
+    /* Slim Chart Legend & Mode Subbar */
     .chart-subbar {
       display: flex;
       align-items: center;
@@ -255,11 +251,17 @@
       font-size: 13px;
       color: var(--text-secondary);
     }
+    .subbar-right {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+    }
     .legend {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 6px 16px;
+      gap: 6px 14px;
     }
     .lg-item {
       display: inline-flex;
@@ -274,11 +276,19 @@
       border-right: 2px solid var(--tab-accent);
       background: color-mix(in srgb, var(--tab-accent) 16%, transparent);
     }
+    .lg-bar.is-partial {
+      border-right: 2px dashed var(--partial);
+      background: color-mix(in srgb, var(--partial) 12%, transparent);
+    }
     .lg-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
       flex: none;
+    }
+    .lg-dot.partial-ring {
+      background: var(--surface);
+      border: 2px solid var(--partial);
     }
     .lg-dot.hollow {
       background: var(--surface);
@@ -306,7 +316,7 @@
     }
     .axis-row {
       display: grid;
-      grid-template-columns: 236px minmax(0, 1fr) 92px;
+      grid-template-columns: 236px minmax(0, 1fr) 96px;
       align-items: end;
       gap: 16px;
       padding: 4px 0 8px;
@@ -341,8 +351,8 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      margin: 10px 0 4px;
-      font: 500 13px/1.3 var(--sans);
+      margin: 12px 0 6px;
+      font: 500 12.5px/1.3 var(--sans);
       color: var(--destructive);
     }
     .chart-divider::before, .chart-divider::after {
@@ -352,10 +362,16 @@
       background: #eedbd6;
     }
     .chart-divider::before { flex: 0 0 16px; }
+    .chart-divider.is-partial-div {
+      color: var(--partial);
+    }
+    .chart-divider.is-partial-div::before, .chart-divider.is-partial-div::after {
+      background: var(--partial-border);
+    }
 
     .chart-row {
       display: grid;
-      grid-template-columns: 236px minmax(0, 1fr) 92px;
+      grid-template-columns: 236px minmax(0, 1fr) 96px;
       align-items: center;
       gap: 16px;
       min-height: 44px;
@@ -375,7 +391,8 @@
     .chart-row:focus-visible {
       box-shadow: inset 0 0 0 1.5px var(--tab-accent);
     }
-    .chart-row.is-failed { opacity: .85; }
+    .chart-row.is-failed { opacity: .82; }
+    .chart-row.is-partial-row { opacity: .94; }
 
     .row-info {
       display: flex;
@@ -395,6 +412,7 @@
       font-weight: 700;
       color: var(--text-primary);
     }
+    .row-rank.is-partial { color: var(--partial); opacity: .75; }
     .row-text {
       min-width: 0;
       flex: 1;
@@ -424,7 +442,7 @@
       text-overflow: ellipsis;
     }
 
-    /* Restrained monochrome version tag (zero rainbow badge rain) */
+    /* Restrained monochrome version tag */
     .pv-tag {
       display: inline-block;
       padding: 1px 6px;
@@ -477,6 +495,13 @@
     .chart-row:hover .bar-fill {
       background: color-mix(in srgb, var(--bar-color) 21%, transparent);
     }
+    .bar-fill.is-partial-bar {
+      background: color-mix(in srgb, var(--partial) 10%, transparent);
+      border-right: 2px dashed var(--partial);
+    }
+    .chart-row:hover .bar-fill.is-partial-bar {
+      background: color-mix(in srgb, var(--partial) 17%, transparent);
+    }
     .bar-fill.is-fail-bar {
       height: 16px;
       background: var(--destructive-soft);
@@ -527,6 +552,14 @@
       opacity: 1;
       transform: translate(-50%, calc(-50% + var(--y, 0px))) scale(1.2);
     }
+    .dot.suite-dot.is-partial-dot {
+      width: 9px;
+      height: 9px;
+      background: #ffffff;
+      border: 2px solid var(--dot-color);
+      box-shadow: 0 0 0 1.5px #ffffff;
+      z-index: 5;
+    }
     .dot.suite-dot.is-fail-dot {
       width: 8px;
       height: 8px;
@@ -565,6 +598,7 @@
       color: var(--text-primary);
     }
     .row-score-val.is-pass { color: var(--bar-color, var(--accent)); }
+    .row-score-val.is-partial { color: var(--partial); }
     .row-score-sub {
       display: block;
       margin-top: 2px;
@@ -572,14 +606,15 @@
       color: var(--text-secondary);
       white-space: nowrap;
     }
+    .row-score-sub.is-partial { color: var(--partial); font-family: var(--sans); }
 
-    /* Floating Popover Tooltip (shadow strictly on overlay) */
+    /* Floating Popover Tooltip */
     .tooltip {
       position: fixed;
       top: 0;
       left: 0;
       z-index: 50;
-      width: min(304px, calc(100vw - 24px));
+      width: min(316px, calc(100vw - 24px));
       padding: 12px 14px;
       border-radius: var(--r-control);
       background: var(--surface);
@@ -617,6 +652,7 @@
     }
     .tt-main-label { font-size: 13px; color: var(--text-secondary); }
     .tt-main-val { font: 700 18px/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--accent); }
+    .tt-main-val.is-partial { color: var(--partial); }
     .tt-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -645,6 +681,7 @@
       font-variant-numeric: tabular-nums;
       color: var(--text-primary);
     }
+    .tt-stat-v.is-partial { color: var(--partial); }
     .tt-stat-v.is-fail { color: var(--destructive); font-family: var(--sans); font-weight: 500; }
     .tt-foot {
       margin-top: 8px;
@@ -698,6 +735,7 @@
       color: var(--text-secondary);
     }
     td.rank.is-top { font-weight: 700; color: var(--text-primary); }
+    td.rank.is-partial { color: var(--partial); opacity: .75; }
     td.model-cell { min-width: 200px; }
     .model-head {
       display: flex;
@@ -743,6 +781,7 @@
     }
     .val.total { font-size: 16px; font-weight: 700; }
     .val.is-pass { color: var(--accent); }
+    .val.is-partial { color: var(--partial); }
     .sub {
       display: block;
       margin-top: 2px;
@@ -750,6 +789,7 @@
       color: var(--text-secondary);
       white-space: nowrap;
     }
+    .sub.is-partial { color: var(--partial); }
     .fail-tag {
       display: inline-block;
       padding: 2px 8px;
@@ -761,7 +801,7 @@
     }
     th:last-child, td:last-child { padding-right: 20px; }
 
-    /* Quiet Metadata Footer (Level 5, hairline separated — zero heavy competing cards) */
+    /* Quiet Methodology Footer */
     .methodology {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -804,7 +844,7 @@
     }
 
     @media (max-width: 960px) {
-      .axis-row, .chart-row { grid-template-columns: 196px minmax(0, 1fr) 84px; gap: 12px; }
+      .axis-row, .chart-row { grid-template-columns: 196px minmax(0, 1fr) 88px; gap: 12px; }
     }
     @media (max-width: 780px) {
       .toolbar { flex-wrap: wrap; padding: 0 16px 10px; }
@@ -892,7 +932,13 @@
 
         <div class="chart-subbar">
           <div class="legend" id="chart-legend"></div>
-          <span class="scope-count" id="chart-scope-tag">共 39 份提交</span>
+          <div class="subbar-right">
+            <div class="rank-mode" role="group" aria-label="排位策略">
+              <button type="button" class="mode-btn" data-mode="tiered" aria-pressed="true">全通优先</button>
+              <button type="button" class="mode-btn" data-mode="mixed" aria-pressed="false">纯综合分</button>
+            </div>
+            <span class="scope-count" id="chart-scope-tag">共 39 份提交 · 20 份全通</span>
+          </div>
         </div>
 
         <div class="chart-wrap" id="chart-panel" role="tabpanel" aria-labelledby="tab-total">
@@ -909,7 +955,7 @@
       <section class="panel" aria-labelledby="scores-heading">
         <div class="table-head-bar">
           <h2 id="scores-heading">分项数值明细</h2>
-          <span class="table-hint">点击数值列头可切换升降序</span>
+          <span class="table-hint" id="table-hint">当前按“全通优先”排序 · 点击数值列头可切换升降序</span>
         </div>
         <div class="table-scroll" tabindex="0">
           <table id="leaderboard" aria-labelledby="scores-heading" aria-describedby="scoring-formula">
@@ -950,45 +996,45 @@
               </tr>
             </thead>
             <tbody>
-              <tr data-id="m1" data-prompt="V2.2"><td class="rank is-top">1</td><td class="model-cell"><div class="model-head"><strong>Claude Opus 5.5</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">Claude Code · extra</span></td><td class="score score-total" data-value="12.429324"><span class="val total is-pass">12.429×</span><span class="sub">全通</span></td><td class="score" data-value="8.589"><span class="val">8.589×</span><span class="sub">单轮正式</span></td><td class="score" data-value="16.819"><span class="val">16.819×</span></td><td class="score is-pass" data-value="113.614"><span class="val is-pass">13.614×</span></td><td class="score is-pass" data-value="110.609"><span class="val is-pass">10.609×</span></td></tr>
-              <tr data-id="m2" data-prompt="V2.1"><td class="rank is-top">2</td><td class="model-cell"><div class="model-head"><strong>Gemini 4 Neon</strong><span class="pv-tag">V2.1</span></div><span class="meta">Antigravity · xhigh</span></td><td class="score score-total" data-value="12.086411"><span class="val total is-pass">12.086×</span><span class="sub">全通</span></td><td class="score" data-value="9.610"><span class="val">9.610×</span><span class="sub">单轮正式</span></td><td class="score" data-value="16.167"><span class="val">16.167×</span></td><td class="score is-pass" data-value="113.402"><span class="val is-pass">13.402×</span></td><td class="score is-pass" data-value="109.593"><span class="val is-pass">9.593×</span></td></tr>
-              <tr data-id="m3" data-prompt="V2.2"><td class="rank is-top">3</td><td class="model-cell"><div class="model-head"><strong>GPT-6.2 Astra</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">Codex · xhigh</span></td><td class="score score-total" data-value="10.466963"><span class="val total is-pass">10.467×</span><span class="sub">全通</span></td><td class="score" data-value="8.715"><span class="val">8.715×</span><span class="sub">单轮正式</span></td><td class="score" data-value="14.811"><span class="val">14.811×</span></td><td class="score is-pass" data-value="111.308"><span class="val is-pass">11.308×</span></td><td class="score is-pass" data-value="107.950"><span class="val is-pass">7.950×</span></td></tr>
-              <tr data-id="m4" data-prompt="V2.2"><td class="rank">4</td><td class="model-cell"><div class="model-head"><strong>Gemini 4 Carbon</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">Antigravity · high</span></td><td class="score score-total" data-value="10.259507"><span class="val total is-pass">10.260×</span><span class="sub">全通</span></td><td class="score" data-value="7.397"><span class="val">7.397×</span><span class="sub">单轮正式</span></td><td class="score" data-value="12.081"><span class="val">12.081×</span></td><td class="score is-pass" data-value="111.284"><span class="val is-pass">11.284×</span></td><td class="score is-pass" data-value="109.587"><span class="val is-pass">9.587×</span></td></tr>
-              <tr data-id="m5" data-prompt="V2.2"><td class="rank">5</td><td class="model-cell"><div class="model-head"><strong>Gemini 4 Neon</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">Antigravity · xhigh</span></td><td class="score score-total" data-value="9.760509"><span class="val total is-pass">9.761×</span><span class="sub">全通</span></td><td class="score" data-value="7.665"><span class="val">7.665×</span><span class="sub">单轮正式</span></td><td class="score" data-value="14.480"><span class="val">14.480×</span></td><td class="score is-pass" data-value="110.628"><span class="val is-pass">10.628×</span></td><td class="score is-pass" data-value="107.281"><span class="val is-pass">7.281×</span></td></tr>
-              <tr data-id="m6" data-prompt="V2.1"><td class="rank">6</td><td class="model-cell"><div class="model-head"><strong>dsv4.1flash</strong><span class="pv-tag">V2.1</span></div><span class="meta">Trae</span></td><td class="score score-total" data-value="9.023707"><span class="val total is-pass">9.024×</span><span class="sub">全通</span></td><td class="score" data-value="7.915"><span class="val">7.915×</span><span class="sub">单轮正式</span></td><td class="score" data-value="10.008"><span class="val">10.008×</span></td><td class="score is-pass" data-value="108.868"><span class="val is-pass">8.868×</span></td><td class="score is-pass" data-value="108.994"><span class="val is-pass">8.994×</span></td></tr>
-              <tr data-id="m7" data-prompt="V2.1"><td class="rank">7</td><td class="model-cell"><div class="model-head"><strong>Gemini 4 Carbon</strong><span class="pv-tag">V2.1</span></div><span class="meta">Antigravity · high</span></td><td class="score score-total" data-value="8.304877"><span class="val total is-pass">8.305×</span><span class="sub">全通</span></td><td class="score" data-value="6.034"><span class="val">6.034×</span><span class="sub">单轮正式</span></td><td class="score" data-value="11.195"><span class="val">11.195×</span></td><td class="score is-pass" data-value="109.103"><span class="val is-pass">9.103×</span></td><td class="score is-pass" data-value="106.931"><span class="val is-pass">6.931×</span></td></tr>
-              <tr data-id="m8" data-prompt="V2.1"><td class="rank">8</td><td class="model-cell"><div class="model-head"><strong>Gemini 4 Hydrogen</strong><span class="pv-tag">V2.1</span></div><span class="meta">Antigravity · xhigh</span></td><td class="score score-total" data-value="7.256529"><span class="val total is-pass">7.257×</span><span class="sub">全通</span></td><td class="score" data-value="8.210"><span class="val">8.210×</span><span class="sub">单轮正式</span></td><td class="score" data-value="10.525"><span class="val">10.525×</span></td><td class="score is-pass" data-value="106.141"><span class="val is-pass">6.141×</span></td><td class="score is-pass" data-value="105.913"><span class="val is-pass">5.913×</span></td></tr>
-              <tr data-id="m9" data-prompt="V2.1"><td class="rank">9</td><td class="model-cell"><div class="model-head"><strong>dsv4.1flash</strong><span class="pv-tag">V2.1</span></div><span class="meta">DSH · max</span></td><td class="score score-total" data-value="6.623735"><span class="val total is-pass">6.624×</span><span class="sub">全通</span></td><td class="score" data-value="8.439"><span class="val">8.439×</span><span class="sub">单轮正式</span></td><td class="score" data-value="10.702"><span class="val">10.702×</span></td><td class="score is-pass" data-value="105.089"><span class="val is-pass">5.089×</span></td><td class="score is-pass" data-value="105.121"><span class="val is-pass">5.121×</span></td></tr>
-              <tr data-id="m10" data-prompt="V2.2"><td class="rank">10</td><td class="model-cell"><div class="model-head"><strong>HY4-Flash</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">WorkBuddy · high</span></td><td class="score score-total" data-value="6.030889"><span class="val total is-pass">6.031×</span><span class="sub">全通</span></td><td class="score" data-value="6.369"><span class="val">6.369×</span><span class="sub">单轮正式</span></td><td class="score" data-value="7.125"><span class="val">7.125×</span></td><td class="score is-pass" data-value="105.550"><span class="val is-pass">5.550×</span></td><td class="score is-pass" data-value="105.550"><span class="val is-pass">5.550×</span></td></tr>
-              <tr data-id="m11" data-prompt="V2"><td class="rank">11</td><td class="model-cell"><div class="model-head"><strong>GPT-6.2 Astra</strong><span class="pv-tag">V2</span></div><span class="meta">Codex · xhigh</span></td><td class="score score-total" data-value="5.910450"><span class="val total is-pass">5.910×</span><span class="sub">全通</span></td><td class="score" data-value="8.204"><span class="val">8.204×</span><span class="sub">最高 9.28×</span></td><td class="score" data-value="9.257"><span class="val">9.257×</span></td><td class="score is-pass" data-value="104.169"><span class="val is-pass">4.169×</span></td><td class="score is-pass" data-value="104.894"><span class="val is-pass">4.894×</span></td></tr>
-              <tr data-id="m12" data-prompt="V2.1"><td class="rank">12</td><td class="model-cell"><div class="model-head"><strong>Kimi K3.1 Pro</strong><span class="pv-tag">V2.1</span></div><span class="meta">KimiWork · max</span></td><td class="score score-total" data-value="5.702448"><span class="val total is-pass">5.702×</span><span class="sub">全通</span></td><td class="score" data-value="5.952"><span class="val">5.952×</span><span class="sub">单轮正式</span></td><td class="score" data-value="7.841"><span class="val">7.841×</span></td><td class="score is-pass" data-value="105.389"><span class="val is-pass">5.389×</span></td><td class="score is-pass" data-value="104.530"><span class="val is-pass">4.530×</span></td></tr>
-              <tr data-id="m13" data-prompt="V2"><td class="rank">13</td><td class="model-cell"><div class="model-head"><strong>Kimi K3.1 Pro</strong><span class="pv-tag">V2</span></div><span class="meta">KimiWork · xhigh</span></td><td class="score score-total" data-value="5.549688"><span class="val total">5.550×</span><span class="sub">过 3/4</span></td><td class="score" data-value="7.961"><span class="val">7.961×</span><span class="sub">最高 9.35×</span></td><td class="score" data-value="12.820"><span class="val">12.820×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td><td class="score is-pass" data-value="112.799"><span class="val is-pass">12.799×</span></td></tr>
-              <tr data-id="m14" data-prompt="V2.1"><td class="rank">14</td><td class="model-cell"><div class="model-head"><strong>HY4</strong><span class="pv-tag">V2.1</span></div><span class="meta">WorkBuddy · high</span></td><td class="score score-total" data-value="5.507418"><span class="val total is-pass">5.507×</span><span class="sub">全通</span></td><td class="score" data-value="6.564"><span class="val">6.564×</span><span class="sub">单轮正式</span></td><td class="score" data-value="8.411"><span class="val">8.411×</span></td><td class="score is-pass" data-value="103.910"><span class="val is-pass">3.910×</span></td><td class="score is-pass" data-value="104.992"><span class="val is-pass">4.992×</span></td></tr>
-              <tr data-id="m15" data-prompt="V2.1"><td class="rank">15</td><td class="model-cell"><div class="model-head"><strong>GPT-6.2 Sol</strong><span class="pv-tag">V2.1</span></div><span class="meta">Codex · xhigh</span></td><td class="score score-total" data-value="5.432183"><span class="val total is-pass">5.432×</span><span class="sub">全通</span></td><td class="score" data-value="7.039"><span class="val">7.039×</span><span class="sub">单轮正式</span></td><td class="score" data-value="6.377"><span class="val">6.377×</span></td><td class="score is-pass" data-value="104.683"><span class="val is-pass">4.683×</span></td><td class="score is-pass" data-value="104.844"><span class="val is-pass">4.844×</span></td></tr>
-              <tr data-id="m16" data-prompt="V2"><td class="rank">16</td><td class="model-cell"><div class="model-head"><strong>GPT-6.2 Sol</strong><span class="pv-tag">V2</span></div><span class="meta">Codex · xhigh</span></td><td class="score score-total" data-value="5.159017"><span class="val total is-pass">5.159×</span><span class="sub">全通</span></td><td class="score" data-value="8.229"><span class="val">8.229×</span><span class="sub">最高 9.72×</span></td><td class="score" data-value="7.876"><span class="val">7.876×</span></td><td class="score is-pass" data-value="103.412"><span class="val is-pass">3.412×</span></td><td class="score is-pass" data-value="104.341"><span class="val is-pass">4.341×</span></td></tr>
-              <tr data-id="m17" data-prompt="V2.1"><td class="rank">17</td><td class="model-cell"><div class="model-head"><strong>GPT-6.2 Astra</strong><span class="pv-tag">V2.1</span></div><span class="meta">Codex · xhigh</span></td><td class="score score-total" data-value="5.055934"><span class="val total is-pass">5.056×</span><span class="sub">全通</span></td><td class="score" data-value="8.303"><span class="val">8.303×</span><span class="sub">单轮正式</span></td><td class="score" data-value="6.710"><span class="val">6.710×</span></td><td class="score is-pass" data-value="103.098"><span class="val is-pass">3.098×</span></td><td class="score is-pass" data-value="105.086"><span class="val is-pass">5.086×</span></td></tr>
-              <tr data-id="m18" data-prompt="V2.2"><td class="rank">18</td><td class="model-cell"><div class="model-head"><strong>Step 5</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">Qoder · max</span></td><td class="score score-total" data-value="4.646455"><span class="val total">4.646×</span><span class="sub">过 3/4</span></td><td class="score" data-value="6.706"><span class="val">6.706×</span><span class="sub">单轮正式</span></td><td class="score" data-value="9.105"><span class="val">9.105×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td><td class="score is-pass" data-value="110.259"><span class="val is-pass">10.259×</span></td></tr>
-              <tr data-id="m19" data-prompt="V2.2"><td class="rank">19</td><td class="model-cell"><div class="model-head"><strong>Kimi K3.1 Pro</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">KimiWork · max</span></td><td class="score score-total" data-value="4.526596"><span class="val total">4.527×</span><span class="sub">过 3/4</span></td><td class="score" data-value="6.519"><span class="val">6.519×</span><span class="sub">单轮正式</span></td><td class="score" data-value="9.824"><span class="val">9.824×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td><td class="score is-pass" data-value="108.952"><span class="val is-pass">8.952×</span></td></tr>
-              <tr data-id="m20" data-prompt="V2.2"><td class="rank">20</td><td class="model-cell"><div class="model-head"><strong>GPT-6.2 Sol</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">Codex · xhigh</span></td><td class="score score-total" data-value="4.473584"><span class="val total is-pass">4.474×</span><span class="sub">全通</span></td><td class="score" data-value="6.192"><span class="val">6.192×</span><span class="sub">单轮正式</span></td><td class="score" data-value="6.116"><span class="val">6.116×</span></td><td class="score is-pass" data-value="103.421"><span class="val is-pass">3.421×</span></td><td class="score is-pass" data-value="103.832"><span class="val is-pass">3.832×</span></td></tr>
-              <tr data-id="m21" data-prompt="V2.2"><td class="rank">21</td><td class="model-cell"><div class="model-head"><strong>HY4</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">WorkBuddy · high</span></td><td class="score score-total" data-value="4.446687"><span class="val total">4.447×</span><span class="sub">过 3/4</span></td><td class="score" data-value="7.003"><span class="val">7.003×</span><span class="sub">单轮正式</span></td><td class="score" data-value="8.527"><span class="val">8.527×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td><td class="score is-pass" data-value="109.159"><span class="val is-pass">9.159×</span></td></tr>
-              <tr data-id="m22" data-prompt="V1"><td class="rank">22</td><td class="model-cell"><div class="model-head"><strong>HY4</strong><span class="pv-tag">V1</span></div><span class="meta">WorkBuddy · high</span></td><td class="score score-total" data-value="4.312750"><span class="val total">4.313×</span><span class="sub">过 3/4</span></td><td class="score" data-value="8.334"><span class="val">8.334×</span><span class="sub">最高 8.73×</span></td><td class="score" data-value="8.741"><span class="val">8.741×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td><td class="score is-pass" data-value="107.427"><span class="val is-pass">7.427×</span></td></tr>
-              <tr data-id="m23" data-prompt="V2.2"><td class="rank">23</td><td class="model-cell"><div class="model-head"><strong>Gemini 4 Hydrogen</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">Antigravity · xhigh</span></td><td class="score score-total" data-value="4.289986"><span class="val total">4.290×</span><span class="sub">过 3/4</span></td><td class="score" data-value="7.364"><span class="val">7.364×</span><span class="sub">单轮正式</span></td><td class="score" data-value="11.620"><span class="val">11.620×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td><td class="score is-pass" data-value="106.123"><span class="val is-pass">6.123×</span></td></tr>
-              <tr data-id="m24" data-prompt="V2.1"><td class="rank">24</td><td class="model-cell"><div class="model-head"><strong>dsv4.1flash</strong><span class="pv-tag">V2.1</span></div><span class="meta">WorkBuddy · xhigh</span></td><td class="score score-total" data-value="3.619549"><span class="val total">3.620×</span><span class="sub">过 3/4</span></td><td class="score" data-value="6.883"><span class="val">6.883×</span><span class="sub">单轮正式</span></td><td class="score" data-value="7.106"><span class="val">7.106×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td><td class="score is-pass" data-value="105.415"><span class="val is-pass">5.415×</span></td></tr>
-              <tr data-id="m25" data-prompt="V2.1"><td class="rank">25</td><td class="model-cell"><div class="model-head"><strong>Step 5</strong><span class="pv-tag">V2.1</span></div><span class="meta">Qoder · max</span></td><td class="score score-total" data-value="3.568619"><span class="val total is-pass">3.569×</span><span class="sub">全通</span></td><td class="score" data-value="5.225"><span class="val">5.225×</span><span class="sub">单轮正式</span></td><td class="score" data-value="4.777"><span class="val">4.777×</span></td><td class="score is-pass" data-value="102.582"><span class="val is-pass">2.582×</span></td><td class="score is-pass" data-value="103.197"><span class="val is-pass">3.197×</span></td></tr>
-              <tr data-id="m26" data-prompt="V1"><td class="rank">26</td><td class="model-cell"><div class="model-head"><strong>GPT-6.2 Astra</strong><span class="pv-tag">V1</span></div><span class="meta">Codex · xhigh</span></td><td class="score score-total" data-value="3.442291"><span class="val total">3.442×</span><span class="sub">过 3/4</span></td><td class="score" data-value="8.460"><span class="val">8.460×</span><span class="sub">最高 9.61×</span></td><td class="score" data-value="7.580"><span class="val">7.580×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td><td class="score is-pass" data-value="103.915"><span class="val is-pass">3.915×</span></td></tr>
-              <tr data-id="m27" data-prompt="V2.1"><td class="rank">27</td><td class="model-cell"><div class="model-head"><strong>HY4-Flash</strong><span class="pv-tag">V2.1</span></div><span class="meta">WorkBuddy · high</span></td><td class="score score-total" data-value="3.258386"><span class="val total">3.258×</span><span class="sub">过 3/4</span></td><td class="score" data-value="5.070"><span class="val">5.070×</span><span class="sub">单轮正式</span></td><td class="score" data-value="7.146"><span class="val">7.146×</span></td><td class="score is-pass" data-value="104.424"><span class="val is-pass">4.424×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
-              <tr data-id="m28" data-prompt="V2"><td class="rank">28</td><td class="model-cell"><div class="model-head"><strong>Gemini 4 Neon</strong><span class="pv-tag">V2</span></div><span class="meta">Antigravity · xhigh</span></td><td class="score score-total" data-value="2.717460"><span class="val total">2.717×</span><span class="sub">过 2/4</span></td><td class="score" data-value="7.970"><span class="val">7.970×</span><span class="sub">最高 8.53×</span></td><td class="score" data-value="15.696"><span class="val">15.696×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
-              <tr data-id="m29" data-prompt="V1"><td class="rank">29</td><td class="model-cell"><div class="model-head"><strong>dsv4.1flash</strong><span class="pv-tag">V1</span></div><span class="meta">WorkBuddy · xhigh</span></td><td class="score score-total" data-value="2.668952"><span class="val total">2.669×</span><span class="sub">过 2/4</span></td><td class="score" data-value="9.342"><span class="val">9.342×</span><span class="sub">最高 9.97×</span></td><td class="score" data-value="13.277"><span class="val">13.277×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
-              <tr data-id="m30" data-prompt="V2"><td class="rank">30</td><td class="model-cell"><div class="model-head"><strong>Gemini 4 Hydrogen</strong><span class="pv-tag">V2</span></div><span class="meta">Antigravity · xhigh</span></td><td class="score score-total" data-value="2.547153"><span class="val total">2.547×</span><span class="sub">过 2/4</span></td><td class="score" data-value="7.787"><span class="val">7.787×</span><span class="sub">最高 8.30×</span></td><td class="score" data-value="12.286"><span class="val">12.286×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
-              <tr data-id="m31" data-prompt="V2"><td class="rank">31</td><td class="model-cell"><div class="model-head"><strong>dsv4.1flash</strong><span class="pv-tag">V2</span></div><span class="meta">DSH · max</span></td><td class="score score-total" data-value="2.361976"><span class="val total">2.362×</span><span class="sub">过 2/4</span></td><td class="score" data-value="7.732"><span class="val">7.732×</span><span class="sub">最高 8.00×</span></td><td class="score" data-value="9.123"><span class="val">9.123×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
-              <tr data-id="m32" data-prompt="V2.2"><td class="rank">32</td><td class="model-cell"><div class="model-head"><strong>dsv4.1flash</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">WorkBuddy · max</span></td><td class="score score-total" data-value="2.299609"><span class="val total">2.300×</span><span class="sub">过 2/4</span></td><td class="score" data-value="6.529"><span class="val">6.529×</span><span class="sub">单轮正式</span></td><td class="score" data-value="9.072"><span class="val">9.072×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
-              <tr data-id="m33" data-prompt="V1"><td class="rank">33</td><td class="model-cell"><div class="model-head"><strong>HY4-Flash</strong><span class="pv-tag">V1</span></div><span class="meta">WorkBuddy · high</span></td><td class="score score-total" data-value="2.253639"><span class="val total">2.254×</span><span class="sub">过 2/4</span></td><td class="score" data-value="7.590"><span class="val">7.590×</span><span class="sub">最高 7.91×</span></td><td class="score" data-value="7.645"><span class="val">7.645×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
-              <tr data-id="m34" data-prompt="V1"><td class="rank">34</td><td class="model-cell"><div class="model-head"><strong>GPT-6.2 Sol</strong><span class="pv-tag">V1</span></div><span class="meta">Codex · xhigh</span></td><td class="score score-total" data-value="2.155462"><span class="val total is-pass">2.155×</span><span class="sub">全通</span></td><td class="score" data-value="2.699"><span class="val">2.699×</span><span class="sub">最高 2.71×</span></td><td class="score" data-value="2.359"><span class="val">2.359×</span></td><td class="score is-pass" data-value="102.122"><span class="val is-pass">2.122×</span></td><td class="score is-pass" data-value="101.815"><span class="val is-pass">1.815×</span></td></tr>
-              <tr data-id="m35" data-prompt="V2"><td class="rank">35</td><td class="model-cell"><div class="model-head"><strong>Kimi K3.1 Pro</strong><span class="pv-tag">V2</span></div><span class="meta">KimiWork · high</span></td><td class="score score-total" data-value="2.107026"><span class="val total">2.107×</span><span class="sub">过 2/4</span></td><td class="score" data-value="5.746"><span class="val">5.746×</span><span class="sub">最高 5.99×</span></td><td class="score" data-value="6.903"><span class="val">6.903×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
-              <tr data-id="m36" data-prompt="V2.1"><td class="rank">36</td><td class="model-cell"><div class="model-head"><strong>Qwen 4 Max</strong><span class="pv-tag">V2.1</span></div><span class="meta">Qoder · xhigh</span></td><td class="score score-total" data-value="1.745966"><span class="val total is-pass">1.746×</span><span class="sub">全通</span></td><td class="score" data-value="1.805"><span class="val">1.805×</span><span class="sub">单轮正式</span></td><td class="score" data-value="1.924"><span class="val">1.924×</span></td><td class="score is-pass" data-value="101.832"><span class="val is-pass">1.832×</span></td><td class="score is-pass" data-value="101.510"><span class="val is-pass">1.510×</span></td></tr>
-              <tr data-id="m37" data-prompt="V2.2"><td class="rank">37</td><td class="model-cell"><div class="model-head"><strong>Qwen 4 Max</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">Qoder · max</span></td><td class="score score-total" data-value="1.321263"><span class="val total">1.321×</span><span class="sub">过 1/4</span></td><td class="score" data-value="6.406"><span class="val">6.406×</span><span class="sub">单轮正式</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
-              <tr data-id="m38" data-prompt="V2.1"><td class="rank">38</td><td class="model-cell"><div class="model-head"><strong>Seed 2.1 Turbo</strong><span class="pv-tag">V2.1</span></div><span class="meta">Trae</span></td><td class="score score-total" data-value="1.088708"><span class="val total">1.089×</span><span class="sub">过 1/4</span></td><td class="score" data-value="1.762"><span class="val">1.762×</span><span class="sub">单轮正式</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
-              <tr data-id="m39" data-prompt="V1"><td class="rank">39</td><td class="model-cell"><div class="model-head"><strong>Kimi K3.1 Pro</strong><span class="pv-tag">V1</span></div><span class="meta">KimiWork · xhigh</span></td><td class="score score-total" data-value="1.083420"><span class="val total">1.083×</span><span class="sub">过 1/4</span></td><td class="score" data-value="1.706"><span class="val">1.706×</span><span class="sub">最高 1.72×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td><td class="score is-fail" data-value="1.000"><span class="fail-tag">未通过</span><span class="sub">计 1.0×</span></td></tr>
+              <tr data-id="m1" data-prompt="V2.2" data-full="1"><td class="rank is-top">1</td><td class="model-cell"><div class="model-head"><strong>Claude Opus 5.5</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">Claude Code · extra</span></td><td class="score score-total" data-tiered="1012.429324" data-mixed="12.429324"><span class="val total is-pass">12.429×</span><span class="sub">全通</span></td><td class="score" data-tiered="1008.589" data-mixed="8.589"><span class="val">8.589×</span><span class="sub">单轮正式</span></td><td class="score is-pass" data-tiered="1016.819" data-mixed="16.819"><span class="val is-pass">16.819×</span></td><td class="score is-pass" data-tiered="1013.614" data-mixed="13.614"><span class="val is-pass">13.614×</span></td><td class="score is-pass" data-tiered="1010.609" data-mixed="10.609"><span class="val is-pass">10.609×</span></td></tr>
+              <tr data-id="m2" data-prompt="V2.1" data-full="1"><td class="rank is-top">2</td><td class="model-cell"><div class="model-head"><strong>Gemini 4 Neon</strong><span class="pv-tag">V2.1</span></div><span class="meta">Antigravity · xhigh</span></td><td class="score score-total" data-tiered="1012.086411" data-mixed="12.086411"><span class="val total is-pass">12.086×</span><span class="sub">全通</span></td><td class="score" data-tiered="1009.610" data-mixed="9.610"><span class="val">9.610×</span><span class="sub">单轮正式</span></td><td class="score is-pass" data-tiered="1016.167" data-mixed="16.167"><span class="val is-pass">16.167×</span></td><td class="score is-pass" data-tiered="1013.402" data-mixed="13.402"><span class="val is-pass">13.402×</span></td><td class="score is-pass" data-tiered="1009.593" data-mixed="9.593"><span class="val is-pass">9.593×</span></td></tr>
+              <tr data-id="m3" data-prompt="V2.2" data-full="1"><td class="rank is-top">3</td><td class="model-cell"><div class="model-head"><strong>GPT-6.2 Astra</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">Codex · xhigh</span></td><td class="score score-total" data-tiered="1010.466963" data-mixed="10.466963"><span class="val total is-pass">10.467×</span><span class="sub">全通</span></td><td class="score" data-tiered="1008.715" data-mixed="8.715"><span class="val">8.715×</span><span class="sub">单轮正式</span></td><td class="score is-pass" data-tiered="1014.811" data-mixed="14.811"><span class="val is-pass">14.811×</span></td><td class="score is-pass" data-tiered="1011.308" data-mixed="11.308"><span class="val is-pass">11.308×</span></td><td class="score is-pass" data-tiered="1007.950" data-mixed="7.950"><span class="val is-pass">7.950×</span></td></tr>
+              <tr data-id="m4" data-prompt="V2.2" data-full="1"><td class="rank">4</td><td class="model-cell"><div class="model-head"><strong>Gemini 4 Carbon</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">Antigravity · high</span></td><td class="score score-total" data-tiered="1010.259507" data-mixed="10.259507"><span class="val total is-pass">10.260×</span><span class="sub">全通</span></td><td class="score" data-tiered="1007.397" data-mixed="7.397"><span class="val">7.397×</span><span class="sub">单轮正式</span></td><td class="score is-pass" data-tiered="1012.081" data-mixed="12.081"><span class="val is-pass">12.081×</span></td><td class="score is-pass" data-tiered="1011.284" data-mixed="11.284"><span class="val is-pass">11.284×</span></td><td class="score is-pass" data-tiered="1009.587" data-mixed="9.587"><span class="val is-pass">9.587×</span></td></tr>
+              <tr data-id="m5" data-prompt="V2.2" data-full="1"><td class="rank">5</td><td class="model-cell"><div class="model-head"><strong>Gemini 4 Neon</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">Antigravity · xhigh</span></td><td class="score score-total" data-tiered="1009.760509" data-mixed="9.760509"><span class="val total is-pass">9.761×</span><span class="sub">全通</span></td><td class="score" data-tiered="1007.665" data-mixed="7.665"><span class="val">7.665×</span><span class="sub">单轮正式</span></td><td class="score is-pass" data-tiered="1014.480" data-mixed="14.480"><span class="val is-pass">14.480×</span></td><td class="score is-pass" data-tiered="1010.628" data-mixed="10.628"><span class="val is-pass">10.628×</span></td><td class="score is-pass" data-tiered="1007.281" data-mixed="7.281"><span class="val is-pass">7.281×</span></td></tr>
+              <tr data-id="m6" data-prompt="V2.1" data-full="1"><td class="rank">6</td><td class="model-cell"><div class="model-head"><strong>dsv4.1flash</strong><span class="pv-tag">V2.1</span></div><span class="meta">Trae</span></td><td class="score score-total" data-tiered="1009.023707" data-mixed="9.023707"><span class="val total is-pass">9.024×</span><span class="sub">全通</span></td><td class="score" data-tiered="1007.915" data-mixed="7.915"><span class="val">7.915×</span><span class="sub">单轮正式</span></td><td class="score is-pass" data-tiered="1010.008" data-mixed="10.008"><span class="val is-pass">10.008×</span></td><td class="score is-pass" data-tiered="1008.868" data-mixed="8.868"><span class="val is-pass">8.868×</span></td><td class="score is-pass" data-tiered="1008.994" data-mixed="8.994"><span class="val is-pass">8.994×</span></td></tr>
+              <tr data-id="m7" data-prompt="V2.1" data-full="1"><td class="rank">7</td><td class="model-cell"><div class="model-head"><strong>Gemini 4 Carbon</strong><span class="pv-tag">V2.1</span></div><span class="meta">Antigravity · high</span></td><td class="score score-total" data-tiered="1008.304877" data-mixed="8.304877"><span class="val total is-pass">8.305×</span><span class="sub">全通</span></td><td class="score" data-tiered="1006.034" data-mixed="6.034"><span class="val">6.034×</span><span class="sub">单轮正式</span></td><td class="score is-pass" data-tiered="1011.195" data-mixed="11.195"><span class="val is-pass">11.195×</span></td><td class="score is-pass" data-tiered="1009.103" data-mixed="9.103"><span class="val is-pass">9.103×</span></td><td class="score is-pass" data-tiered="1006.931" data-mixed="6.931"><span class="val is-pass">6.931×</span></td></tr>
+              <tr data-id="m8" data-prompt="V2.1" data-full="1"><td class="rank">8</td><td class="model-cell"><div class="model-head"><strong>Gemini 4 Hydrogen</strong><span class="pv-tag">V2.1</span></div><span class="meta">Antigravity · xhigh</span></td><td class="score score-total" data-tiered="1007.256529" data-mixed="7.256529"><span class="val total is-pass">7.257×</span><span class="sub">全通</span></td><td class="score" data-tiered="1008.210" data-mixed="8.210"><span class="val">8.210×</span><span class="sub">单轮正式</span></td><td class="score is-pass" data-tiered="1010.525" data-mixed="10.525"><span class="val is-pass">10.525×</span></td><td class="score is-pass" data-tiered="1006.141" data-mixed="6.141"><span class="val is-pass">6.141×</span></td><td class="score is-pass" data-tiered="1005.913" data-mixed="5.913"><span class="val is-pass">5.913×</span></td></tr>
+              <tr data-id="m9" data-prompt="V2.1" data-full="1"><td class="rank">9</td><td class="model-cell"><div class="model-head"><strong>dsv4.1flash</strong><span class="pv-tag">V2.1</span></div><span class="meta">DSH · max</span></td><td class="score score-total" data-tiered="1006.623735" data-mixed="6.623735"><span class="val total is-pass">6.624×</span><span class="sub">全通</span></td><td class="score" data-tiered="1008.439" data-mixed="8.439"><span class="val">8.439×</span><span class="sub">单轮正式</span></td><td class="score is-pass" data-tiered="1010.702" data-mixed="10.702"><span class="val is-pass">10.702×</span></td><td class="score is-pass" data-tiered="1005.089" data-mixed="5.089"><span class="val is-pass">5.089×</span></td><td class="score is-pass" data-tiered="1005.121" data-mixed="5.121"><span class="val is-pass">5.121×</span></td></tr>
+              <tr data-id="m10" data-prompt="V2.2" data-full="1"><td class="rank">10</td><td class="model-cell"><div class="model-head"><strong>HY4-Flash</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">WorkBuddy · high</span></td><td class="score score-total" data-tiered="1006.030889" data-mixed="6.030889"><span class="val total is-pass">6.031×</span><span class="sub">全通</span></td><td class="score" data-tiered="1006.369" data-mixed="6.369"><span class="val">6.369×</span><span class="sub">单轮正式</span></td><td class="score is-pass" data-tiered="1007.125" data-mixed="7.125"><span class="val is-pass">7.125×</span></td><td class="score is-pass" data-tiered="1005.550" data-mixed="5.550"><span class="val is-pass">5.550×</span></td><td class="score is-pass" data-tiered="1005.550" data-mixed="5.550"><span class="val is-pass">5.550×</span></td></tr>
+              <tr data-id="m11" data-prompt="V2" data-full="1"><td class="rank">11</td><td class="model-cell"><div class="model-head"><strong>GPT-6.2 Astra</strong><span class="pv-tag">V2</span></div><span class="meta">Codex · xhigh</span></td><td class="score score-total" data-tiered="1005.910450" data-mixed="5.910450"><span class="val total is-pass">5.910×</span><span class="sub">全通</span></td><td class="score" data-tiered="1008.204" data-mixed="8.204"><span class="val">8.204×</span><span class="sub">最高 9.28×</span></td><td class="score is-pass" data-tiered="1009.257" data-mixed="9.257"><span class="val is-pass">9.257×</span></td><td class="score is-pass" data-tiered="1004.169" data-mixed="4.169"><span class="val is-pass">4.169×</span></td><td class="score is-pass" data-tiered="1004.894" data-mixed="4.894"><span class="val is-pass">4.894×</span></td></tr>
+              <tr data-id="m12" data-prompt="V2.1" data-full="1"><td class="rank">12</td><td class="model-cell"><div class="model-head"><strong>Kimi K3.1 Pro</strong><span class="pv-tag">V2.1</span></div><span class="meta">KimiWork · max</span></td><td class="score score-total" data-tiered="1005.702448" data-mixed="5.702448"><span class="val total is-pass">5.702×</span><span class="sub">全通</span></td><td class="score" data-tiered="1005.952" data-mixed="5.952"><span class="val">5.952×</span><span class="sub">单轮正式</span></td><td class="score is-pass" data-tiered="1007.841" data-mixed="7.841"><span class="val is-pass">7.841×</span></td><td class="score is-pass" data-tiered="1005.389" data-mixed="5.389"><span class="val is-pass">5.389×</span></td><td class="score is-pass" data-tiered="1004.530" data-mixed="4.530"><span class="val is-pass">4.530×</span></td></tr>
+              <tr data-id="m13" data-prompt="V2.1" data-full="1"><td class="rank">13</td><td class="model-cell"><div class="model-head"><strong>HY4</strong><span class="pv-tag">V2.1</span></div><span class="meta">WorkBuddy · high</span></td><td class="score score-total" data-tiered="1005.507418" data-mixed="5.507418"><span class="val total is-pass">5.507×</span><span class="sub">全通</span></td><td class="score" data-tiered="1006.564" data-mixed="6.564"><span class="val">6.564×</span><span class="sub">单轮正式</span></td><td class="score is-pass" data-tiered="1008.411" data-mixed="8.411"><span class="val is-pass">8.411×</span></td><td class="score is-pass" data-tiered="1003.910" data-mixed="3.910"><span class="val is-pass">3.910×</span></td><td class="score is-pass" data-tiered="1004.992" data-mixed="4.992"><span class="val is-pass">4.992×</span></td></tr>
+              <tr data-id="m14" data-prompt="V2.1" data-full="1"><td class="rank">14</td><td class="model-cell"><div class="model-head"><strong>GPT-6.2 Sol</strong><span class="pv-tag">V2.1</span></div><span class="meta">Codex · xhigh</span></td><td class="score score-total" data-tiered="1005.432183" data-mixed="5.432183"><span class="val total is-pass">5.432×</span><span class="sub">全通</span></td><td class="score" data-tiered="1007.039" data-mixed="7.039"><span class="val">7.039×</span><span class="sub">单轮正式</span></td><td class="score is-pass" data-tiered="1006.377" data-mixed="6.377"><span class="val is-pass">6.377×</span></td><td class="score is-pass" data-tiered="1004.683" data-mixed="4.683"><span class="val is-pass">4.683×</span></td><td class="score is-pass" data-tiered="1004.844" data-mixed="4.844"><span class="val is-pass">4.844×</span></td></tr>
+              <tr data-id="m15" data-prompt="V2" data-full="1"><td class="rank">15</td><td class="model-cell"><div class="model-head"><strong>GPT-6.2 Sol</strong><span class="pv-tag">V2</span></div><span class="meta">Codex · xhigh</span></td><td class="score score-total" data-tiered="1005.159017" data-mixed="5.159017"><span class="val total is-pass">5.159×</span><span class="sub">全通</span></td><td class="score" data-tiered="1008.229" data-mixed="8.229"><span class="val">8.229×</span><span class="sub">最高 9.72×</span></td><td class="score is-pass" data-tiered="1007.876" data-mixed="7.876"><span class="val is-pass">7.876×</span></td><td class="score is-pass" data-tiered="1003.412" data-mixed="3.412"><span class="val is-pass">3.412×</span></td><td class="score is-pass" data-tiered="1004.341" data-mixed="4.341"><span class="val is-pass">4.341×</span></td></tr>
+              <tr data-id="m16" data-prompt="V2.1" data-full="1"><td class="rank">16</td><td class="model-cell"><div class="model-head"><strong>GPT-6.2 Astra</strong><span class="pv-tag">V2.1</span></div><span class="meta">Codex · xhigh</span></td><td class="score score-total" data-tiered="1005.055934" data-mixed="5.055934"><span class="val total is-pass">5.056×</span><span class="sub">全通</span></td><td class="score" data-tiered="1008.303" data-mixed="8.303"><span class="val">8.303×</span><span class="sub">单轮正式</span></td><td class="score is-pass" data-tiered="1006.710" data-mixed="6.710"><span class="val is-pass">6.710×</span></td><td class="score is-pass" data-tiered="1003.098" data-mixed="3.098"><span class="val is-pass">3.098×</span></td><td class="score is-pass" data-tiered="1005.086" data-mixed="5.086"><span class="val is-pass">5.086×</span></td></tr>
+              <tr data-id="m17" data-prompt="V2.2" data-full="1"><td class="rank">17</td><td class="model-cell"><div class="model-head"><strong>GPT-6.2 Sol</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">Codex · xhigh</span></td><td class="score score-total" data-tiered="1004.473584" data-mixed="4.473584"><span class="val total is-pass">4.474×</span><span class="sub">全通</span></td><td class="score" data-tiered="1006.192" data-mixed="6.192"><span class="val">6.192×</span><span class="sub">单轮正式</span></td><td class="score is-pass" data-tiered="1006.116" data-mixed="6.116"><span class="val is-pass">6.116×</span></td><td class="score is-pass" data-tiered="1003.421" data-mixed="3.421"><span class="val is-pass">3.421×</span></td><td class="score is-pass" data-tiered="1003.832" data-mixed="3.832"><span class="val is-pass">3.832×</span></td></tr>
+              <tr data-id="m18" data-prompt="V2.1" data-full="1"><td class="rank">18</td><td class="model-cell"><div class="model-head"><strong>Step 5</strong><span class="pv-tag">V2.1</span></div><span class="meta">Qoder · max</span></td><td class="score score-total" data-tiered="1003.568619" data-mixed="3.568619"><span class="val total is-pass">3.569×</span><span class="sub">全通</span></td><td class="score" data-tiered="1005.225" data-mixed="5.225"><span class="val">5.225×</span><span class="sub">单轮正式</span></td><td class="score is-pass" data-tiered="1004.777" data-mixed="4.777"><span class="val is-pass">4.777×</span></td><td class="score is-pass" data-tiered="1002.582" data-mixed="2.582"><span class="val is-pass">2.582×</span></td><td class="score is-pass" data-tiered="1003.197" data-mixed="3.197"><span class="val is-pass">3.197×</span></td></tr>
+              <tr data-id="m19" data-prompt="V1" data-full="1"><td class="rank">19</td><td class="model-cell"><div class="model-head"><strong>GPT-6.2 Sol</strong><span class="pv-tag">V1</span></div><span class="meta">Codex · xhigh</span></td><td class="score score-total" data-tiered="1002.155462" data-mixed="2.155462"><span class="val total is-pass">2.155×</span><span class="sub">全通</span></td><td class="score" data-tiered="1002.699" data-mixed="2.699"><span class="val">2.699×</span><span class="sub">最高 2.71×</span></td><td class="score is-pass" data-tiered="1002.359" data-mixed="2.359"><span class="val is-pass">2.359×</span></td><td class="score is-pass" data-tiered="1002.122" data-mixed="2.122"><span class="val is-pass">2.122×</span></td><td class="score is-pass" data-tiered="1001.815" data-mixed="1.815"><span class="val is-pass">1.815×</span></td></tr>
+              <tr data-id="m20" data-prompt="V2.1" data-full="1"><td class="rank">20</td><td class="model-cell"><div class="model-head"><strong>Qwen 4 Max</strong><span class="pv-tag">V2.1</span></div><span class="meta">Qoder · xhigh</span></td><td class="score score-total" data-tiered="1001.745966" data-mixed="1.745966"><span class="val total is-pass">1.746×</span><span class="sub">全通</span></td><td class="score" data-tiered="1001.805" data-mixed="1.805"><span class="val">1.805×</span><span class="sub">单轮正式</span></td><td class="score is-pass" data-tiered="1001.924" data-mixed="1.924"><span class="val is-pass">1.924×</span></td><td class="score is-pass" data-tiered="1001.832" data-mixed="1.832"><span class="val is-pass">1.832×</span></td><td class="score is-pass" data-tiered="1001.510" data-mixed="1.510"><span class="val is-pass">1.510×</span></td></tr>
+              <tr data-id="m21" data-prompt="V2" data-full="0"><td class="rank is-partial">—</td><td class="model-cell"><div class="model-head"><strong>Kimi K3.1 Pro</strong><span class="pv-tag">V2</span></div><span class="meta">KimiWork · xhigh</span></td><td class="score score-total" data-tiered="9.956736" data-mixed="9.956736"><span class="val total is-partial">9.957×</span><span class="sub is-partial">全通 3/4</span></td><td class="score" data-tiered="1007.961" data-mixed="7.961"><span class="val">7.961×</span><span class="sub">最高 9.35×</span></td><td class="score is-pass" data-tiered="1012.820" data-mixed="12.820"><span class="val is-pass">12.820×</span></td><td class="score is-partial" data-tiered="107.017" data-mixed="7.017"><span class="val is-partial">7.017×</span><span class="sub is-partial">部分通过</span></td><td class="score is-pass" data-tiered="1012.799" data-mixed="12.799"><span class="val is-pass">12.799×</span></td></tr>
+              <tr data-id="m22" data-prompt="V2.2" data-full="0"><td class="rank is-partial">—</td><td class="model-cell"><div class="model-head"><strong>Step 5</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">Qoder · max</span></td><td class="score score-total" data-tiered="7.914559" data-mixed="7.914559"><span class="val total is-partial">7.915×</span><span class="sub is-partial">全通 3/4</span></td><td class="score" data-tiered="1006.706" data-mixed="6.706"><span class="val">6.706×</span><span class="sub">单轮正式</span></td><td class="score is-pass" data-tiered="1009.105" data-mixed="9.105"><span class="val is-pass">9.105×</span></td><td class="score is-partial" data-tiered="105.902" data-mixed="5.902"><span class="val is-partial">5.902×</span><span class="sub is-partial">部分通过</span></td><td class="score is-pass" data-tiered="1010.259" data-mixed="10.259"><span class="val is-pass">10.259×</span></td></tr>
+              <tr data-id="m23" data-prompt="V2.2" data-full="0"><td class="rank is-partial">—</td><td class="model-cell"><div class="model-head"><strong>Kimi K3.1 Pro</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">KimiWork · max</span></td><td class="score score-total" data-tiered="7.709275" data-mixed="7.709275"><span class="val total is-partial">7.709×</span><span class="sub is-partial">全通 3/4</span></td><td class="score" data-tiered="1006.519" data-mixed="6.519"><span class="val">6.519×</span><span class="sub">单轮正式</span></td><td class="score is-pass" data-tiered="1009.824" data-mixed="9.824"><span class="val is-pass">9.824×</span></td><td class="score is-partial" data-tiered="105.899" data-mixed="5.899"><span class="val is-partial">5.899×</span><span class="sub is-partial">部分通过</span></td><td class="score is-pass" data-tiered="1008.952" data-mixed="8.952"><span class="val is-pass">8.952×</span></td></tr>
+              <tr data-id="m24" data-prompt="V2.2" data-full="0"><td class="rank is-partial">—</td><td class="model-cell"><div class="model-head"><strong>HY4</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">WorkBuddy · high</span></td><td class="score score-total" data-tiered="7.421058" data-mixed="7.421058"><span class="val total is-partial">7.421×</span><span class="sub is-partial">全通 3/4</span></td><td class="score" data-tiered="1007.003" data-mixed="7.003"><span class="val">7.003×</span><span class="sub">单轮正式</span></td><td class="score is-pass" data-tiered="1008.527" data-mixed="8.527"><span class="val is-pass">8.527×</span></td><td class="score is-partial" data-tiered="105.514" data-mixed="5.514"><span class="val is-partial">5.514×</span><span class="sub is-partial">部分通过</span></td><td class="score is-pass" data-tiered="1009.159" data-mixed="9.159"><span class="val is-pass">9.159×</span></td></tr>
+              <tr data-id="m25" data-prompt="V2" data-full="0"><td class="rank is-partial">—</td><td class="model-cell"><div class="model-head"><strong>Gemini 4 Neon</strong><span class="pv-tag">V2</span></div><span class="meta">Antigravity · xhigh</span></td><td class="score score-total" data-tiered="7.373063" data-mixed="7.373063"><span class="val total is-partial">7.373×</span><span class="sub is-partial">全通 2/4</span></td><td class="score" data-tiered="1007.970" data-mixed="7.970"><span class="val">7.970×</span><span class="sub">最高 8.53×</span></td><td class="score is-pass" data-tiered="1015.696" data-mixed="15.696"><span class="val is-pass">15.696×</span></td><td class="score is-partial" data-tiered="104.210" data-mixed="4.210"><span class="val is-partial">4.210×</span><span class="sub is-partial">部分通过</span></td><td class="score is-partial" data-tiered="106.617" data-mixed="6.617"><span class="val is-partial">6.617×</span><span class="sub is-partial">部分通过</span></td></tr>
+              <tr data-id="m26" data-prompt="V1" data-full="0"><td class="rank is-partial">—</td><td class="model-cell"><div class="model-head"><strong>HY4</strong><span class="pv-tag">V1</span></div><span class="meta">WorkBuddy · high</span></td><td class="score score-total" data-tiered="7.182816" data-mixed="7.182816"><span class="val total is-partial">7.183×</span><span class="sub is-partial">全通 3/4</span></td><td class="score" data-tiered="1008.334" data-mixed="8.334"><span class="val">8.334×</span><span class="sub">最高 8.73×</span></td><td class="score is-pass" data-tiered="1008.741" data-mixed="8.741"><span class="val is-pass">8.741×</span></td><td class="score is-partial" data-tiered="105.476" data-mixed="5.476"><span class="val is-partial">5.476×</span><span class="sub is-partial">部分通过</span></td><td class="score is-pass" data-tiered="1007.427" data-mixed="7.427"><span class="val is-pass">7.427×</span></td></tr>
+              <tr data-id="m27" data-prompt="V2.2" data-full="0"><td class="rank is-partial">—</td><td class="model-cell"><div class="model-head"><strong>Gemini 4 Hydrogen</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">Antigravity · xhigh</span></td><td class="score score-total" data-tiered="6.644494" data-mixed="6.644494"><span class="val total is-partial">6.644×</span><span class="sub is-partial">全通 3/4</span></td><td class="score" data-tiered="1007.364" data-mixed="7.364"><span class="val">7.364×</span><span class="sub">单轮正式</span></td><td class="score is-pass" data-tiered="1011.620" data-mixed="11.620"><span class="val is-pass">11.620×</span></td><td class="score is-partial" data-tiered="104.299" data-mixed="4.299"><span class="val is-partial">4.299×</span><span class="sub is-partial">部分通过</span></td><td class="score is-pass" data-tiered="1006.123" data-mixed="6.123"><span class="val is-pass">6.123×</span></td></tr>
+              <tr data-id="m28" data-prompt="V2" data-full="0"><td class="rank is-partial">—</td><td class="model-cell"><div class="model-head"><strong>Gemini 4 Hydrogen</strong><span class="pv-tag">V2</span></div><span class="meta">Antigravity · xhigh</span></td><td class="score score-total" data-tiered="6.373666" data-mixed="6.373666"><span class="val total is-partial">6.374×</span><span class="sub is-partial">全通 2/4</span></td><td class="score" data-tiered="1007.787" data-mixed="7.787"><span class="val">7.787×</span><span class="sub">最高 8.30×</span></td><td class="score is-pass" data-tiered="1012.286" data-mixed="12.286"><span class="val is-pass">12.286×</span></td><td class="score is-partial" data-tiered="103.706" data-mixed="3.706"><span class="val is-partial">3.706×</span><span class="sub is-partial">部分通过</span></td><td class="score is-partial" data-tiered="105.739" data-mixed="5.739"><span class="val is-partial">5.739×</span><span class="sub is-partial">部分通过</span></td></tr>
+              <tr data-id="m29" data-prompt="V2" data-full="0"><td class="rank is-partial">—</td><td class="model-cell"><div class="model-head"><strong>dsv4.1flash</strong><span class="pv-tag">V2</span></div><span class="meta">DSH · max</span></td><td class="score score-total" data-tiered="6.338833" data-mixed="6.338833"><span class="val total is-partial">6.339×</span><span class="sub is-partial">全通 2/4</span></td><td class="score" data-tiered="1007.732" data-mixed="7.732"><span class="val">7.732×</span><span class="sub">最高 8.00×</span></td><td class="score is-pass" data-tiered="1009.123" data-mixed="9.123"><span class="val is-pass">9.123×</span></td><td class="score is-partial" data-tiered="105.648" data-mixed="5.648"><span class="val is-partial">5.648×</span><span class="sub is-partial">部分通过</span></td><td class="score is-partial" data-tiered="104.756" data-mixed="4.756"><span class="val is-partial">4.756×</span><span class="sub is-partial">部分通过</span></td></tr>
+              <tr data-id="m30" data-prompt="V2.2" data-full="0"><td class="rank is-partial">—</td><td class="model-cell"><div class="model-head"><strong>dsv4.1flash</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">WorkBuddy · max</span></td><td class="score score-total" data-tiered="5.471330" data-mixed="5.471330"><span class="val total is-partial">5.471×</span><span class="sub is-partial">全通 2/4</span></td><td class="score" data-tiered="1006.529" data-mixed="6.529"><span class="val">6.529×</span><span class="sub">单轮正式</span></td><td class="score is-pass" data-tiered="1009.072" data-mixed="9.072"><span class="val is-pass">9.072×</span></td><td class="score is-partial" data-tiered="103.349" data-mixed="3.349"><span class="val is-partial">3.349×</span><span class="sub is-partial">部分通过</span></td><td class="score is-partial" data-tiered="105.368" data-mixed="5.368"><span class="val is-partial">5.368×</span><span class="sub is-partial">部分通过</span></td></tr>
+              <tr data-id="m31" data-prompt="V1" data-full="0"><td class="rank is-partial">—</td><td class="model-cell"><div class="model-head"><strong>dsv4.1flash</strong><span class="pv-tag">V1</span></div><span class="meta">WorkBuddy · xhigh</span></td><td class="score score-total" data-tiered="5.292348" data-mixed="5.292348"><span class="val total is-partial">5.292×</span><span class="sub is-partial">全通 2/4</span></td><td class="score" data-tiered="1009.342" data-mixed="9.342"><span class="val">9.342×</span><span class="sub">最高 9.97×</span></td><td class="score is-pass" data-tiered="1013.277" data-mixed="13.277"><span class="val is-pass">13.277×</span></td><td class="score is-partial" data-tiered="103.732" data-mixed="3.732"><span class="val is-partial">3.732×</span><span class="sub is-partial">部分通过</span></td><td class="score is-partial" data-tiered="102.624" data-mixed="2.624"><span class="val is-partial">2.624×</span><span class="sub is-partial">部分通过</span></td></tr>
+              <tr data-id="m32" data-prompt="V1" data-full="0"><td class="rank is-partial">—</td><td class="model-cell"><div class="model-head"><strong>HY4-Flash</strong><span class="pv-tag">V1</span></div><span class="meta">WorkBuddy · high</span></td><td class="score score-total" data-tiered="5.246224" data-mixed="5.246224"><span class="val total is-partial">5.246×</span><span class="sub is-partial">全通 2/4</span></td><td class="score" data-tiered="1007.590" data-mixed="7.590"><span class="val">7.590×</span><span class="sub">最高 7.91×</span></td><td class="score is-pass" data-tiered="1007.645" data-mixed="7.645"><span class="val is-pass">7.645×</span></td><td class="score is-partial" data-tiered="104.171" data-mixed="4.171"><span class="val is-partial">4.171×</span><span class="sub is-partial">部分通过</span></td><td class="score is-partial" data-tiered="104.009" data-mixed="4.009"><span class="val is-partial">4.009×</span><span class="sub is-partial">部分通过</span></td></tr>
+              <tr data-id="m33" data-prompt="V2.1" data-full="0"><td class="rank is-partial">—</td><td class="model-cell"><div class="model-head"><strong>dsv4.1flash</strong><span class="pv-tag">V2.1</span></div><span class="meta">WorkBuddy · xhigh</span></td><td class="score score-total" data-tiered="5.136547" data-mixed="5.136547"><span class="val total is-partial">5.137×</span><span class="sub is-partial">全通 3/4</span></td><td class="score" data-tiered="1006.883" data-mixed="6.883"><span class="val">6.883×</span><span class="sub">单轮正式</span></td><td class="score is-pass" data-tiered="1007.106" data-mixed="7.106"><span class="val is-pass">7.106×</span></td><td class="score is-partial" data-tiered="103.212" data-mixed="3.212"><span class="val is-partial">3.212×</span><span class="sub is-partial">部分通过</span></td><td class="score is-pass" data-tiered="1005.415" data-mixed="5.415"><span class="val is-pass">5.415×</span></td></tr>
+              <tr data-id="m34" data-prompt="V1" data-full="0"><td class="rank is-partial">—</td><td class="model-cell"><div class="model-head"><strong>GPT-6.2 Astra</strong><span class="pv-tag">V1</span></div><span class="meta">Codex · xhigh</span></td><td class="score score-total" data-tiered="4.760216" data-mixed="4.760216"><span class="val total is-partial">4.760×</span><span class="sub is-partial">全通 3/4</span></td><td class="score" data-tiered="1008.460" data-mixed="8.460"><span class="val">8.460×</span><span class="sub">最高 9.61×</span></td><td class="score is-pass" data-tiered="1007.580" data-mixed="7.580"><span class="val is-pass">7.580×</span></td><td class="score is-partial" data-tiered="102.946" data-mixed="2.946"><span class="val is-partial">2.946×</span><span class="sub is-partial">部分通过</span></td><td class="score is-pass" data-tiered="1003.915" data-mixed="3.915"><span class="val is-pass">3.915×</span></td></tr>
+              <tr data-id="m35" data-prompt="V2" data-full="0"><td class="rank is-partial">—</td><td class="model-cell"><div class="model-head"><strong>Kimi K3.1 Pro</strong><span class="pv-tag">V2</span></div><span class="meta">KimiWork · high</span></td><td class="score score-total" data-tiered="4.745486" data-mixed="4.745486"><span class="val total is-partial">4.745×</span><span class="sub is-partial">全通 2/4</span></td><td class="score" data-tiered="1005.746" data-mixed="5.746"><span class="val">5.746×</span><span class="sub">最高 5.99×</span></td><td class="score is-pass" data-tiered="1006.903" data-mixed="6.903"><span class="val is-pass">6.903×</span></td><td class="score is-partial" data-tiered="104.358" data-mixed="4.358"><span class="val is-partial">4.358×</span><span class="sub is-partial">部分通过</span></td><td class="score is-partial" data-tiered="103.436" data-mixed="3.436"><span class="val is-partial">3.436×</span><span class="sub is-partial">部分通过</span></td></tr>
+              <tr data-id="m36" data-prompt="V2.2" data-full="0"><td class="rank is-partial">—</td><td class="model-cell"><div class="model-head"><strong>Qwen 4 Max</strong><span class="pv-tag is-latest">V2.2</span></div><span class="meta">Qoder · max</span></td><td class="score score-total" data-tiered="4.688514" data-mixed="4.688514"><span class="val total is-partial">4.689×</span><span class="sub is-partial">全通 1/4</span></td><td class="score" data-tiered="1006.406" data-mixed="6.406"><span class="val">6.406×</span><span class="sub">单轮正式</span></td><td class="score is-partial" data-tiered="106.477" data-mixed="6.477"><span class="val is-partial">6.477×</span><span class="sub is-partial">部分通过</span></td><td class="score is-partial" data-tiered="103.371" data-mixed="3.371"><span class="val is-partial">3.371×</span><span class="sub is-partial">部分通过</span></td><td class="score is-partial" data-tiered="104.262" data-mixed="4.262"><span class="val is-partial">4.262×</span><span class="sub is-partial">部分通过</span></td></tr>
+              <tr data-id="m37" data-prompt="V2.1" data-full="0"><td class="rank is-partial">—</td><td class="model-cell"><div class="model-head"><strong>HY4-Flash</strong><span class="pv-tag">V2.1</span></div><span class="meta">WorkBuddy · high</span></td><td class="score score-total" data-tiered="3.258386" data-mixed="3.258386"><span class="val total is-partial">3.258×</span><span class="sub is-partial">全通 3/4</span></td><td class="score" data-tiered="1005.070" data-mixed="5.070"><span class="val">5.070×</span><span class="sub">单轮正式</span></td><td class="score is-pass" data-tiered="1007.146" data-mixed="7.146"><span class="val is-pass">7.146×</span></td><td class="score is-pass" data-tiered="1004.424" data-mixed="4.424"><span class="val is-pass">4.424×</span></td><td class="score is-fail" data-tiered="1.000" data-mixed="1.000"><span class="fail-tag">未计速</span><span class="sub">计 1.0×</span></td></tr>
+              <tr data-id="m38" data-prompt="V2.1" data-full="0"><td class="rank is-partial">—</td><td class="model-cell"><div class="model-head"><strong>Seed 2.1 Turbo</strong><span class="pv-tag">V2.1</span></div><span class="meta">Trae</span></td><td class="score score-total" data-tiered="1.638897" data-mixed="1.638897"><span class="val total is-partial">1.639×</span><span class="sub is-partial">全通 1/4</span></td><td class="score" data-tiered="1001.762" data-mixed="1.762"><span class="val">1.762×</span><span class="sub">单轮正式</span></td><td class="score is-partial" data-tiered="101.795" data-mixed="1.795"><span class="val is-partial">1.795×</span><span class="sub is-partial">部分通过</span></td><td class="score is-partial" data-tiered="101.715" data-mixed="1.715"><span class="val is-partial">1.715×</span><span class="sub is-partial">部分通过</span></td><td class="score is-partial" data-tiered="101.400" data-mixed="1.400"><span class="val is-partial">1.400×</span><span class="sub is-partial">部分通过</span></td></tr>
+              <tr data-id="m39" data-prompt="V1" data-full="0"><td class="rank is-partial">—</td><td class="model-cell"><div class="model-head"><strong>Kimi K3.1 Pro</strong><span class="pv-tag">V1</span></div><span class="meta">KimiWork · xhigh</span></td><td class="score score-total" data-tiered="1.500825" data-mixed="1.500825"><span class="val total is-partial">1.501×</span><span class="sub is-partial">全通 1/4</span></td><td class="score" data-tiered="1001.706" data-mixed="1.706"><span class="val">1.706×</span><span class="sub">最高 1.72×</span></td><td class="score is-partial" data-tiered="101.615" data-mixed="1.615"><span class="val is-partial">1.615×</span><span class="sub is-partial">部分通过</span></td><td class="score is-partial" data-tiered="101.536" data-mixed="1.536"><span class="val is-partial">1.536×</span><span class="sub is-partial">部分通过</span></td><td class="score is-partial" data-tiered="101.294" data-mixed="1.294"><span class="val is-partial">1.294×</span><span class="sub is-partial">部分通过</span></td></tr>
             </tbody>
           </table>
         </div>
@@ -997,10 +1043,10 @@
       <!-- Quiet Methodology Footer -->
       <footer class="methodology" aria-label="评分规则与测试集说明">
         <div>
-          <h3>综合计分规则</h3>
-          <p id="scoring-formula">每份提交在四套私有基准上独立完成多场景验收与多次配对计时。通过计实测几何平均加速比，未通过该套按基线 1.0× 计入：</p>
+          <h3>综合计分与防断崖规则</h3>
+          <p id="scoring-formula">每份提交在四套私有基准上独立完成多场景验收与多次配对计时。全套通过计实测几何平均加速比；若单套存在部分未通过项，仅对通过验证的计时场景测速，未通过计时场景计基线 1.0× 并按边缘契约通过率在几何尺度折减（全套通过时折减系数为 1，得分不变）；无法完成验证或超时项计 1.0×：</p>
           <div class="formula">综合加速 = (标准集)^0.15 × (进阶集)^0.25 × (极限集)^0.30 × (重压集)^0.30</div>
-          <p>散点展示多场景多次热构建配对的实测采样分布，悬停或聚焦任意行可查看分布区间。</p>
+          <p>榜单默认按<strong>全通优先</strong>分层展示，防止局部未通过方案挤占全通排位；可一键切换<strong>纯综合分</strong>对比去断崖后的真实速度分布。</p>
         </div>
         <div>
           <h3>四套私有测试集</h3>
@@ -1019,7 +1065,7 @@
   <div class="tooltip" id="tooltip" role="tooltip" aria-hidden="true"></div>
 
   <script>
-    const BENCH_DATA = [{"model":"Claude Opus 5.5","platform":"Claude Code","effort":"extra","prompt":"V2.2","total":12.429324,"passedSuites":4,"stdSub":"单轮正式","std":{"score":8.589,"pass":true,"pts":[4.23,4.72,5.31,5.87,6.14,6.31,6.4,7.0,7.21,7.71,7.88,7.9,8.04,8.2,8.24,8.53,9.66,10.7,10.83,11.02,11.3,11.71,11.75,11.91,11.96,13.42,13.87,15.9,17.58,18.71]},"adv":{"score":16.819,"pass":true,"pts":[10.7,11.78,12.34,12.78,13.64,14.08,14.27,14.62,14.88,15.16,15.63,16.01,16.99,17.28,17.52,17.62,18.09,18.38,18.61,19.09,19.34,21.13,21.5,21.87,21.91,23.67,23.89,24.35,25.16,26.15]},"ext":{"score":13.614,"pass":true,"pts":[8.0,8.33,8.82,9.15,9.67,10.61,11.38,11.54,11.98,12.18,12.57,13.49,13.6,13.87,14.21,14.64,15.29,15.39,15.54,15.66,16.05,16.44,16.99,17.45,18.08,18.47,19.71,20.37,21.44,23.05]},"str":{"score":10.609,"pass":true,"pts":[2.91,3.27,3.49,3.58,3.59,3.7,3.76,3.95,8.41,10.12,10.61,10.82,11.7,12.12,12.43,12.97,13.39,13.73,14.1,14.14,14.86,16.09,17.51,18.83,18.94,20.51,24.58,25.4,26.88,36.13]},"id":"m1"},{"model":"Gemini 4 Neon","platform":"Antigravity","effort":"xhigh","prompt":"V2.1","total":12.086411,"passedSuites":4,"stdSub":"单轮正式","std":{"score":9.61,"pass":true,"pts":[3.57,5.58,6.03,7.05,7.45,7.68,7.9,8.11,8.34,8.57,8.92,9.05,9.17,9.48,9.6,9.69,10.08,10.44,10.7,10.9,11.14,11.24,11.97,12.17,12.24,12.74,12.88,13.71,14.54,17.76]},"adv":{"score":16.167,"pass":true,"pts":[10.98,11.54,11.63,12.23,12.42,12.63,12.87,14.01,14.38,15.32,15.51,15.67,15.97,15.98,16.21,16.27,16.42,16.54,16.68,17.01,17.89,18.3,18.72,18.81,19.36,20.05,20.92,21.53,22.14,23.22]},"ext":{"score":13.402,"pass":true,"pts":[8.03,8.71,9.35,9.71,10.04,10.67,11.13,11.44,11.73,12.57,12.72,13.02,13.31,13.83,14.02,14.09,14.62,14.9,15.13,15.37,15.94,16.09,16.14,16.49,16.83,17.33,18.26,19.35,20.82,23.37]},"str":{"score":9.593,"pass":true,"pts":[3.89,4.17,4.53,4.68,4.72,4.74,4.81,5.12,8.37,8.81,8.85,8.94,9.03,9.07,9.82,10.18,10.87,11.2,11.42,11.62,12.41,13.9,14.66,16.73,17.04,17.58,18.43,19.49,22.03,25.03]},"id":"m2"},{"model":"GPT-6.2 Astra","platform":"Codex","effort":"xhigh","prompt":"V2.2","total":10.466963,"passedSuites":4,"stdSub":"单轮正式","std":{"score":8.715,"pass":true,"pts":[4.28,5.06,5.65,6.27,6.75,6.89,7.01,7.22,7.66,8.47,8.56,8.72,8.79,9.07,9.37,9.73,9.82,9.92,10.32,10.35,10.64,10.97,11.13,11.42,11.8,12.28,12.77,13.01,13.7,16.83]},"adv":{"score":14.811,"pass":true,"pts":[8.1,9.97,10.43,11.12,11.27,11.53,11.59,11.77,12.66,13.13,13.38,13.55,13.78,13.81,14.23,14.7,15.13,15.31,15.62,15.83,16.47,16.73,17.58,18.06,19.01,19.88,20.57,21.09,21.55,21.87]},"ext":{"score":11.308,"pass":true,"pts":[5.67,6.12,6.16,6.46,6.85,7.12,7.37,9.65,9.98,10.66,11.35,11.77,11.94,12.16,12.31,12.63,12.91,13.12,13.43,13.8,13.81,14.61,15.03,15.13,15.26,15.93,16.91,17.76,18.86,20.24]},"str":{"score":7.95,"pass":true,"pts":[1.07,1.22,1.33,1.38,1.41,1.42,1.43,1.56,9.91,10.31,11.21,11.46,11.61,11.8,12.37,12.93,13.57,13.76,14.01,14.11,14.86,15.81,15.86,16.12,18.41,19.19,20.37,22.25,22.48,26.7]},"id":"m3"},{"model":"Gemini 4 Carbon","platform":"Antigravity","effort":"high","prompt":"V2.2","total":10.259507,"passedSuites":4,"stdSub":"单轮正式","std":{"score":7.397,"pass":true,"pts":[3.2,3.72,4.36,5.26,5.28,5.4,5.53,5.63,5.78,6.06,6.64,6.68,7.21,7.47,7.87,8.28,8.55,8.79,8.98,9.46,9.59,10.24,10.65,10.68,10.79,10.86,11.3,11.98,13.19,14.7]},"adv":{"score":12.081,"pass":true,"pts":[9.77,10.26,10.28,10.64,10.86,10.87,10.89,10.92,11.01,11.14,11.15,11.19,11.64,11.77,11.85,12.16,12.36,12.75,12.87,12.98,13.12,13.2,13.25,13.42,13.48,13.59,13.79,14.14,14.74,15.45]},"ext":{"score":11.284,"pass":true,"pts":[6.9,7.11,7.15,7.49,7.6,8.07,9.71,9.97,10.15,10.61,11.01,11.22,11.45,11.55,11.91,12.07,12.41,12.71,12.87,13.15,13.32,13.36,13.43,13.61,13.9,14.12,15.08,15.23,16.16,17.24]},"str":{"score":9.587,"pass":true,"pts":[3.4,3.65,3.67,3.71,3.78,3.86,3.94,4.02,8.51,9.18,9.22,9.42,9.57,9.74,10.15,11.94,13.04,13.15,13.33,13.45,13.54,14.16,15.61,15.88,16.6,16.68,20.0,20.21,20.26,21.19]},"id":"m4"},{"model":"Gemini 4 Neon","platform":"Antigravity","effort":"xhigh","prompt":"V2.2","total":9.760509,"passedSuites":4,"stdSub":"单轮正式","std":{"score":7.665,"pass":true,"pts":[3.42,4.25,4.66,4.74,4.97,5.26,5.54,6.07,6.27,6.63,6.9,7.27,7.45,7.77,8.32,8.48,8.94,9.21,9.45,9.47,9.65,9.87,10.14,10.4,10.86,10.9,11.67,12.23,14.83,16.39]},"adv":{"score":14.48,"pass":true,"pts":[9.94,10.69,10.88,11.52,11.68,12.08,12.12,12.18,12.55,12.96,13.37,13.62,13.77,14.11,14.24,15.08,15.18,15.47,15.54,15.96,16.4,16.63,17.16,17.87,18.68,20.05,20.23,20.32,22.46,24.37]},"ext":{"score":10.628,"pass":true,"pts":[5.88,6.0,6.07,6.11,6.24,6.46,7.93,8.53,9.03,9.56,9.73,9.83,10.29,10.89,11.29,11.52,11.76,11.98,12.16,12.41,12.48,12.73,13.4,14.08,14.29,14.75,16.99,17.84,18.35,18.78]},"str":{"score":7.281,"pass":true,"pts":[1.27,1.29,1.34,1.38,1.39,1.41,1.44,1.46,7.33,7.94,8.23,8.4,8.45,8.54,9.04,11.08,11.67,12.07,12.14,12.52,13.27,13.76,16.63,17.15,17.32,18.36,23.04,23.35,23.96,25.29]},"id":"m5"},{"model":"dsv4.1flash","platform":"Trae","effort":"—","prompt":"V2.1","total":9.023707,"passedSuites":4,"stdSub":"单轮正式","std":{"score":7.915,"pass":true,"pts":[5.22,6.03,6.12,6.66,6.9,6.97,7.04,7.13,7.24,7.54,7.55,7.6,7.68,7.73,8.05,8.17,8.33,8.43,8.54,8.65,8.76,8.86,8.9,9.05,9.25,9.35,9.65,10.18,10.28,10.83]},"adv":{"score":10.008,"pass":true,"pts":[5.77,7.41,8.3,8.63,8.73,9.02,9.11,9.28,9.49,9.58,9.61,9.77,9.81,9.84,9.94,10.17,10.39,10.42,10.47,10.48,10.51,10.73,10.75,10.83,11.16,11.41,11.51,11.9,12.2,12.63]},"ext":{"score":8.868,"pass":true,"pts":[4.89,5.03,5.04,5.08,5.18,5.42,8.45,8.73,8.97,9.12,9.18,9.26,9.39,9.51,9.6,9.97,10.02,10.16,10.39,10.51,10.57,10.73,10.76,11.07,11.12,11.46,11.56,11.69,12.16,13.98]},"str":{"score":8.994,"pass":true,"pts":[6.79,6.98,7.19,7.49,7.58,7.6,7.67,7.72,7.94,8.05,8.13,8.17,8.3,8.4,8.41,8.7,8.9,9.11,9.16,9.57,9.77,10.31,10.89,11.18,11.31,11.4,11.5,11.91,12.22,13.51]},"id":"m6"},{"model":"Gemini 4 Carbon","platform":"Antigravity","effort":"high","prompt":"V2.1","total":8.304877,"passedSuites":4,"stdSub":"单轮正式","std":{"score":6.034,"pass":true,"pts":[2.08,2.47,3.38,3.89,4.0,4.21,4.63,5.04,5.46,5.8,6.1,6.38,6.57,6.71,7.12,7.77,7.97,8.38,8.51,8.66,8.83,8.96,9.17,9.21,9.26,9.4,9.43,10.3,11.01,11.96]},"adv":{"score":11.195,"pass":true,"pts":[5.73,6.51,8.06,8.57,8.68,8.99,9.03,9.14,9.29,9.47,9.48,9.68,9.92,10.23,10.4,10.87,11.15,11.27,11.4,11.82,12.67,12.93,13.36,13.98,14.52,14.77,14.92,15.66,16.68,17.57]},"ext":{"score":9.103,"pass":true,"pts":[4.57,5.5,5.65,5.94,6.23,6.3,6.4,6.73,7.09,7.15,7.39,7.45,7.86,8.7,9.33,9.46,9.68,9.72,9.8,10.41,10.49,10.84,11.12,11.41,11.6,12.93,14.16,16.84,17.04,18.4]},"str":{"score":6.931,"pass":true,"pts":[1.23,1.33,1.36,1.4,1.44,1.47,1.5,1.6,6.82,7.68,8.3,8.35,8.63,8.88,9.01,9.29,9.3,9.38,9.6,9.79,10.18,11.7,12.11,15.11,15.59,16.69,18.75,19.3,19.65,21.98]},"id":"m7"},{"model":"Gemini 4 Hydrogen","platform":"Antigravity","effort":"xhigh","prompt":"V2.1","total":7.256529,"passedSuites":4,"stdSub":"单轮正式","std":{"score":8.21,"pass":true,"pts":[3.3,4.55,5.39,6.08,6.33,6.71,6.97,7.28,7.54,7.95,8.03,8.08,8.24,8.32,8.57,8.93,9.03,9.31,9.56,9.72,9.85,10.08,10.2,10.3,10.43,10.48,11.19,12.38,12.55,12.96]},"adv":{"score":10.525,"pass":true,"pts":[5.81,7.18,7.86,8.1,8.22,8.25,8.49,8.66,8.91,9.31,9.34,9.46,9.63,10.01,10.37,10.52,10.68,11.29,11.77,11.95,12.18,12.28,13.34,13.59,13.62,14.29,15.36,18.02,18.21,20.2]},"ext":{"score":6.141,"pass":true,"pts":[1.86,1.93,1.96,1.99,2.08,2.3,3.14,3.4,3.52,3.62,3.66,3.92,6.8,6.84,7.36,7.85,8.82,9.08,10.02,10.47,10.77,10.99,11.8,12.53,12.71,14.0,15.22,15.68,16.03,18.2]},"str":{"score":5.913,"pass":true,"pts":[1.16,1.16,1.2,1.21,1.22,1.26,1.29,1.35,5.97,6.21,6.34,6.64,6.75,6.8,7.05,8.97,9.47,9.53,10.2,10.52,11.47,11.73,12.67,13.35,14.07,14.19,16.31,17.58,17.9,20.13]},"id":"m8"},{"model":"dsv4.1flash","platform":"DSH","effort":"max","prompt":"V2.1","total":6.623735,"passedSuites":4,"stdSub":"单轮正式","std":{"score":8.439,"pass":true,"pts":[5.49,5.83,5.91,6.65,6.69,6.93,7.05,7.18,7.5,7.88,8.0,8.15,8.16,8.24,8.31,8.89,9.0,9.25,9.26,9.37,9.48,9.83,10.09,10.57,10.74,10.82,10.92,11.25,11.39,12.25]},"adv":{"score":10.702,"pass":true,"pts":[7.89,8.16,8.32,8.73,8.88,9.24,9.63,9.74,9.86,9.93,10.07,10.2,10.26,10.31,10.35,10.5,10.55,11.0,11.18,11.22,11.36,11.66,11.97,12.47,12.5,12.66,12.87,13.38,13.76,14.53]},"ext":{"score":5.089,"pass":true,"pts":[1.48,1.54,1.58,1.6,1.62,1.64,1.96,2.01,2.07,2.09,2.13,2.18,7.73,7.94,8.35,8.62,8.95,9.23,9.45,9.78,9.95,10.31,10.62,10.7,11.07,11.74,11.79,12.32,12.47,13.75]},"str":{"score":5.121,"pass":true,"pts":[1.03,1.13,1.15,1.21,1.23,1.24,1.28,1.32,4.81,5.16,5.21,5.32,5.44,5.5,5.67,7.91,8.94,9.02,9.37,9.59,9.74,10.04,10.76,11.33,11.48,11.71,12.2,12.53,12.81,13.56]},"id":"m9"},{"model":"HY4-Flash","platform":"WorkBuddy","effort":"high","prompt":"V2.2","total":6.030889,"passedSuites":4,"stdSub":"单轮正式","std":{"score":6.369,"pass":true,"pts":[4.74,5.32,5.62,5.84,5.92,5.98,6.12,6.15,6.18,6.25,6.33,6.4,6.49,6.61,6.68,6.71,6.85,6.9,6.92,6.95,7.03,7.04,7.16,7.22,7.3,7.43,7.66,8.03,8.26,9.5]},"adv":{"score":7.125,"pass":true,"pts":[5.99,6.18,6.27,6.5,6.61,6.67,6.74,6.77,6.83,6.99,7.06,7.11,7.14,7.32,7.4,7.6,7.62,7.7,7.76,7.87,8.0,8.09,8.17,8.2,8.26,8.34,8.36,9.0,9.27,10.87]},"ext":{"score":5.55,"pass":true,"pts":[2.55,2.84,3.05,3.18,3.37,3.56,4.12,4.21,4.28,4.57,4.63,5.13,6.44,6.62,6.75,6.85,6.93,7.01,7.19,7.35,7.43,7.54,7.63,7.7,7.73,7.88,8.54,8.69,8.87,9.6]},"str":{"score":5.55,"pass":true,"pts":[1.84,1.86,1.89,1.92,1.95,2.0,2.1,2.44,6.5,6.74,6.94,7.02,7.12,7.16,7.2,7.39,7.43,7.48,7.54,7.6,7.74,7.94,8.0,8.08,8.18,8.22,8.37,8.68,8.96,9.54]},"id":"m10"},{"model":"GPT-6.2 Astra","platform":"Codex","effort":"xhigh","prompt":"V2","total":5.91045,"passedSuites":4,"stdSub":"最高 9.28×","std":{"score":8.204,"pass":true,"pts":[3.68,4.78,5.12,5.45,5.51,6.03,6.32,6.36,6.42,6.61,7.07,8.0,8.36,8.53,8.72,9.37,10.09,10.45,10.56,10.87,11.12,11.53,11.61,11.66,11.79,11.92,12.19,13.07,13.53,16.23]},"adv":{"score":9.257,"pass":true,"pts":[1.31,1.45,1.51,1.56,1.57,1.58,1.6,1.65,13.76,15.27,15.75,15.92,16.06,16.15,16.3,16.65,16.98,17.13,17.93,18.13,18.53,19.01,19.54,19.77,20.34,21.54,22.22,22.9,23.86,25.15]},"ext":{"score":4.169,"pass":true,"pts":[1.36,1.37,1.4,1.4,1.43,1.46,1.47,1.51,1.54,1.56,1.57,1.58,1.61,1.61,1.62,1.64,1.65,1.69,13.97,15.11,16.21,17.54,18.46,19.22,19.39,20.37,20.5,21.69,22.09,22.77]},"str":{"score":4.894,"pass":true,"pts":[1.22,1.24,1.25,1.3,1.33,1.33,1.35,1.38,1.47,1.52,1.53,1.55,1.56,1.59,1.63,10.98,11.16,11.77,12.07,12.37,12.84,13.56,17.76,20.48,21.52,22.15,25.25,26.04,30.62,31.57]},"id":"m11"},{"model":"Kimi K3.1 Pro","platform":"KimiWork","effort":"max","prompt":"V2.1","total":5.702448,"passedSuites":4,"stdSub":"单轮正式","std":{"score":5.952,"pass":true,"pts":[3.85,3.96,4.03,4.33,4.4,4.57,4.59,4.63,5.24,5.78,6.1,6.18,6.25,6.5,6.67,6.75,6.81,6.9,6.91,6.95,7.02,7.21,7.4,7.51,7.55,7.66,7.87,7.98,8.17,9.72]},"adv":{"score":7.841,"pass":true,"pts":[5.28,6.24,6.29,7.19,7.26,7.36,7.37,7.49,7.53,7.59,7.63,7.65,7.68,7.72,7.81,8.07,8.2,8.22,8.37,8.52,8.54,8.71,8.88,8.93,8.97,9.02,9.17,9.45,9.8,10.59]},"ext":{"score":5.389,"pass":true,"pts":[1.96,2.17,2.28,2.37,2.47,2.59,3.18,3.64,3.66,3.78,3.85,3.96,6.28,6.6,6.95,7.48,7.71,7.92,8.02,8.04,8.1,8.15,8.31,8.45,8.52,8.64,8.77,9.06,9.08,10.21]},"str":{"score":4.53,"pass":true,"pts":[1.1,1.12,1.15,1.19,1.2,1.23,1.26,1.27,5.37,6.07,6.26,6.32,6.51,6.54,6.68,6.73,6.85,6.89,7.12,7.15,7.21,7.45,7.55,7.88,7.94,8.06,8.12,8.19,8.45,8.9]},"id":"m12"},{"model":"Kimi K3.1 Pro","platform":"KimiWork","effort":"xhigh","prompt":"V2","total":5.549688,"passedSuites":3,"stdSub":"最高 9.35×","std":{"score":7.961,"pass":true,"pts":[3.68,4.26,4.36,5.15,5.63,5.89,6.03,6.07,6.25,6.33,6.53,6.93,7.31,7.76,7.9,8.17,8.48,9.14,9.61,10.32,10.7,10.81,10.84,11.14,11.4,11.58,12.26,13.34,13.5,13.87]},"adv":{"score":12.82,"pass":true,"pts":[5.88,7.71,8.63,10.28,10.73,11.15,11.21,11.57,11.58,12.08,12.27,12.35,12.44,12.5,12.8,13.26,13.31,13.53,13.71,13.87,14.09,14.21,14.3,14.67,14.92,15.19,15.29,15.49,15.81,17.37]},"ext":{"score":null,"pass":false,"pts":[]},"str":{"score":12.799,"pass":true,"pts":[5.34,7.56,10.12,10.26,10.45,10.62,10.85,11.39,11.67,11.79,12.01,12.08,12.34,12.49,12.6,12.8,13.12,13.28,13.33,13.43,13.86,14.09,14.51,14.68,14.87,14.89,15.11,15.37,15.72,16.59]},"id":"m13"},{"model":"HY4","platform":"WorkBuddy","effort":"high","prompt":"V2.1","total":5.507418,"passedSuites":4,"stdSub":"单轮正式","std":{"score":6.564,"pass":true,"pts":[3.76,4.28,4.96,5.54,5.85,6.08,6.17,6.22,6.29,6.37,6.45,6.53,6.59,6.64,6.71,6.88,6.98,7.09,7.14,7.18,7.28,7.49,7.61,7.66,7.74,7.94,8.34,8.54,8.59,9.28]},"adv":{"score":8.411,"pass":true,"pts":[6.1,7.16,7.25,7.35,7.52,7.64,7.67,7.77,7.83,7.92,8.06,8.12,8.18,8.32,8.35,8.53,8.56,8.63,8.83,8.89,8.99,9.14,9.15,9.45,9.59,9.61,9.89,10.26,10.65,11.16]},"ext":{"score":3.91,"pass":true,"pts":[1.02,1.12,1.13,1.15,1.17,1.25,1.26,1.28,1.29,1.32,1.34,1.37,6.99,7.08,7.36,7.71,7.86,7.96,8.06,8.31,8.37,8.53,8.76,8.82,8.92,9.08,9.37,9.81,10.12,10.57]},"str":{"score":4.992,"pass":true,"pts":[1.07,1.11,1.12,1.16,1.17,1.21,1.27,1.35,6.74,7.08,7.14,7.37,7.53,7.67,7.75,7.83,7.84,7.98,8.07,8.17,8.3,8.45,8.57,8.6,8.71,8.74,8.77,9.58,9.81,9.98]},"id":"m14"},{"model":"GPT-6.2 Sol","platform":"Codex","effort":"xhigh","prompt":"V2.1","total":5.432183,"passedSuites":4,"stdSub":"单轮正式","std":{"score":7.039,"pass":true,"pts":[5.12,5.53,5.6,5.75,6.05,6.34,6.37,6.46,6.53,6.61,6.64,6.69,6.72,6.88,6.94,7.03,7.13,7.18,7.21,7.29,7.29,7.62,7.7,7.71,7.9,8.01,8.37,8.65,8.98,10.03]},"adv":{"score":6.377,"pass":true,"pts":[1.9,2.08,2.17,2.24,2.25,2.25,2.35,2.46,6.68,7.05,7.66,7.83,7.96,8.03,8.27,8.6,8.83,8.94,9.03,9.17,9.31,9.32,9.41,9.82,9.91,10.03,10.97,11.13,11.55,11.95]},"ext":{"score":4.683,"pass":true,"pts":[2.09,2.18,2.2,2.24,2.26,2.27,2.3,2.32,2.33,2.35,2.38,2.39,4.34,5.01,5.19,5.57,5.73,5.8,7.02,7.32,7.51,7.96,8.22,9.21,9.66,9.95,10.22,10.53,10.93,12.16]},"str":{"score":4.844,"pass":true,"pts":[0.93,1.05,1.09,1.11,1.12,1.13,1.14,1.2,6.11,6.27,6.41,6.43,6.48,6.5,6.7,6.76,6.88,7.04,7.08,7.18,7.47,7.99,8.1,9.31,10.06,10.13,10.77,11.34,11.56,12.49]},"id":"m15"},{"model":"GPT-6.2 Sol","platform":"Codex","effort":"xhigh","prompt":"V2","total":5.159017,"passedSuites":4,"stdSub":"最高 9.72×","std":{"score":8.229,"pass":true,"pts":[3.37,4.91,5.37,5.91,6.4,6.51,7.2,7.31,7.47,7.53,7.84,8.03,8.25,8.26,8.38,9.56,9.92,9.98,10.08,10.21,10.53,10.74,11.13,11.44,11.49,11.59,12.08,13.75,14.4,16.66]},"adv":{"score":7.876,"pass":true,"pts":[1.35,1.42,1.44,1.45,1.46,1.5,1.53,1.65,11.26,11.67,11.68,11.98,12.46,12.76,12.95,13.57,13.76,14.0,14.08,14.24,14.48,14.69,14.82,15.01,15.33,16.01,16.31,16.94,17.5,18.23]},"ext":{"score":3.412,"pass":true,"pts":[1.28,1.29,1.3,1.31,1.32,1.34,1.35,1.35,1.36,1.36,1.38,1.39,1.41,1.43,1.44,1.48,1.49,1.56,10.05,11.31,12.1,12.76,13.26,14.2,14.3,14.79,15.19,15.52,15.85,18.99]},"str":{"score":4.341,"pass":true,"pts":[1.05,1.21,1.22,1.24,1.27,1.34,1.35,1.4,1.41,1.45,1.49,1.5,1.56,1.58,1.6,9.8,10.06,10.99,11.09,11.2,11.41,12.15,12.71,13.6,13.95,14.65,15.75,17.0,17.68,18.32]},"id":"m16"},{"model":"GPT-6.2 Astra","platform":"Codex","effort":"xhigh","prompt":"V2.1","total":5.055934,"passedSuites":4,"stdSub":"单轮正式","std":{"score":8.303,"pass":true,"pts":[4.68,5.91,6.08,6.5,7.01,7.25,7.29,7.43,7.65,7.89,7.94,8.12,8.14,8.26,8.36,8.44,8.45,8.47,8.53,8.72,8.85,8.98,9.07,9.33,9.46,9.69,9.74,10.63,10.83,11.52]},"adv":{"score":6.71,"pass":true,"pts":[1.43,1.5,1.51,1.56,1.6,1.63,1.64,1.64,8.31,8.65,8.8,9.11,9.24,9.33,9.83,9.99,10.1,10.35,10.5,10.72,11.05,11.22,11.43,11.76,12.17,13.02,14.26,14.75,15.0,16.56]},"ext":{"score":3.098,"pass":true,"pts":[0.95,0.98,1.0,1.01,1.04,1.06,1.39,1.41,1.44,1.47,1.49,1.5,1.5,1.52,1.52,1.53,1.54,1.59,8.04,8.66,9.09,10.48,10.79,11.79,12.73,13.03,13.21,14.08,14.33,14.96]},"str":{"score":5.086,"pass":true,"pts":[1.04,1.05,1.05,1.07,1.11,1.13,1.16,1.22,4.54,4.89,4.96,5.06,5.21,5.53,5.85,7.02,7.57,7.8,8.44,8.53,8.62,9.05,10.38,11.36,11.76,11.79,12.47,14.72,14.81,15.98]},"id":"m17"},{"model":"Step 5","platform":"Qoder","effort":"max","prompt":"V2.2","total":4.646455,"passedSuites":3,"stdSub":"单轮正式","std":{"score":6.706,"pass":true,"pts":[3.94,4.25,4.65,4.8,5.16,5.37,5.52,5.75,6.07,6.25,6.62,6.79,7.03,7.21,7.39,7.54,7.77,7.89,8.01,8.16,8.24,8.31,8.47,8.69,8.82,9.27,9.41,9.63,9.76,10.08]},"adv":{"score":9.105,"pass":true,"pts":[5.22,5.34,6.92,7.63,7.9,8.07,8.21,8.23,8.45,8.64,8.79,8.97,9.14,9.21,9.37,9.49,9.57,9.73,9.84,9.95,10.01,10.28,10.29,10.39,10.75,10.95,11.67,11.92,12.62,13.7]},"ext":{"score":null,"pass":false,"pts":[]},"str":{"score":10.259,"pass":true,"pts":[7.71,7.86,8.37,8.68,8.71,8.81,9.28,9.34,9.49,9.71,9.84,9.87,10.26,10.31,10.45,10.59,10.78,10.85,10.87,11.01,11.18,11.28,11.48,11.48,11.52,11.69,11.92,12.25,12.92,13.36]},"id":"m18"},{"model":"Kimi K3.1 Pro","platform":"KimiWork","effort":"max","prompt":"V2.2","total":4.526596,"passedSuites":3,"stdSub":"单轮正式","std":{"score":6.519,"pass":true,"pts":[3.35,3.85,4.11,4.47,4.59,4.91,4.97,5.14,5.35,6.27,6.63,7.04,7.08,7.15,7.35,7.52,7.59,7.84,7.86,8.07,8.15,8.59,8.65,8.75,8.96,9.22,9.41,9.94,10.15,10.64]},"adv":{"score":9.824,"pass":true,"pts":[7.4,7.67,7.76,8.47,8.75,9.17,9.2,9.33,9.35,9.4,9.48,9.62,9.64,9.71,9.83,9.9,9.98,10.07,10.09,10.14,10.18,10.31,10.54,10.64,10.78,10.86,10.93,11.26,11.58,12.69]},"ext":{"score":null,"pass":false,"pts":[]},"str":{"score":8.952,"pass":true,"pts":[5.47,6.32,6.48,6.98,7.03,7.14,7.21,7.4,7.45,7.86,7.91,8.05,8.43,8.8,9.03,9.26,9.48,9.8,9.86,10.15,10.37,10.79,11.0,11.05,11.12,11.32,11.99,12.3,12.89,13.5]},"id":"m19"},{"model":"GPT-6.2 Sol","platform":"Codex","effort":"xhigh","prompt":"V2.2","total":4.473584,"passedSuites":4,"stdSub":"单轮正式","std":{"score":6.192,"pass":true,"pts":[4.18,4.7,4.87,5.11,5.15,5.22,5.45,5.69,5.8,5.96,6.01,6.07,6.16,6.22,6.27,6.35,6.35,6.41,6.48,6.51,6.56,6.75,6.76,6.81,7.05,7.46,7.64,8.09,8.73,9.52]},"adv":{"score":6.116,"pass":true,"pts":[1.28,1.33,1.38,1.41,1.45,1.45,1.48,1.5,6.9,7.5,8.15,8.73,9.23,9.36,9.52,9.91,9.96,9.99,10.17,10.59,10.82,11.55,11.65,11.83,11.98,12.26,12.92,13.92,13.98,14.09]},"ext":{"score":3.421,"pass":true,"pts":[1.31,1.37,1.42,1.45,1.48,1.54,1.55,1.58,1.59,1.63,1.64,1.71,1.93,1.94,2.0,2.06,2.12,2.15,7.32,7.97,8.16,9.6,9.84,10.28,10.34,11.7,12.05,12.1,12.55,13.46]},"str":{"score":3.832,"pass":true,"pts":[1.14,1.19,1.23,1.26,1.29,1.31,1.38,1.47,1.54,1.59,1.66,1.7,1.72,1.74,1.79,6.9,7.5,7.77,8.14,8.53,8.72,9.05,10.4,12.07,12.43,13.04,13.56,14.71,14.76,14.99]},"id":"m20"},{"model":"HY4","platform":"WorkBuddy","effort":"high","prompt":"V2.2","total":4.446687,"passedSuites":3,"stdSub":"单轮正式","std":{"score":7.003,"pass":true,"pts":[3.69,4.02,5.23,5.87,6.24,6.3,6.41,6.55,6.64,6.98,6.99,7.22,7.32,7.38,7.46,7.66,7.69,7.92,7.96,8.09,8.27,8.36,8.55,8.59,8.68,8.98,9.06,9.57,9.78,10.05]},"adv":{"score":8.527,"pass":true,"pts":[7.22,7.35,7.6,7.73,7.74,7.9,8.03,8.08,8.15,8.23,8.27,8.4,8.43,8.46,8.49,8.54,8.58,8.7,8.79,8.93,8.96,9.18,9.22,9.28,9.5,9.6,9.73,9.85,9.99,10.9]},"ext":{"score":null,"pass":false,"pts":[]},"str":{"score":9.159,"pass":true,"pts":[6.53,7.29,7.59,7.67,7.87,7.91,8.05,8.19,8.38,8.56,8.84,9.24,9.36,9.46,9.55,9.71,9.78,9.79,9.84,9.85,9.91,10.06,10.13,10.36,10.45,10.52,10.66,11.35,11.55,12.99]},"id":"m21"},{"model":"HY4","platform":"WorkBuddy","effort":"high","prompt":"V1","total":4.31275,"passedSuites":3,"stdSub":"最高 8.73×","std":{"score":8.334,"pass":true,"pts":[4.85,5.55,6.45,7.05,7.26,7.32,7.38,7.53,7.61,7.86,8.22,8.31,8.49,8.52,8.56,8.78,8.95,9.16,9.25,9.42,9.52,9.93,10.1,10.18,10.23,10.67,11.0,11.47,12.37,12.7]},"adv":{"score":8.741,"pass":true,"pts":[4.8,5.52,5.81,5.91,6.01,6.29,6.82,6.98,7.61,7.92,8.27,8.79,9.04,9.08,9.14,9.34,9.46,9.65,10.21,10.27,10.34,10.65,10.73,11.06,11.17,11.29,11.45,12.15,12.71,13.21]},"ext":{"score":null,"pass":false,"pts":[]},"str":{"score":7.427,"pass":true,"pts":[3.79,4.0,4.07,4.28,4.43,4.68,4.95,5.03,5.4,5.84,5.93,5.98,6.02,6.2,6.32,9.46,9.73,9.87,10.08,10.16,10.37,10.91,11.1,11.12,11.37,11.65,11.94,12.22,12.48,13.45]},"id":"m22"},{"model":"Gemini 4 Hydrogen","platform":"Antigravity","effort":"xhigh","prompt":"V2.2","total":4.289986,"passedSuites":3,"stdSub":"单轮正式","std":{"score":7.364,"pass":true,"pts":[3.58,4.47,5.01,5.28,5.34,5.64,5.71,5.84,6.15,6.24,6.85,7.33,7.51,7.82,8.12,8.41,8.94,9.34,9.46,9.61,9.78,9.97,10.05,10.16,10.39,10.62,11.24,11.97,12.56,14.35]},"adv":{"score":11.62,"pass":true,"pts":[8.4,9.32,9.42,9.84,9.88,10.09,10.26,10.56,10.76,10.85,11.16,11.31,11.35,11.55,11.75,11.86,12.07,12.34,12.5,12.56,12.61,12.81,13.12,13.13,13.25,13.37,13.97,14.71,15.62,16.05]},"ext":{"score":null,"pass":false,"pts":[]},"str":{"score":6.123,"pass":true,"pts":[0.87,1.02,1.04,1.07,1.08,1.1,1.12,1.13,6.44,6.83,6.89,6.95,7.03,7.16,7.44,10.04,10.74,11.52,11.7,12.14,12.32,13.05,13.15,13.65,14.04,15.33,16.91,17.23,17.29,17.76]},"id":"m23"},{"model":"dsv4.1flash","platform":"WorkBuddy","effort":"xhigh","prompt":"V2.1","total":3.619549,"passedSuites":3,"stdSub":"单轮正式","std":{"score":6.883,"pass":true,"pts":[3.51,4.43,4.72,5.14,5.16,5.17,5.27,5.52,5.59,6.71,6.85,6.87,6.95,7.0,7.43,7.54,7.73,7.82,8.04,8.66,8.81,9.11,9.28,9.43,9.52,9.7,9.85,10.27,10.71,11.55]},"adv":{"score":7.106,"pass":true,"pts":[2.27,2.41,2.48,2.65,2.78,2.8,2.82,3.01,6.67,7.3,8.11,8.31,8.55,8.66,8.84,9.13,9.34,9.58,9.72,10.1,10.48,10.83,11.21,11.35,11.5,11.79,12.22,13.56,13.99,14.62]},"ext":{"score":null,"pass":false,"pts":[]},"str":{"score":5.415,"pass":true,"pts":[0.99,1.03,1.04,1.05,1.07,1.09,1.12,1.19,5.74,6.02,6.19,6.28,6.38,6.59,7.2,9.35,9.78,9.85,10.16,10.29,10.47,10.93,11.12,12.04,12.21,12.23,12.35,12.81,13.2,14.6]},"id":"m24"},{"model":"Step 5","platform":"Qoder","effort":"max","prompt":"V2.1","total":3.568619,"passedSuites":4,"stdSub":"单轮正式","std":{"score":5.225,"pass":true,"pts":[2.97,3.67,3.84,4.13,4.2,4.28,4.32,4.45,4.69,5.03,5.21,5.33,5.62,5.66,5.81,5.85,5.87,5.95,6.0,6.07,6.16,6.47,6.58,6.62,6.93,6.98,7.11,7.39,7.81,7.93]},"adv":{"score":4.777,"pass":true,"pts":[1.24,1.3,1.32,1.33,1.35,1.39,1.41,1.44,6.02,6.62,6.78,6.96,6.99,7.0,7.02,7.14,7.22,7.26,7.28,7.32,7.39,7.55,7.65,7.83,7.89,7.89,7.98,8.12,8.52,9.45]},"ext":{"score":2.582,"pass":true,"pts":[1.04,1.14,1.19,1.21,1.22,1.23,1.24,1.25,1.27,1.28,1.29,1.33,1.36,1.37,1.39,1.42,1.45,1.47,6.12,6.73,6.82,7.17,7.2,7.24,7.28,7.47,7.67,7.87,7.99,10.71]},"str":{"score":3.197,"pass":true,"pts":[0.92,1.16,1.16,1.2,1.2,1.23,1.24,1.27,1.29,1.33,1.37,1.43,1.5,1.54,1.61,5.84,6.59,6.77,6.97,7.31,7.37,7.5,7.69,7.92,7.98,8.31,8.38,8.93,9.07,10.66]},"id":"m25"},{"model":"GPT-6.2 Astra","platform":"Codex","effort":"xhigh","prompt":"V1","total":3.442291,"passedSuites":3,"stdSub":"最高 9.61×","std":{"score":8.46,"pass":true,"pts":[5.27,5.95,6.28,6.68,7.01,7.23,7.34,7.39,7.56,7.79,7.98,8.28,8.43,8.82,8.99,9.35,9.74,9.95,10.3,10.38,10.56,10.68,11.04,11.45,11.58,11.7,11.84,12.26,12.48,13.2]},"adv":{"score":7.58,"pass":true,"pts":[1.3,1.36,1.41,1.49,1.49,1.5,1.52,1.56,9.7,10.39,10.55,10.81,10.96,11.76,12.88,12.94,13.22,13.5,13.59,13.71,14.03,14.19,14.32,14.95,14.99,16.65,17.12,18.45,18.49,18.91]},"ext":{"score":null,"pass":false,"pts":[]},"str":{"score":3.915,"pass":true,"pts":[1.08,1.11,1.12,1.13,1.14,1.19,1.21,1.27,1.32,1.42,1.44,1.47,1.57,1.57,1.6,8.25,9.24,9.36,9.45,9.5,10.38,11.02,11.7,13.64,14.07,14.48,17.16,18.22,18.38,19.95]},"id":"m26"},{"model":"HY4-Flash","platform":"WorkBuddy","effort":"high","prompt":"V2.1","total":3.258386,"passedSuites":3,"stdSub":"单轮正式","std":{"score":5.07,"pass":true,"pts":[2.85,3.19,3.61,3.66,3.79,3.97,4.06,4.12,4.21,4.81,4.94,5.09,5.13,5.25,5.37,5.53,5.63,5.72,5.76,5.83,5.95,6.03,6.07,6.21,6.4,6.48,6.63,6.94,7.25,7.37]},"adv":{"score":7.146,"pass":true,"pts":[6.0,6.28,6.39,6.46,6.52,6.57,6.58,6.63,6.69,6.72,6.75,6.8,6.84,6.97,7.0,7.05,7.17,7.31,7.34,7.39,7.45,7.63,7.72,7.76,7.79,7.83,7.88,8.11,8.18,8.34]},"ext":{"score":4.424,"pass":true,"pts":[1.5,1.74,1.77,1.84,1.87,1.99,2.16,2.26,2.3,2.45,2.55,2.72,5.86,5.94,6.4,6.49,6.59,6.65,6.88,7.0,7.24,7.35,7.43,7.53,7.77,7.88,7.98,8.21,8.58,8.92]},"str":{"score":null,"pass":false,"pts":[]},"id":"m27"},{"model":"Gemini 4 Neon","platform":"Antigravity","effort":"xhigh","prompt":"V2","total":2.71746,"passedSuites":2,"stdSub":"最高 8.53×","std":{"score":7.97,"pass":true,"pts":[2.96,4.12,4.67,5.17,5.32,5.89,5.96,6.11,6.19,6.28,6.33,6.71,6.74,7.19,7.65,7.95,8.29,10.63,10.82,10.93,11.81,12.41,12.51,12.92,13.84,14.31,14.48,14.91,15.32,17.77]},"adv":{"score":15.696,"pass":true,"pts":[11.31,11.6,12.0,12.81,13.15,13.54,14.02,14.14,14.28,14.81,14.95,15.4,15.61,15.76,15.93,16.14,16.22,16.96,17.1,17.2,17.6,17.73,18.4,18.99,19.3,19.5,20.04,21.42,22.71,23.51]},"ext":{"score":null,"pass":false,"pts":[]},"str":{"score":null,"pass":false,"pts":[]},"id":"m28"},{"model":"dsv4.1flash","platform":"WorkBuddy","effort":"xhigh","prompt":"V1","total":2.668952,"passedSuites":2,"stdSub":"最高 9.97×","std":{"score":9.342,"pass":true,"pts":[2.88,4.61,6.15,6.81,7.23,7.7,8.13,8.2,8.46,8.74,8.83,9.36,9.4,9.45,9.57,9.97,10.09,10.34,10.57,10.69,10.79,10.96,11.43,11.74,11.91,12.0,12.13,13.35,13.57,14.3]},"adv":{"score":13.277,"pass":true,"pts":[8.84,9.42,10.45,10.54,10.83,11.03,11.42,11.45,11.51,11.79,12.03,12.14,12.26,12.43,12.65,12.82,12.93,12.96,13.14,13.34,13.71,13.98,14.13,14.16,14.5,14.72,15.1,15.39,15.92,17.05]},"ext":{"score":null,"pass":false,"pts":[]},"str":{"score":null,"pass":false,"pts":[]},"id":"m29"},{"model":"Gemini 4 Hydrogen","platform":"Antigravity","effort":"xhigh","prompt":"V2","total":2.547153,"passedSuites":2,"stdSub":"最高 8.30×","std":{"score":7.787,"pass":true,"pts":[3.84,5.14,5.38,5.68,5.84,6.03,6.3,6.53,7.05,7.25,7.67,7.76,8.13,8.55,8.61,8.71,8.8,9.01,9.08,9.22,9.53,9.64,9.87,10.58,11.28,12.0,12.45,13.01,13.71,14.43]},"adv":{"score":12.286,"pass":true,"pts":[9.41,9.46,9.81,9.87,10.0,10.71,10.87,11.04,11.37,11.69,12.02,12.29,12.43,12.59,12.88,12.95,13.19,13.31,13.33,13.4,13.58,13.67,13.85,13.92,14.18,14.3,14.8,15.58,15.86,17.08]},"ext":{"score":null,"pass":false,"pts":[]},"str":{"score":null,"pass":false,"pts":[]},"id":"m30"},{"model":"dsv4.1flash","platform":"DSH","effort":"max","prompt":"V2","total":2.361976,"passedSuites":2,"stdSub":"最高 8.00×","std":{"score":7.732,"pass":true,"pts":[4.44,5.15,5.27,5.57,5.77,6.05,6.21,6.31,6.64,6.86,7.0,7.15,7.66,7.79,7.83,8.28,8.94,9.34,9.43,9.55,9.88,10.13,10.41,10.79,10.96,11.16,11.45,11.76,11.82,13.89]},"adv":{"score":9.123,"pass":true,"pts":[5.55,5.92,5.97,6.11,6.34,6.39,6.62,6.76,8.16,8.82,8.96,9.13,9.16,9.34,9.64,9.84,10.38,10.4,10.48,10.57,10.79,11.32,11.64,11.75,11.92,12.07,12.24,12.69,12.99,13.3]},"ext":{"score":null,"pass":false,"pts":[]},"str":{"score":null,"pass":false,"pts":[]},"id":"m31"},{"model":"dsv4.1flash","platform":"WorkBuddy","effort":"max","prompt":"V2.2","total":2.299609,"passedSuites":2,"stdSub":"单轮正式","std":{"score":6.529,"pass":true,"pts":[3.37,4.64,5.13,5.67,6.15,6.2,6.23,6.28,6.31,6.47,6.59,6.83,6.89,6.92,6.97,7.16,7.24,7.3,7.37,7.42,7.45,7.73,7.84,8.09,8.42,8.58,8.82,9.11,9.58,10.81]},"adv":{"score":9.072,"pass":true,"pts":[6.09,7.21,7.82,8.14,8.24,8.29,8.33,8.44,8.6,8.65,8.69,8.76,8.8,8.84,8.9,9.0,9.05,9.1,9.11,9.18,9.31,9.42,9.56,9.71,9.77,9.89,10.23,10.85,12.13,13.22]},"ext":{"score":null,"pass":false,"pts":[]},"str":{"score":null,"pass":false,"pts":[]},"id":"m32"},{"model":"HY4-Flash","platform":"WorkBuddy","effort":"high","prompt":"V1","total":2.253639,"passedSuites":2,"stdSub":"最高 7.91×","std":{"score":7.59,"pass":true,"pts":[4.45,5.25,6.18,6.29,6.34,6.72,6.82,6.85,6.87,7.02,7.22,7.31,7.34,7.48,7.61,7.73,7.76,7.84,8.01,8.15,8.33,8.49,8.53,8.68,8.77,9.13,9.23,9.78,10.31,10.71]},"adv":{"score":7.645,"pass":true,"pts":[4.48,5.36,5.57,6.16,6.35,6.86,7.01,7.06,7.13,7.41,7.61,7.75,7.8,7.91,8.06,8.18,8.24,8.34,8.59,8.64,8.76,8.9,8.92,9.14,9.22,9.3,9.47,9.54,10.03,10.68]},"ext":{"score":null,"pass":false,"pts":[]},"str":{"score":null,"pass":false,"pts":[]},"id":"m33"},{"model":"GPT-6.2 Sol","platform":"Codex","effort":"xhigh","prompt":"V1","total":2.155462,"passedSuites":4,"stdSub":"最高 2.71×","std":{"score":2.699,"pass":true,"pts":[1.86,1.97,2.03,2.1,2.1,2.13,2.13,2.14,2.18,2.18,2.21,2.21,2.22,2.25,2.26,2.31,2.33,2.35,2.45,2.46,2.52,2.63,3.2,3.48,3.58,3.74,3.84,4.13,4.55,4.98]},"adv":{"score":2.359,"pass":true,"pts":[1.18,1.25,1.26,1.29,1.3,1.32,1.33,1.35,2.17,2.28,2.32,2.33,2.36,2.42,2.49,3.03,3.05,3.13,3.15,3.19,3.19,3.21,3.23,3.24,3.25,3.27,3.28,3.32,3.42,3.44]},"ext":{"score":2.122,"pass":true,"pts":[1.18,1.25,1.27,1.3,1.32,1.34,1.61,1.69,1.7,1.72,1.73,1.74,2.23,2.28,2.33,2.38,2.42,2.45,2.48,2.51,2.52,2.57,2.59,2.64,3.16,3.2,3.26,3.29,3.37,3.58]},"str":{"score":1.815,"pass":true,"pts":[1.12,1.14,1.15,1.16,1.16,1.18,1.2,1.2,1.3,1.34,1.35,1.35,1.37,1.4,1.45,1.97,2.11,2.13,2.14,2.17,2.22,2.4,2.68,2.99,3.06,3.17,3.22,3.31,3.33,3.37]},"id":"m34"},{"model":"Kimi K3.1 Pro","platform":"KimiWork","effort":"high","prompt":"V2","total":2.107026,"passedSuites":2,"stdSub":"最高 5.99×","std":{"score":5.746,"pass":true,"pts":[3.91,4.42,4.74,4.88,5.06,5.18,5.37,5.46,5.56,5.65,5.67,5.72,6.0,6.11,6.24,6.36,6.46,6.47,6.49,6.55,6.67,6.77,6.84,6.91,6.92,7.14,7.21,7.46,7.6,8.43]},"adv":{"score":6.903,"pass":true,"pts":[5.71,6.12,6.26,6.44,6.52,6.55,6.59,6.61,6.66,6.67,6.73,6.78,6.82,6.89,6.94,7.0,7.01,7.06,7.09,7.12,7.16,7.28,7.29,7.37,7.56,7.67,7.71,7.83,8.03,10.55]},"ext":{"score":null,"pass":false,"pts":[]},"str":{"score":null,"pass":false,"pts":[]},"id":"m35"},{"model":"Qwen 4 Max","platform":"Qoder","effort":"xhigh","prompt":"V2.1","total":1.745966,"passedSuites":4,"stdSub":"单轮正式","std":{"score":1.805,"pass":true,"pts":[1.23,1.32,1.33,1.35,1.36,1.36,1.38,1.38,1.4,1.41,1.41,1.42,1.42,1.43,1.43,1.45,1.45,1.48,1.5,1.5,1.51,1.62,2.36,2.72,2.89,2.94,2.97,3.07,3.16,3.37]},"adv":{"score":1.924,"pass":true,"pts":[1.47,1.5,1.54,1.56,1.56,1.56,1.58,1.59,1.59,1.62,1.63,1.64,1.64,1.64,1.68,1.83,1.9,1.92,1.93,1.94,1.95,2.04,2.54,2.7,2.73,2.75,2.8,2.83,2.9,2.98]},"ext":{"score":1.832,"pass":true,"pts":[1.48,1.53,1.54,1.55,1.57,1.57,1.58,1.6,1.6,1.6,1.61,1.62,1.63,1.64,1.65,1.67,1.73,1.77,1.87,1.9,1.92,1.94,1.96,2.06,2.5,2.57,2.66,2.68,2.72,2.87]},"str":{"score":1.51,"pass":true,"pts":[1.13,1.16,1.17,1.19,1.2,1.22,1.22,1.24,1.31,1.32,1.35,1.35,1.36,1.37,1.38,1.63,1.67,1.68,1.7,1.73,1.76,1.82,1.85,1.87,1.88,1.89,1.9,1.91,1.92,2.06]},"id":"m36"},{"model":"Qwen 4 Max","platform":"Qoder","effort":"max","prompt":"V2.2","total":1.321263,"passedSuites":1,"stdSub":"单轮正式","std":{"score":6.406,"pass":true,"pts":[4.4,4.96,5.32,5.54,5.73,5.9,6.01,6.11,6.14,6.19,6.41,6.42,6.53,6.57,6.6,6.77,6.91,6.94,7.06,7.14,7.17,7.3,7.46,7.49,7.58,7.89,8.02,8.16,8.58,10.68]},"adv":{"score":null,"pass":false,"pts":[]},"ext":{"score":null,"pass":false,"pts":[]},"str":{"score":null,"pass":false,"pts":[]},"id":"m37"},{"model":"Seed 2.1 Turbo","platform":"Trae","effort":"—","prompt":"V2.1","total":1.088708,"passedSuites":1,"stdSub":"单轮正式","std":{"score":1.762,"pass":true,"pts":[1.17,1.21,1.24,1.26,1.28,1.29,1.29,1.31,1.32,1.35,1.36,1.37,1.37,1.39,1.4,1.42,1.43,1.45,1.47,1.48,1.5,1.59,2.65,2.7,2.79,2.88,2.98,3.19,3.23,3.49]},"adv":{"score":null,"pass":false,"pts":[]},"ext":{"score":null,"pass":false,"pts":[]},"str":{"score":null,"pass":false,"pts":[]},"id":"m38"},{"model":"Kimi K3.1 Pro","platform":"KimiWork","effort":"xhigh","prompt":"V1","total":1.08342,"passedSuites":1,"stdSub":"最高 1.72×","std":{"score":1.706,"pass":true,"pts":[1.19,1.22,1.24,1.26,1.26,1.27,1.27,1.28,1.29,1.31,1.33,1.34,1.34,1.34,1.35,1.36,1.36,1.38,1.4,1.41,1.42,1.47,2.44,2.6,2.62,2.69,2.74,2.91,2.97,3.17]},"adv":{"score":null,"pass":false,"pts":[]},"ext":{"score":null,"pass":false,"pts":[]},"str":{"score":null,"pass":false,"pts":[]},"id":"m39"}];
+    const BENCH_DATA = [{"model":"Claude Opus 5.5","platform":"Claude Code","effort":"extra","prompt":"V2.2","total":12.429324,"totalStrict":12.429324,"passedSuites":4,"partialSuites":0,"stdSub":"单轮正式","std":{"status":"pass","score":8.589,"pass":true,"partial":false,"pts":[4.23,4.72,5.31,5.87,6.14,6.31,6.4,7.0,7.21,7.71,7.88,7.9,8.04,8.2,8.24,8.53,9.66,10.7,10.83,11.02,11.3,11.71,11.75,11.91,11.96,13.42,13.87,15.9,17.58,18.71]},"adv":{"status":"pass","score":16.819,"pass":true,"partial":false,"pts":[10.7,11.78,12.34,12.78,13.64,14.08,14.27,14.62,14.88,15.16,15.63,16.01,16.99,17.28,17.52,17.62,18.09,18.38,18.61,19.09,19.34,21.13,21.5,21.87,21.91,23.67,23.89,24.35,25.16,26.15]},"ext":{"status":"pass","score":13.614,"pass":true,"partial":false,"pts":[8.0,8.33,8.82,9.15,9.67,10.61,11.38,11.54,11.98,12.18,12.57,13.49,13.6,13.87,14.21,14.64,15.29,15.39,15.54,15.66,16.05,16.44,16.99,17.45,18.08,18.47,19.71,20.37,21.44,23.05]},"str":{"status":"pass","score":10.609,"pass":true,"partial":false,"pts":[2.91,3.27,3.49,3.58,3.59,3.7,3.76,3.95,8.41,10.12,10.61,10.82,11.7,12.12,12.43,12.97,13.39,13.73,14.1,14.14,14.86,16.09,17.51,18.83,18.94,20.51,24.58,25.4,26.88,36.13]},"id":"m1"},{"model":"Gemini 4 Neon","platform":"Antigravity","effort":"xhigh","prompt":"V2.1","total":12.086411,"totalStrict":12.086411,"passedSuites":4,"partialSuites":0,"stdSub":"单轮正式","std":{"status":"pass","score":9.61,"pass":true,"partial":false,"pts":[3.57,5.58,6.03,7.05,7.45,7.68,7.9,8.11,8.34,8.57,8.92,9.05,9.17,9.48,9.6,9.69,10.08,10.44,10.7,10.9,11.14,11.24,11.97,12.17,12.24,12.74,12.88,13.71,14.54,17.76]},"adv":{"status":"pass","score":16.167,"pass":true,"partial":false,"pts":[10.98,11.54,11.63,12.23,12.42,12.63,12.87,14.01,14.38,15.32,15.51,15.67,15.97,15.98,16.21,16.27,16.42,16.54,16.68,17.01,17.89,18.3,18.72,18.81,19.36,20.05,20.92,21.53,22.14,23.22]},"ext":{"status":"pass","score":13.402,"pass":true,"partial":false,"pts":[8.03,8.71,9.35,9.71,10.04,10.67,11.13,11.44,11.73,12.57,12.72,13.02,13.31,13.83,14.02,14.09,14.62,14.9,15.13,15.37,15.94,16.09,16.14,16.49,16.83,17.33,18.26,19.35,20.82,23.37]},"str":{"status":"pass","score":9.593,"pass":true,"partial":false,"pts":[3.89,4.17,4.53,4.68,4.72,4.74,4.81,5.12,8.37,8.81,8.85,8.94,9.03,9.07,9.82,10.18,10.87,11.2,11.42,11.62,12.41,13.9,14.66,16.73,17.04,17.58,18.43,19.49,22.03,25.03]},"id":"m2"},{"model":"GPT-6.2 Astra","platform":"Codex","effort":"xhigh","prompt":"V2.2","total":10.466963,"totalStrict":10.466963,"passedSuites":4,"partialSuites":0,"stdSub":"单轮正式","std":{"status":"pass","score":8.715,"pass":true,"partial":false,"pts":[4.28,5.06,5.65,6.27,6.75,6.89,7.01,7.22,7.66,8.47,8.56,8.72,8.79,9.07,9.37,9.73,9.82,9.92,10.32,10.35,10.64,10.97,11.13,11.42,11.8,12.28,12.77,13.01,13.7,16.83]},"adv":{"status":"pass","score":14.811,"pass":true,"partial":false,"pts":[8.1,9.97,10.43,11.12,11.27,11.53,11.59,11.77,12.66,13.13,13.38,13.55,13.78,13.81,14.23,14.7,15.13,15.31,15.62,15.83,16.47,16.73,17.58,18.06,19.01,19.88,20.57,21.09,21.55,21.87]},"ext":{"status":"pass","score":11.308,"pass":true,"partial":false,"pts":[5.67,6.12,6.16,6.46,6.85,7.12,7.37,9.65,9.98,10.66,11.35,11.77,11.94,12.16,12.31,12.63,12.91,13.12,13.43,13.8,13.81,14.61,15.03,15.13,15.26,15.93,16.91,17.76,18.86,20.24]},"str":{"status":"pass","score":7.95,"pass":true,"partial":false,"pts":[1.07,1.22,1.33,1.38,1.41,1.42,1.43,1.56,9.91,10.31,11.21,11.46,11.61,11.8,12.37,12.93,13.57,13.76,14.01,14.11,14.86,15.81,15.86,16.12,18.41,19.19,20.37,22.25,22.48,26.7]},"id":"m3"},{"model":"Gemini 4 Carbon","platform":"Antigravity","effort":"high","prompt":"V2.2","total":10.259507,"totalStrict":10.259507,"passedSuites":4,"partialSuites":0,"stdSub":"单轮正式","std":{"status":"pass","score":7.397,"pass":true,"partial":false,"pts":[3.2,3.72,4.36,5.26,5.28,5.4,5.53,5.63,5.78,6.06,6.64,6.68,7.21,7.47,7.87,8.28,8.55,8.79,8.98,9.46,9.59,10.24,10.65,10.68,10.79,10.86,11.3,11.98,13.19,14.7]},"adv":{"status":"pass","score":12.081,"pass":true,"partial":false,"pts":[9.77,10.26,10.28,10.64,10.86,10.87,10.89,10.92,11.01,11.14,11.15,11.19,11.64,11.77,11.85,12.16,12.36,12.75,12.87,12.98,13.12,13.2,13.25,13.42,13.48,13.59,13.79,14.14,14.74,15.45]},"ext":{"status":"pass","score":11.284,"pass":true,"partial":false,"pts":[6.9,7.11,7.15,7.49,7.6,8.07,9.71,9.97,10.15,10.61,11.01,11.22,11.45,11.55,11.91,12.07,12.41,12.71,12.87,13.15,13.32,13.36,13.43,13.61,13.9,14.12,15.08,15.23,16.16,17.24]},"str":{"status":"pass","score":9.587,"pass":true,"partial":false,"pts":[3.4,3.65,3.67,3.71,3.78,3.86,3.94,4.02,8.51,9.18,9.22,9.42,9.57,9.74,10.15,11.94,13.04,13.15,13.33,13.45,13.54,14.16,15.61,15.88,16.6,16.68,20.0,20.21,20.26,21.19]},"id":"m4"},{"model":"Gemini 4 Neon","platform":"Antigravity","effort":"xhigh","prompt":"V2.2","total":9.760509,"totalStrict":9.760509,"passedSuites":4,"partialSuites":0,"stdSub":"单轮正式","std":{"status":"pass","score":7.665,"pass":true,"partial":false,"pts":[3.42,4.25,4.66,4.74,4.97,5.26,5.54,6.07,6.27,6.63,6.9,7.27,7.45,7.77,8.32,8.48,8.94,9.21,9.45,9.47,9.65,9.87,10.14,10.4,10.86,10.9,11.67,12.23,14.83,16.39]},"adv":{"status":"pass","score":14.48,"pass":true,"partial":false,"pts":[9.94,10.69,10.88,11.52,11.68,12.08,12.12,12.18,12.55,12.96,13.37,13.62,13.77,14.11,14.24,15.08,15.18,15.47,15.54,15.96,16.4,16.63,17.16,17.87,18.68,20.05,20.23,20.32,22.46,24.37]},"ext":{"status":"pass","score":10.628,"pass":true,"partial":false,"pts":[5.88,6.0,6.07,6.11,6.24,6.46,7.93,8.53,9.03,9.56,9.73,9.83,10.29,10.89,11.29,11.52,11.76,11.98,12.16,12.41,12.48,12.73,13.4,14.08,14.29,14.75,16.99,17.84,18.35,18.78]},"str":{"status":"pass","score":7.281,"pass":true,"partial":false,"pts":[1.27,1.29,1.34,1.38,1.39,1.41,1.44,1.46,7.33,7.94,8.23,8.4,8.45,8.54,9.04,11.08,11.67,12.07,12.14,12.52,13.27,13.76,16.63,17.15,17.32,18.36,23.04,23.35,23.96,25.29]},"id":"m5"},{"model":"dsv4.1flash","platform":"Trae","effort":"—","prompt":"V2.1","total":9.023707,"totalStrict":9.023707,"passedSuites":4,"partialSuites":0,"stdSub":"单轮正式","std":{"status":"pass","score":7.915,"pass":true,"partial":false,"pts":[5.22,6.03,6.12,6.66,6.9,6.97,7.04,7.13,7.24,7.54,7.55,7.6,7.68,7.73,8.05,8.17,8.33,8.43,8.54,8.65,8.76,8.86,8.9,9.05,9.25,9.35,9.65,10.18,10.28,10.83]},"adv":{"status":"pass","score":10.008,"pass":true,"partial":false,"pts":[5.77,7.41,8.3,8.63,8.73,9.02,9.11,9.28,9.49,9.58,9.61,9.77,9.81,9.84,9.94,10.17,10.39,10.42,10.47,10.48,10.51,10.73,10.75,10.83,11.16,11.41,11.51,11.9,12.2,12.63]},"ext":{"status":"pass","score":8.868,"pass":true,"partial":false,"pts":[4.89,5.03,5.04,5.08,5.18,5.42,8.45,8.73,8.97,9.12,9.18,9.26,9.39,9.51,9.6,9.97,10.02,10.16,10.39,10.51,10.57,10.73,10.76,11.07,11.12,11.46,11.56,11.69,12.16,13.98]},"str":{"status":"pass","score":8.994,"pass":true,"partial":false,"pts":[6.79,6.98,7.19,7.49,7.58,7.6,7.67,7.72,7.94,8.05,8.13,8.17,8.3,8.4,8.41,8.7,8.9,9.11,9.16,9.57,9.77,10.31,10.89,11.18,11.31,11.4,11.5,11.91,12.22,13.51]},"id":"m6"},{"model":"Gemini 4 Carbon","platform":"Antigravity","effort":"high","prompt":"V2.1","total":8.304877,"totalStrict":8.304877,"passedSuites":4,"partialSuites":0,"stdSub":"单轮正式","std":{"status":"pass","score":6.034,"pass":true,"partial":false,"pts":[2.08,2.47,3.38,3.89,4.0,4.21,4.63,5.04,5.46,5.8,6.1,6.38,6.57,6.71,7.12,7.77,7.97,8.38,8.51,8.66,8.83,8.96,9.17,9.21,9.26,9.4,9.43,10.3,11.01,11.96]},"adv":{"status":"pass","score":11.195,"pass":true,"partial":false,"pts":[5.73,6.51,8.06,8.57,8.68,8.99,9.03,9.14,9.29,9.47,9.48,9.68,9.92,10.23,10.4,10.87,11.15,11.27,11.4,11.82,12.67,12.93,13.36,13.98,14.52,14.77,14.92,15.66,16.68,17.57]},"ext":{"status":"pass","score":9.103,"pass":true,"partial":false,"pts":[4.57,5.5,5.65,5.94,6.23,6.3,6.4,6.73,7.09,7.15,7.39,7.45,7.86,8.7,9.33,9.46,9.68,9.72,9.8,10.41,10.49,10.84,11.12,11.41,11.6,12.93,14.16,16.84,17.04,18.4]},"str":{"status":"pass","score":6.931,"pass":true,"partial":false,"pts":[1.23,1.33,1.36,1.4,1.44,1.47,1.5,1.6,6.82,7.68,8.3,8.35,8.63,8.88,9.01,9.29,9.3,9.38,9.6,9.79,10.18,11.7,12.11,15.11,15.59,16.69,18.75,19.3,19.65,21.98]},"id":"m7"},{"model":"Gemini 4 Hydrogen","platform":"Antigravity","effort":"xhigh","prompt":"V2.1","total":7.256529,"totalStrict":7.256529,"passedSuites":4,"partialSuites":0,"stdSub":"单轮正式","std":{"status":"pass","score":8.21,"pass":true,"partial":false,"pts":[3.3,4.55,5.39,6.08,6.33,6.71,6.97,7.28,7.54,7.95,8.03,8.08,8.24,8.32,8.57,8.93,9.03,9.31,9.56,9.72,9.85,10.08,10.2,10.3,10.43,10.48,11.19,12.38,12.55,12.96]},"adv":{"status":"pass","score":10.525,"pass":true,"partial":false,"pts":[5.81,7.18,7.86,8.1,8.22,8.25,8.49,8.66,8.91,9.31,9.34,9.46,9.63,10.01,10.37,10.52,10.68,11.29,11.77,11.95,12.18,12.28,13.34,13.59,13.62,14.29,15.36,18.02,18.21,20.2]},"ext":{"status":"pass","score":6.141,"pass":true,"partial":false,"pts":[1.86,1.93,1.96,1.99,2.08,2.3,3.14,3.4,3.52,3.62,3.66,3.92,6.8,6.84,7.36,7.85,8.82,9.08,10.02,10.47,10.77,10.99,11.8,12.53,12.71,14.0,15.22,15.68,16.03,18.2]},"str":{"status":"pass","score":5.913,"pass":true,"partial":false,"pts":[1.16,1.16,1.2,1.21,1.22,1.26,1.29,1.35,5.97,6.21,6.34,6.64,6.75,6.8,7.05,8.97,9.47,9.53,10.2,10.52,11.47,11.73,12.67,13.35,14.07,14.19,16.31,17.58,17.9,20.13]},"id":"m8"},{"model":"dsv4.1flash","platform":"DSH","effort":"max","prompt":"V2.1","total":6.623735,"totalStrict":6.623735,"passedSuites":4,"partialSuites":0,"stdSub":"单轮正式","std":{"status":"pass","score":8.439,"pass":true,"partial":false,"pts":[5.49,5.83,5.91,6.65,6.69,6.93,7.05,7.18,7.5,7.88,8.0,8.15,8.16,8.24,8.31,8.89,9.0,9.25,9.26,9.37,9.48,9.83,10.09,10.57,10.74,10.82,10.92,11.25,11.39,12.25]},"adv":{"status":"pass","score":10.702,"pass":true,"partial":false,"pts":[7.89,8.16,8.32,8.73,8.88,9.24,9.63,9.74,9.86,9.93,10.07,10.2,10.26,10.31,10.35,10.5,10.55,11.0,11.18,11.22,11.36,11.66,11.97,12.47,12.5,12.66,12.87,13.38,13.76,14.53]},"ext":{"status":"pass","score":5.089,"pass":true,"partial":false,"pts":[1.48,1.54,1.58,1.6,1.62,1.64,1.96,2.01,2.07,2.09,2.13,2.18,7.73,7.94,8.35,8.62,8.95,9.23,9.45,9.78,9.95,10.31,10.62,10.7,11.07,11.74,11.79,12.32,12.47,13.75]},"str":{"status":"pass","score":5.121,"pass":true,"partial":false,"pts":[1.03,1.13,1.15,1.21,1.23,1.24,1.28,1.32,4.81,5.16,5.21,5.32,5.44,5.5,5.67,7.91,8.94,9.02,9.37,9.59,9.74,10.04,10.76,11.33,11.48,11.71,12.2,12.53,12.81,13.56]},"id":"m9"},{"model":"HY4-Flash","platform":"WorkBuddy","effort":"high","prompt":"V2.2","total":6.030889,"totalStrict":6.030889,"passedSuites":4,"partialSuites":0,"stdSub":"单轮正式","std":{"status":"pass","score":6.369,"pass":true,"partial":false,"pts":[4.74,5.32,5.62,5.84,5.92,5.98,6.12,6.15,6.18,6.25,6.33,6.4,6.49,6.61,6.68,6.71,6.85,6.9,6.92,6.95,7.03,7.04,7.16,7.22,7.3,7.43,7.66,8.03,8.26,9.5]},"adv":{"status":"pass","score":7.125,"pass":true,"partial":false,"pts":[5.99,6.18,6.27,6.5,6.61,6.67,6.74,6.77,6.83,6.99,7.06,7.11,7.14,7.32,7.4,7.6,7.62,7.7,7.76,7.87,8.0,8.09,8.17,8.2,8.26,8.34,8.36,9.0,9.27,10.87]},"ext":{"status":"pass","score":5.55,"pass":true,"partial":false,"pts":[2.55,2.84,3.05,3.18,3.37,3.56,4.12,4.21,4.28,4.57,4.63,5.13,6.44,6.62,6.75,6.85,6.93,7.01,7.19,7.35,7.43,7.54,7.63,7.7,7.73,7.88,8.54,8.69,8.87,9.6]},"str":{"status":"pass","score":5.55,"pass":true,"partial":false,"pts":[1.84,1.86,1.89,1.92,1.95,2.0,2.1,2.44,6.5,6.74,6.94,7.02,7.12,7.16,7.2,7.39,7.43,7.48,7.54,7.6,7.74,7.94,8.0,8.08,8.18,8.22,8.37,8.68,8.96,9.54]},"id":"m10"},{"model":"GPT-6.2 Astra","platform":"Codex","effort":"xhigh","prompt":"V2","total":5.91045,"totalStrict":5.91045,"passedSuites":4,"partialSuites":0,"stdSub":"最高 9.28×","std":{"status":"pass","score":8.204,"pass":true,"partial":false,"pts":[3.68,4.78,5.12,5.45,5.51,6.03,6.32,6.36,6.42,6.61,7.07,8.0,8.36,8.53,8.72,9.37,10.09,10.45,10.56,10.87,11.12,11.53,11.61,11.66,11.79,11.92,12.19,13.07,13.53,16.23]},"adv":{"status":"pass","score":9.257,"pass":true,"partial":false,"pts":[1.31,1.45,1.51,1.56,1.57,1.58,1.6,1.65,13.76,15.27,15.75,15.92,16.06,16.15,16.3,16.65,16.98,17.13,17.93,18.13,18.53,19.01,19.54,19.77,20.34,21.54,22.22,22.9,23.86,25.15]},"ext":{"status":"pass","score":4.169,"pass":true,"partial":false,"pts":[1.36,1.37,1.4,1.4,1.43,1.46,1.47,1.51,1.54,1.56,1.57,1.58,1.61,1.61,1.62,1.64,1.65,1.69,13.97,15.11,16.21,17.54,18.46,19.22,19.39,20.37,20.5,21.69,22.09,22.77]},"str":{"status":"pass","score":4.894,"pass":true,"partial":false,"pts":[1.22,1.24,1.25,1.3,1.33,1.33,1.35,1.38,1.47,1.52,1.53,1.55,1.56,1.59,1.63,10.98,11.16,11.77,12.07,12.37,12.84,13.56,17.76,20.48,21.52,22.15,25.25,26.04,30.62,31.57]},"id":"m11"},{"model":"Kimi K3.1 Pro","platform":"KimiWork","effort":"max","prompt":"V2.1","total":5.702448,"totalStrict":5.702448,"passedSuites":4,"partialSuites":0,"stdSub":"单轮正式","std":{"status":"pass","score":5.952,"pass":true,"partial":false,"pts":[3.85,3.96,4.03,4.33,4.4,4.57,4.59,4.63,5.24,5.78,6.1,6.18,6.25,6.5,6.67,6.75,6.81,6.9,6.91,6.95,7.02,7.21,7.4,7.51,7.55,7.66,7.87,7.98,8.17,9.72]},"adv":{"status":"pass","score":7.841,"pass":true,"partial":false,"pts":[5.28,6.24,6.29,7.19,7.26,7.36,7.37,7.49,7.53,7.59,7.63,7.65,7.68,7.72,7.81,8.07,8.2,8.22,8.37,8.52,8.54,8.71,8.88,8.93,8.97,9.02,9.17,9.45,9.8,10.59]},"ext":{"status":"pass","score":5.389,"pass":true,"partial":false,"pts":[1.96,2.17,2.28,2.37,2.47,2.59,3.18,3.64,3.66,3.78,3.85,3.96,6.28,6.6,6.95,7.48,7.71,7.92,8.02,8.04,8.1,8.15,8.31,8.45,8.52,8.64,8.77,9.06,9.08,10.21]},"str":{"status":"pass","score":4.53,"pass":true,"partial":false,"pts":[1.1,1.12,1.15,1.19,1.2,1.23,1.26,1.27,5.37,6.07,6.26,6.32,6.51,6.54,6.68,6.73,6.85,6.89,7.12,7.15,7.21,7.45,7.55,7.88,7.94,8.06,8.12,8.19,8.45,8.9]},"id":"m12"},{"model":"HY4","platform":"WorkBuddy","effort":"high","prompt":"V2.1","total":5.507418,"totalStrict":5.507418,"passedSuites":4,"partialSuites":0,"stdSub":"单轮正式","std":{"status":"pass","score":6.564,"pass":true,"partial":false,"pts":[3.76,4.28,4.96,5.54,5.85,6.08,6.17,6.22,6.29,6.37,6.45,6.53,6.59,6.64,6.71,6.88,6.98,7.09,7.14,7.18,7.28,7.49,7.61,7.66,7.74,7.94,8.34,8.54,8.59,9.28]},"adv":{"status":"pass","score":8.411,"pass":true,"partial":false,"pts":[6.1,7.16,7.25,7.35,7.52,7.64,7.67,7.77,7.83,7.92,8.06,8.12,8.18,8.32,8.35,8.53,8.56,8.63,8.83,8.89,8.99,9.14,9.15,9.45,9.59,9.61,9.89,10.26,10.65,11.16]},"ext":{"status":"pass","score":3.91,"pass":true,"partial":false,"pts":[1.02,1.12,1.13,1.15,1.17,1.25,1.26,1.28,1.29,1.32,1.34,1.37,6.99,7.08,7.36,7.71,7.86,7.96,8.06,8.31,8.37,8.53,8.76,8.82,8.92,9.08,9.37,9.81,10.12,10.57]},"str":{"status":"pass","score":4.992,"pass":true,"partial":false,"pts":[1.07,1.11,1.12,1.16,1.17,1.21,1.27,1.35,6.74,7.08,7.14,7.37,7.53,7.67,7.75,7.83,7.84,7.98,8.07,8.17,8.3,8.45,8.57,8.6,8.71,8.74,8.77,9.58,9.81,9.98]},"id":"m13"},{"model":"GPT-6.2 Sol","platform":"Codex","effort":"xhigh","prompt":"V2.1","total":5.432183,"totalStrict":5.432183,"passedSuites":4,"partialSuites":0,"stdSub":"单轮正式","std":{"status":"pass","score":7.039,"pass":true,"partial":false,"pts":[5.12,5.53,5.6,5.75,6.05,6.34,6.37,6.46,6.53,6.61,6.64,6.69,6.72,6.88,6.94,7.03,7.13,7.18,7.21,7.29,7.29,7.62,7.7,7.71,7.9,8.01,8.37,8.65,8.98,10.03]},"adv":{"status":"pass","score":6.377,"pass":true,"partial":false,"pts":[1.9,2.08,2.17,2.24,2.25,2.25,2.35,2.46,6.68,7.05,7.66,7.83,7.96,8.03,8.27,8.6,8.83,8.94,9.03,9.17,9.31,9.32,9.41,9.82,9.91,10.03,10.97,11.13,11.55,11.95]},"ext":{"status":"pass","score":4.683,"pass":true,"partial":false,"pts":[2.09,2.18,2.2,2.24,2.26,2.27,2.3,2.32,2.33,2.35,2.38,2.39,4.34,5.01,5.19,5.57,5.73,5.8,7.02,7.32,7.51,7.96,8.22,9.21,9.66,9.95,10.22,10.53,10.93,12.16]},"str":{"status":"pass","score":4.844,"pass":true,"partial":false,"pts":[0.93,1.05,1.09,1.11,1.12,1.13,1.14,1.2,6.11,6.27,6.41,6.43,6.48,6.5,6.7,6.76,6.88,7.04,7.08,7.18,7.47,7.99,8.1,9.31,10.06,10.13,10.77,11.34,11.56,12.49]},"id":"m14"},{"model":"GPT-6.2 Sol","platform":"Codex","effort":"xhigh","prompt":"V2","total":5.159017,"totalStrict":5.159017,"passedSuites":4,"partialSuites":0,"stdSub":"最高 9.72×","std":{"status":"pass","score":8.229,"pass":true,"partial":false,"pts":[3.37,4.91,5.37,5.91,6.4,6.51,7.2,7.31,7.47,7.53,7.84,8.03,8.25,8.26,8.38,9.56,9.92,9.98,10.08,10.21,10.53,10.74,11.13,11.44,11.49,11.59,12.08,13.75,14.4,16.66]},"adv":{"status":"pass","score":7.876,"pass":true,"partial":false,"pts":[1.35,1.42,1.44,1.45,1.46,1.5,1.53,1.65,11.26,11.67,11.68,11.98,12.46,12.76,12.95,13.57,13.76,14.0,14.08,14.24,14.48,14.69,14.82,15.01,15.33,16.01,16.31,16.94,17.5,18.23]},"ext":{"status":"pass","score":3.412,"pass":true,"partial":false,"pts":[1.28,1.29,1.3,1.31,1.32,1.34,1.35,1.35,1.36,1.36,1.38,1.39,1.41,1.43,1.44,1.48,1.49,1.56,10.05,11.31,12.1,12.76,13.26,14.2,14.3,14.79,15.19,15.52,15.85,18.99]},"str":{"status":"pass","score":4.341,"pass":true,"partial":false,"pts":[1.05,1.21,1.22,1.24,1.27,1.34,1.35,1.4,1.41,1.45,1.49,1.5,1.56,1.58,1.6,9.8,10.06,10.99,11.09,11.2,11.41,12.15,12.71,13.6,13.95,14.65,15.75,17.0,17.68,18.32]},"id":"m15"},{"model":"GPT-6.2 Astra","platform":"Codex","effort":"xhigh","prompt":"V2.1","total":5.055934,"totalStrict":5.055934,"passedSuites":4,"partialSuites":0,"stdSub":"单轮正式","std":{"status":"pass","score":8.303,"pass":true,"partial":false,"pts":[4.68,5.91,6.08,6.5,7.01,7.25,7.29,7.43,7.65,7.89,7.94,8.12,8.14,8.26,8.36,8.44,8.45,8.47,8.53,8.72,8.85,8.98,9.07,9.33,9.46,9.69,9.74,10.63,10.83,11.52]},"adv":{"status":"pass","score":6.71,"pass":true,"partial":false,"pts":[1.43,1.5,1.51,1.56,1.6,1.63,1.64,1.64,8.31,8.65,8.8,9.11,9.24,9.33,9.83,9.99,10.1,10.35,10.5,10.72,11.05,11.22,11.43,11.76,12.17,13.02,14.26,14.75,15.0,16.56]},"ext":{"status":"pass","score":3.098,"pass":true,"partial":false,"pts":[0.95,0.98,1.0,1.01,1.04,1.06,1.39,1.41,1.44,1.47,1.49,1.5,1.5,1.52,1.52,1.53,1.54,1.59,8.04,8.66,9.09,10.48,10.79,11.79,12.73,13.03,13.21,14.08,14.33,14.96]},"str":{"status":"pass","score":5.086,"pass":true,"partial":false,"pts":[1.04,1.05,1.05,1.07,1.11,1.13,1.16,1.22,4.54,4.89,4.96,5.06,5.21,5.53,5.85,7.02,7.57,7.8,8.44,8.53,8.62,9.05,10.38,11.36,11.76,11.79,12.47,14.72,14.81,15.98]},"id":"m16"},{"model":"GPT-6.2 Sol","platform":"Codex","effort":"xhigh","prompt":"V2.2","total":4.473584,"totalStrict":4.473584,"passedSuites":4,"partialSuites":0,"stdSub":"单轮正式","std":{"status":"pass","score":6.192,"pass":true,"partial":false,"pts":[4.18,4.7,4.87,5.11,5.15,5.22,5.45,5.69,5.8,5.96,6.01,6.07,6.16,6.22,6.27,6.35,6.35,6.41,6.48,6.51,6.56,6.75,6.76,6.81,7.05,7.46,7.64,8.09,8.73,9.52]},"adv":{"status":"pass","score":6.116,"pass":true,"partial":false,"pts":[1.28,1.33,1.38,1.41,1.45,1.45,1.48,1.5,6.9,7.5,8.15,8.73,9.23,9.36,9.52,9.91,9.96,9.99,10.17,10.59,10.82,11.55,11.65,11.83,11.98,12.26,12.92,13.92,13.98,14.09]},"ext":{"status":"pass","score":3.421,"pass":true,"partial":false,"pts":[1.31,1.37,1.42,1.45,1.48,1.54,1.55,1.58,1.59,1.63,1.64,1.71,1.93,1.94,2.0,2.06,2.12,2.15,7.32,7.97,8.16,9.6,9.84,10.28,10.34,11.7,12.05,12.1,12.55,13.46]},"str":{"status":"pass","score":3.832,"pass":true,"partial":false,"pts":[1.14,1.19,1.23,1.26,1.29,1.31,1.38,1.47,1.54,1.59,1.66,1.7,1.72,1.74,1.79,6.9,7.5,7.77,8.14,8.53,8.72,9.05,10.4,12.07,12.43,13.04,13.56,14.71,14.76,14.99]},"id":"m17"},{"model":"Step 5","platform":"Qoder","effort":"max","prompt":"V2.1","total":3.568619,"totalStrict":3.568619,"passedSuites":4,"partialSuites":0,"stdSub":"单轮正式","std":{"status":"pass","score":5.225,"pass":true,"partial":false,"pts":[2.97,3.67,3.84,4.13,4.2,4.28,4.32,4.45,4.69,5.03,5.21,5.33,5.62,5.66,5.81,5.85,5.87,5.95,6.0,6.07,6.16,6.47,6.58,6.62,6.93,6.98,7.11,7.39,7.81,7.93]},"adv":{"status":"pass","score":4.777,"pass":true,"partial":false,"pts":[1.24,1.3,1.32,1.33,1.35,1.39,1.41,1.44,6.02,6.62,6.78,6.96,6.99,7.0,7.02,7.14,7.22,7.26,7.28,7.32,7.39,7.55,7.65,7.83,7.89,7.89,7.98,8.12,8.52,9.45]},"ext":{"status":"pass","score":2.582,"pass":true,"partial":false,"pts":[1.04,1.14,1.19,1.21,1.22,1.23,1.24,1.25,1.27,1.28,1.29,1.33,1.36,1.37,1.39,1.42,1.45,1.47,6.12,6.73,6.82,7.17,7.2,7.24,7.28,7.47,7.67,7.87,7.99,10.71]},"str":{"status":"pass","score":3.197,"pass":true,"partial":false,"pts":[0.92,1.16,1.16,1.2,1.2,1.23,1.24,1.27,1.29,1.33,1.37,1.43,1.5,1.54,1.61,5.84,6.59,6.77,6.97,7.31,7.37,7.5,7.69,7.92,7.98,8.31,8.38,8.93,9.07,10.66]},"id":"m18"},{"model":"GPT-6.2 Sol","platform":"Codex","effort":"xhigh","prompt":"V1","total":2.155462,"totalStrict":2.155462,"passedSuites":4,"partialSuites":0,"stdSub":"最高 2.71×","std":{"status":"pass","score":2.699,"pass":true,"partial":false,"pts":[1.86,1.97,2.03,2.1,2.1,2.13,2.13,2.14,2.18,2.18,2.21,2.21,2.22,2.25,2.26,2.31,2.33,2.35,2.45,2.46,2.52,2.63,3.2,3.48,3.58,3.74,3.84,4.13,4.55,4.98]},"adv":{"status":"pass","score":2.359,"pass":true,"partial":false,"pts":[1.18,1.25,1.26,1.29,1.3,1.32,1.33,1.35,2.17,2.28,2.32,2.33,2.36,2.42,2.49,3.03,3.05,3.13,3.15,3.19,3.19,3.21,3.23,3.24,3.25,3.27,3.28,3.32,3.42,3.44]},"ext":{"status":"pass","score":2.122,"pass":true,"partial":false,"pts":[1.18,1.25,1.27,1.3,1.32,1.34,1.61,1.69,1.7,1.72,1.73,1.74,2.23,2.28,2.33,2.38,2.42,2.45,2.48,2.51,2.52,2.57,2.59,2.64,3.16,3.2,3.26,3.29,3.37,3.58]},"str":{"status":"pass","score":1.815,"pass":true,"partial":false,"pts":[1.12,1.14,1.15,1.16,1.16,1.18,1.2,1.2,1.3,1.34,1.35,1.35,1.37,1.4,1.45,1.97,2.11,2.13,2.14,2.17,2.22,2.4,2.68,2.99,3.06,3.17,3.22,3.31,3.33,3.37]},"id":"m19"},{"model":"Qwen 4 Max","platform":"Qoder","effort":"xhigh","prompt":"V2.1","total":1.745966,"totalStrict":1.745966,"passedSuites":4,"partialSuites":0,"stdSub":"单轮正式","std":{"status":"pass","score":1.805,"pass":true,"partial":false,"pts":[1.23,1.32,1.33,1.35,1.36,1.36,1.38,1.38,1.4,1.41,1.41,1.42,1.42,1.43,1.43,1.45,1.45,1.48,1.5,1.5,1.51,1.62,2.36,2.72,2.89,2.94,2.97,3.07,3.16,3.37]},"adv":{"status":"pass","score":1.924,"pass":true,"partial":false,"pts":[1.47,1.5,1.54,1.56,1.56,1.56,1.58,1.59,1.59,1.62,1.63,1.64,1.64,1.64,1.68,1.83,1.9,1.92,1.93,1.94,1.95,2.04,2.54,2.7,2.73,2.75,2.8,2.83,2.9,2.98]},"ext":{"status":"pass","score":1.832,"pass":true,"partial":false,"pts":[1.48,1.53,1.54,1.55,1.57,1.57,1.58,1.6,1.6,1.6,1.61,1.62,1.63,1.64,1.65,1.67,1.73,1.77,1.87,1.9,1.92,1.94,1.96,2.06,2.5,2.57,2.66,2.68,2.72,2.87]},"str":{"status":"pass","score":1.51,"pass":true,"partial":false,"pts":[1.13,1.16,1.17,1.19,1.2,1.22,1.22,1.24,1.31,1.32,1.35,1.35,1.36,1.37,1.38,1.63,1.67,1.68,1.7,1.73,1.76,1.82,1.85,1.87,1.88,1.89,1.9,1.91,1.92,2.06]},"id":"m20"},{"model":"Kimi K3.1 Pro","platform":"KimiWork","effort":"xhigh","prompt":"V2","total":9.956736,"totalStrict":5.549688,"passedSuites":3,"partialSuites":1,"stdSub":"最高 9.35×","std":{"status":"pass","score":7.961,"pass":true,"partial":false,"pts":[3.68,4.26,4.36,5.15,5.63,5.89,6.03,6.07,6.25,6.33,6.53,6.93,7.31,7.76,7.9,8.17,8.48,9.14,9.61,10.32,10.7,10.81,10.84,11.14,11.4,11.58,12.26,13.34,13.5,13.87]},"adv":{"status":"pass","score":12.82,"pass":true,"partial":false,"pts":[5.88,7.71,8.63,10.28,10.73,11.15,11.21,11.57,11.58,12.08,12.27,12.35,12.44,12.5,12.8,13.26,13.31,13.53,13.71,13.87,14.09,14.21,14.3,14.67,14.92,15.19,15.29,15.49,15.81,17.37]},"ext":{"status":"partial","score":7.017,"pass":false,"partial":true,"pts":[5.62,7.5,8.93,9.87,10.09,10.14,10.51,10.69,10.76,10.92,10.95,11.11,11.17,11.25,11.39,11.66,11.7,11.91,12.04,12.05,12.1,12.25,12.37,12.41,12.43,12.59,12.95,13.35,14.63,15.54]},"str":{"status":"pass","score":12.799,"pass":true,"partial":false,"pts":[5.34,7.56,10.12,10.26,10.45,10.62,10.85,11.39,11.67,11.79,12.01,12.08,12.34,12.49,12.6,12.8,13.12,13.28,13.33,13.43,13.86,14.09,14.51,14.68,14.87,14.89,15.11,15.37,15.72,16.59]},"id":"m21"},{"model":"Step 5","platform":"Qoder","effort":"max","prompt":"V2.2","total":7.914559,"totalStrict":4.646455,"passedSuites":3,"partialSuites":1,"stdSub":"单轮正式","std":{"status":"pass","score":6.706,"pass":true,"partial":false,"pts":[3.94,4.25,4.65,4.8,5.16,5.37,5.52,5.75,6.07,6.25,6.62,6.79,7.03,7.21,7.39,7.54,7.77,7.89,8.01,8.16,8.24,8.31,8.47,8.69,8.82,9.27,9.41,9.63,9.76,10.08]},"adv":{"status":"pass","score":9.105,"pass":true,"partial":false,"pts":[5.22,5.34,6.92,7.63,7.9,8.07,8.21,8.23,8.45,8.64,8.79,8.97,9.14,9.21,9.37,9.49,9.57,9.73,9.84,9.95,10.01,10.28,10.29,10.39,10.75,10.95,11.67,11.92,12.62,13.7]},"ext":{"status":"partial","score":5.902,"pass":false,"partial":true,"pts":[5.2,5.9,7.43,7.84,8.19,8.27,8.36,8.46,8.57,8.88,8.9,8.91,8.95,9.07,9.19,9.25,9.42,9.53,9.59,9.63,9.65,9.86,9.96,9.99,10.14,10.59,10.85,11.03,11.17,11.42]},"str":{"status":"pass","score":10.259,"pass":true,"partial":false,"pts":[7.71,7.86,8.37,8.68,8.71,8.81,9.28,9.34,9.49,9.71,9.84,9.87,10.26,10.31,10.45,10.59,10.78,10.85,10.87,11.01,11.18,11.28,11.48,11.48,11.52,11.69,11.92,12.25,12.92,13.36]},"id":"m22"},{"model":"Kimi K3.1 Pro","platform":"KimiWork","effort":"max","prompt":"V2.2","total":7.709275,"totalStrict":4.526596,"passedSuites":3,"partialSuites":1,"stdSub":"单轮正式","std":{"status":"pass","score":6.519,"pass":true,"partial":false,"pts":[3.35,3.85,4.11,4.47,4.59,4.91,4.97,5.14,5.35,6.27,6.63,7.04,7.08,7.15,7.35,7.52,7.59,7.84,7.86,8.07,8.15,8.59,8.65,8.75,8.96,9.22,9.41,9.94,10.15,10.64]},"adv":{"status":"pass","score":9.824,"pass":true,"partial":false,"pts":[7.4,7.67,7.76,8.47,8.75,9.17,9.2,9.33,9.35,9.4,9.48,9.62,9.64,9.71,9.83,9.9,9.98,10.07,10.09,10.14,10.18,10.31,10.54,10.64,10.78,10.86,10.93,11.26,11.58,12.69]},"ext":{"status":"partial","score":5.899,"pass":false,"partial":true,"pts":[7.48,7.96,8.11,8.41,8.5,8.52,8.61,8.63,8.7,8.83,8.93,8.96,9.03,9.09,9.23,9.28,9.36,9.37,9.46,9.58,9.67,9.76,9.81,9.84,9.91,9.93,10.03,10.8,11.09,13.37]},"str":{"status":"pass","score":8.952,"pass":true,"partial":false,"pts":[5.47,6.32,6.48,6.98,7.03,7.14,7.21,7.4,7.45,7.86,7.91,8.05,8.43,8.8,9.03,9.26,9.48,9.8,9.86,10.15,10.37,10.79,11.0,11.05,11.12,11.32,11.99,12.3,12.89,13.5]},"id":"m23"},{"model":"HY4","platform":"WorkBuddy","effort":"high","prompt":"V2.2","total":7.421058,"totalStrict":4.446687,"passedSuites":3,"partialSuites":1,"stdSub":"单轮正式","std":{"status":"pass","score":7.003,"pass":true,"partial":false,"pts":[3.69,4.02,5.23,5.87,6.24,6.3,6.41,6.55,6.64,6.98,6.99,7.22,7.32,7.38,7.46,7.66,7.69,7.92,7.96,8.09,8.27,8.36,8.55,8.59,8.68,8.98,9.06,9.57,9.78,10.05]},"adv":{"status":"pass","score":8.527,"pass":true,"partial":false,"pts":[7.22,7.35,7.6,7.73,7.74,7.9,8.03,8.08,8.15,8.23,8.27,8.4,8.43,8.46,8.49,8.54,8.58,8.7,8.79,8.93,8.96,9.18,9.22,9.28,9.5,9.6,9.73,9.85,9.99,10.9]},"ext":{"status":"partial","score":5.514,"pass":false,"partial":true,"pts":[6.87,7.09,7.29,7.51,7.67,7.78,7.84,7.92,7.94,8.02,8.04,8.19,8.25,8.3,8.37,8.43,8.56,8.62,8.71,8.8,8.85,9.05,9.12,9.21,9.45,9.57,9.77,9.95,10.08,12.33]},"str":{"status":"pass","score":9.159,"pass":true,"partial":false,"pts":[6.53,7.29,7.59,7.67,7.87,7.91,8.05,8.19,8.38,8.56,8.84,9.24,9.36,9.46,9.55,9.71,9.78,9.79,9.84,9.85,9.91,10.06,10.13,10.36,10.45,10.52,10.66,11.35,11.55,12.99]},"id":"m24"},{"model":"Gemini 4 Neon","platform":"Antigravity","effort":"xhigh","prompt":"V2","total":7.373063,"totalStrict":2.71746,"passedSuites":2,"partialSuites":2,"stdSub":"最高 8.53×","std":{"status":"pass","score":7.97,"pass":true,"partial":false,"pts":[2.96,4.12,4.67,5.17,5.32,5.89,5.96,6.11,6.19,6.28,6.33,6.71,6.74,7.19,7.65,7.95,8.29,10.63,10.82,10.93,11.81,12.41,12.51,12.92,13.84,14.31,14.48,14.91,15.32,17.77]},"adv":{"status":"pass","score":15.696,"pass":true,"partial":false,"pts":[11.31,11.6,12.0,12.81,13.15,13.54,14.02,14.14,14.28,14.81,14.95,15.4,15.61,15.76,15.93,16.14,16.22,16.96,17.1,17.2,17.6,17.73,18.4,18.99,19.3,19.5,20.04,21.42,22.71,23.51]},"ext":{"status":"partial","score":4.21,"pass":false,"partial":true,"pts":[10.0,10.48,11.12,11.75,11.87,12.08,12.52,12.52,12.83,13.08,13.09,13.14,13.23,13.24,13.36,13.57,13.77,14.24,14.31,14.42,14.49,14.67,14.87,15.13,15.53,16.3,16.38,16.4,17.38,18.65]},"str":{"status":"partial","score":6.617,"pass":false,"partial":true,"pts":[6.82,7.88,7.9,8.32,8.83,9.06,9.32,9.36,9.66,10.32,10.68,12.86,12.93,13.3,13.44,13.54,14.01,14.4,14.61,14.81,14.89,15.49,15.68,16.02,16.27,16.6,16.61,17.42,17.97,19.91]},"id":"m25"},{"model":"HY4","platform":"WorkBuddy","effort":"high","prompt":"V1","total":7.182816,"totalStrict":4.31275,"passedSuites":3,"partialSuites":1,"stdSub":"最高 8.73×","std":{"status":"pass","score":8.334,"pass":true,"partial":false,"pts":[4.85,5.55,6.45,7.05,7.26,7.32,7.38,7.53,7.61,7.86,8.22,8.31,8.49,8.52,8.56,8.78,8.95,9.16,9.25,9.42,9.52,9.93,10.1,10.18,10.23,10.67,11.0,11.47,12.37,12.7]},"adv":{"status":"pass","score":8.741,"pass":true,"partial":false,"pts":[4.8,5.52,5.81,5.91,6.01,6.29,6.82,6.98,7.61,7.92,8.27,8.79,9.04,9.08,9.14,9.34,9.46,9.65,10.21,10.27,10.34,10.65,10.73,11.06,11.17,11.29,11.45,12.15,12.71,13.21]},"ext":{"status":"partial","score":5.476,"pass":false,"partial":true,"pts":[5.48,5.65,5.77,5.88,5.94,5.97,6.1,6.54,7.31,7.61,7.73,8.03,8.24,8.29,8.38,8.96,9.22,9.62,9.73,10.01,10.01,10.39,10.61,10.68,10.78,10.93,11.36,12.11,12.18,13.42]},"str":{"status":"pass","score":7.427,"pass":true,"partial":false,"pts":[3.79,4.0,4.07,4.28,4.43,4.68,4.95,5.03,5.4,5.84,5.93,5.98,6.02,6.2,6.32,9.46,9.73,9.87,10.08,10.16,10.37,10.91,11.1,11.12,11.37,11.65,11.94,12.22,12.48,13.45]},"id":"m26"},{"model":"Gemini 4 Hydrogen","platform":"Antigravity","effort":"xhigh","prompt":"V2.2","total":6.644494,"totalStrict":4.289986,"passedSuites":3,"partialSuites":1,"stdSub":"单轮正式","std":{"status":"pass","score":7.364,"pass":true,"partial":false,"pts":[3.58,4.47,5.01,5.28,5.34,5.64,5.71,5.84,6.15,6.24,6.85,7.33,7.51,7.82,8.12,8.41,8.94,9.34,9.46,9.61,9.78,9.97,10.05,10.16,10.39,10.62,11.24,11.97,12.56,14.35]},"adv":{"status":"pass","score":11.62,"pass":true,"partial":false,"pts":[8.4,9.32,9.42,9.84,9.88,10.09,10.26,10.56,10.76,10.85,11.16,11.31,11.35,11.55,11.75,11.86,12.07,12.34,12.5,12.56,12.61,12.81,13.12,13.13,13.25,13.37,13.97,14.71,15.62,16.05]},"ext":{"status":"partial","score":4.299,"pass":false,"partial":true,"pts":[8.23,9.22,9.39,9.75,9.76,9.84,10.07,10.09,10.68,10.75,10.79,11.01,11.09,11.27,11.31,11.35,11.4,11.68,11.78,11.83,11.94,12.02,12.13,12.31,12.49,13.17,13.87,14.31,14.58,15.4]},"str":{"status":"pass","score":6.123,"pass":true,"partial":false,"pts":[0.87,1.02,1.04,1.07,1.08,1.1,1.12,1.13,6.44,6.83,6.89,6.95,7.03,7.16,7.44,10.04,10.74,11.52,11.7,12.14,12.32,13.05,13.15,13.65,14.04,15.33,16.91,17.23,17.29,17.76]},"id":"m27"},{"model":"Gemini 4 Hydrogen","platform":"Antigravity","effort":"xhigh","prompt":"V2","total":6.373666,"totalStrict":2.547153,"passedSuites":2,"partialSuites":2,"stdSub":"最高 8.30×","std":{"status":"pass","score":7.787,"pass":true,"partial":false,"pts":[3.84,5.14,5.38,5.68,5.84,6.03,6.3,6.53,7.05,7.25,7.67,7.76,8.13,8.55,8.61,8.71,8.8,9.01,9.08,9.22,9.53,9.64,9.87,10.58,11.28,12.0,12.45,13.01,13.71,14.43]},"adv":{"status":"pass","score":12.286,"pass":true,"partial":false,"pts":[9.41,9.46,9.81,9.87,10.0,10.71,10.87,11.04,11.37,11.69,12.02,12.29,12.43,12.59,12.88,12.95,13.19,13.31,13.33,13.4,13.58,13.67,13.85,13.92,14.18,14.3,14.8,15.58,15.86,17.08]},"ext":{"status":"partial","score":3.706,"pass":false,"partial":true,"pts":[8.08,8.89,8.96,9.08,9.09,9.22,9.3,9.32,9.57,9.76,9.86,10.44,10.45,10.55,10.75,10.75,11.05,11.2,11.29,12.05,12.05,12.29,12.41,12.72,12.76,13.02,13.02,13.41,13.74,14.53]},"str":{"status":"partial","score":5.739,"pass":false,"partial":true,"pts":[6.45,6.73,6.75,6.83,6.86,7.08,7.26,7.6,7.69,8.62,9.57,10.33,10.59,10.91,10.97,11.27,11.32,11.34,11.36,11.48,11.69,12.58,13.48,13.57,13.84,14.26,14.29,14.73,14.77,15.2]},"id":"m28"},{"model":"dsv4.1flash","platform":"DSH","effort":"max","prompt":"V2","total":6.338833,"totalStrict":2.361976,"passedSuites":2,"partialSuites":2,"stdSub":"最高 8.00×","std":{"status":"pass","score":7.732,"pass":true,"partial":false,"pts":[4.44,5.15,5.27,5.57,5.77,6.05,6.21,6.31,6.64,6.86,7.0,7.15,7.66,7.79,7.83,8.28,8.94,9.34,9.43,9.55,9.88,10.13,10.41,10.79,10.96,11.16,11.45,11.76,11.82,13.89]},"adv":{"status":"pass","score":9.123,"pass":true,"partial":false,"pts":[5.55,5.92,5.97,6.11,6.34,6.39,6.62,6.76,8.16,8.82,8.96,9.13,9.16,9.34,9.64,9.84,10.38,10.4,10.48,10.57,10.79,11.32,11.64,11.75,11.92,12.07,12.24,12.69,12.99,13.3]},"ext":{"status":"partial","score":5.648,"pass":false,"partial":true,"pts":[5.3,5.67,5.72,6.07,6.29,6.38,6.42,6.73,7.7,8.78,8.92,9.15,9.2,9.38,9.57,9.73,9.89,9.98,10.0,10.01,10.08,10.17,10.18,10.2,10.25,10.39,10.67,10.9,12.01,12.16]},"str":{"status":"partial","score":4.756,"pass":false,"partial":true,"pts":[6.24,6.68,6.77,7.08,7.15,7.41,7.59,7.77,8.16,9.45,9.65,10.51,10.7,10.83,11.28,11.32,11.45,11.47,11.52,11.85,12.11,12.16,12.39,12.89,12.93,13.56,13.71,14.09,14.11,16.06]},"id":"m29"},{"model":"dsv4.1flash","platform":"WorkBuddy","effort":"max","prompt":"V2.2","total":5.47133,"totalStrict":2.299609,"passedSuites":2,"partialSuites":2,"stdSub":"单轮正式","std":{"status":"pass","score":6.529,"pass":true,"partial":false,"pts":[3.37,4.64,5.13,5.67,6.15,6.2,6.23,6.28,6.31,6.47,6.59,6.83,6.89,6.92,6.97,7.16,7.24,7.3,7.37,7.42,7.45,7.73,7.84,8.09,8.42,8.58,8.82,9.11,9.58,10.81]},"adv":{"status":"pass","score":9.072,"pass":true,"partial":false,"pts":[6.09,7.21,7.82,8.14,8.24,8.29,8.33,8.44,8.6,8.65,8.69,8.76,8.8,8.84,8.9,9.0,9.05,9.1,9.11,9.18,9.31,9.42,9.56,9.71,9.77,9.89,10.23,10.85,12.13,13.22]},"ext":{"status":"partial","score":3.349,"pass":false,"partial":true,"pts":[7.71,7.85,8.11,8.46,8.56,8.62,8.64,8.65,8.69,8.78,8.79,8.91,8.94,8.94,8.96,9.06,9.09,9.14,9.15,9.17,9.18,9.28,9.38,9.4,9.42,9.54,9.64,9.85,9.86,11.72]},"str":{"status":"partial","score":5.368,"pass":false,"partial":true,"pts":[6.38,8.28,8.5,8.58,8.58,8.67,8.91,8.91,8.99,9.06,9.11,9.19,9.24,9.25,9.38,9.41,9.54,9.72,9.79,9.87,9.93,9.97,10.02,10.06,10.14,10.46,10.82,11.5,11.74,12.7]},"id":"m30"},{"model":"dsv4.1flash","platform":"WorkBuddy","effort":"xhigh","prompt":"V1","total":5.292348,"totalStrict":2.668952,"passedSuites":2,"partialSuites":2,"stdSub":"最高 9.97×","std":{"status":"pass","score":9.342,"pass":true,"partial":false,"pts":[2.88,4.61,6.15,6.81,7.23,7.7,8.13,8.2,8.46,8.74,8.83,9.36,9.4,9.45,9.57,9.97,10.09,10.34,10.57,10.69,10.79,10.96,11.43,11.74,11.91,12.0,12.13,13.35,13.57,14.3]},"adv":{"status":"pass","score":13.277,"pass":true,"partial":false,"pts":[8.84,9.42,10.45,10.54,10.83,11.03,11.42,11.45,11.51,11.79,12.03,12.14,12.26,12.43,12.65,12.82,12.93,12.96,13.14,13.34,13.71,13.98,14.13,14.16,14.5,14.72,15.1,15.39,15.92,17.05]},"ext":{"status":"partial","score":3.732,"pass":false,"partial":true,"pts":[9.23,9.53,9.57,9.68,9.88,9.89,10.02,10.07,10.36,10.46,10.46,10.75,10.93,10.97,11.03,11.12,11.21,11.27,11.29,11.42,11.43,11.64,11.71,11.71,11.84,12.03,12.18,13.62,13.89,16.01]},"str":{"status":"partial","score":2.624,"pass":false,"partial":true,"pts":[5.25,5.3,5.58,5.59,5.64,5.76,6.04,6.1,6.29,6.31,6.39,6.49,6.56,6.67,6.82,10.67,12.69,12.74,12.77,12.83,12.84,12.92,13.2,13.32,13.45,13.49,13.56,13.63,13.87,16.64]},"id":"m31"},{"model":"HY4-Flash","platform":"WorkBuddy","effort":"high","prompt":"V1","total":5.246224,"totalStrict":2.253639,"passedSuites":2,"partialSuites":2,"stdSub":"最高 7.91×","std":{"status":"pass","score":7.59,"pass":true,"partial":false,"pts":[4.45,5.25,6.18,6.29,6.34,6.72,6.82,6.85,6.87,7.02,7.22,7.31,7.34,7.48,7.61,7.73,7.76,7.84,8.01,8.15,8.33,8.49,8.53,8.68,8.77,9.13,9.23,9.78,10.31,10.71]},"adv":{"status":"pass","score":7.645,"pass":true,"partial":false,"pts":[4.48,5.36,5.57,6.16,6.35,6.86,7.01,7.06,7.13,7.41,7.61,7.75,7.8,7.91,8.06,8.18,8.24,8.34,8.59,8.64,8.76,8.9,8.92,9.14,9.22,9.3,9.47,9.54,10.03,10.68]},"ext":{"status":"partial","score":4.171,"pass":false,"partial":true,"pts":[4.86,5.37,5.48,5.7,5.77,5.93,6.03,6.07,6.3,6.68,6.81,7.04,7.17,7.22,7.28,7.31,7.33,7.39,7.48,7.54,7.57,7.68,7.79,7.87,8.03,8.05,8.07,8.43,8.92,9.83]},"str":{"status":"partial","score":4.009,"pass":false,"partial":true,"pts":[3.76,3.82,4.0,4.06,4.11,4.19,4.3,4.31,4.38,4.5,6.14,7.16,7.18,7.25,7.3,7.38,7.6,7.81,8.06,8.12,8.19,8.24,8.32,8.32,8.34,8.52,8.54,8.62,8.62,10.1]},"id":"m32"},{"model":"dsv4.1flash","platform":"WorkBuddy","effort":"xhigh","prompt":"V2.1","total":5.136547,"totalStrict":3.619549,"passedSuites":3,"partialSuites":1,"stdSub":"单轮正式","std":{"status":"pass","score":6.883,"pass":true,"partial":false,"pts":[3.51,4.43,4.72,5.14,5.16,5.17,5.27,5.52,5.59,6.71,6.85,6.87,6.95,7.0,7.43,7.54,7.73,7.82,8.04,8.66,8.81,9.11,9.28,9.43,9.52,9.7,9.85,10.27,10.71,11.55]},"adv":{"status":"pass","score":7.106,"pass":true,"partial":false,"pts":[2.27,2.41,2.48,2.65,2.78,2.8,2.82,3.01,6.67,7.3,8.11,8.31,8.55,8.66,8.84,9.13,9.34,9.58,9.72,10.1,10.48,10.83,11.21,11.35,11.5,11.79,12.22,13.56,13.99,14.62]},"ext":{"status":"partial","score":3.212,"pass":false,"partial":true,"pts":[1.2,1.22,1.24,1.25,1.29,1.36,1.92,1.98,2.02,2.04,2.05,2.14,2.33,2.45,2.51,2.54,2.63,2.68,7.77,8.62,8.87,9.09,9.18,9.29,9.41,9.77,9.98,10.47,10.62,11.29]},"str":{"status":"pass","score":5.415,"pass":true,"partial":false,"pts":[0.99,1.03,1.04,1.05,1.07,1.09,1.12,1.19,5.74,6.02,6.19,6.28,6.38,6.59,7.2,9.35,9.78,9.85,10.16,10.29,10.47,10.93,11.12,12.04,12.21,12.23,12.35,12.81,13.2,14.6]},"id":"m33"},{"model":"GPT-6.2 Astra","platform":"Codex","effort":"xhigh","prompt":"V1","total":4.760216,"totalStrict":3.442291,"passedSuites":3,"partialSuites":1,"stdSub":"最高 9.61×","std":{"status":"pass","score":8.46,"pass":true,"partial":false,"pts":[5.27,5.95,6.28,6.68,7.01,7.23,7.34,7.39,7.56,7.79,7.98,8.28,8.43,8.82,8.99,9.35,9.74,9.95,10.3,10.38,10.56,10.68,11.04,11.45,11.58,11.7,11.84,12.26,12.48,13.2]},"adv":{"status":"pass","score":7.58,"pass":true,"partial":false,"pts":[1.3,1.36,1.41,1.49,1.49,1.5,1.52,1.56,9.7,10.39,10.55,10.81,10.96,11.76,12.88,12.94,13.22,13.5,13.59,13.71,14.03,14.19,14.32,14.95,14.99,16.65,17.12,18.45,18.49,18.91]},"ext":{"status":"partial","score":2.946,"pass":false,"partial":true,"pts":[1.38,1.41,1.45,1.47,1.48,1.48,1.5,1.5,1.51,1.52,1.54,1.54,1.55,1.6,1.71,9.38,9.64,9.74,10.25,11.12,11.7,12.33,12.66,14.37,14.59,14.84,15.75,16.67,17.22,19.4]},"str":{"status":"pass","score":3.915,"pass":true,"partial":false,"pts":[1.08,1.11,1.12,1.13,1.14,1.19,1.21,1.27,1.32,1.42,1.44,1.47,1.57,1.57,1.6,8.25,9.24,9.36,9.45,9.5,10.38,11.02,11.7,13.64,14.07,14.48,17.16,18.22,18.38,19.95]},"id":"m34"},{"model":"Kimi K3.1 Pro","platform":"KimiWork","effort":"high","prompt":"V2","total":4.745486,"totalStrict":2.107026,"passedSuites":2,"partialSuites":2,"stdSub":"最高 5.99×","std":{"status":"pass","score":5.746,"pass":true,"partial":false,"pts":[3.91,4.42,4.74,4.88,5.06,5.18,5.37,5.46,5.56,5.65,5.67,5.72,6.0,6.11,6.24,6.36,6.46,6.47,6.49,6.55,6.67,6.77,6.84,6.91,6.92,7.14,7.21,7.46,7.6,8.43]},"adv":{"status":"pass","score":6.903,"pass":true,"partial":false,"pts":[5.71,6.12,6.26,6.44,6.52,6.55,6.59,6.61,6.66,6.67,6.73,6.78,6.82,6.89,6.94,7.0,7.01,7.06,7.09,7.12,7.16,7.28,7.29,7.37,7.56,7.67,7.71,7.83,8.03,10.55]},"ext":{"status":"partial","score":4.358,"pass":false,"partial":true,"pts":[5.38,5.73,5.77,5.82,5.9,5.92,5.99,6.05,6.09,6.11,6.15,6.23,6.25,6.28,6.28,6.34,6.37,6.43,6.46,6.57,6.61,6.75,6.82,6.87,6.9,6.93,6.94,7.24,7.91,8.52]},"str":{"status":"partial","score":3.436,"pass":false,"partial":true,"pts":[5.13,5.6,5.69,5.77,5.81,5.82,5.9,5.91,6.02,6.1,6.13,6.22,6.28,6.37,6.38,6.41,6.49,6.61,6.66,6.77,6.81,6.85,6.87,6.91,6.94,7.1,7.12,7.49,7.53,7.97]},"id":"m35"},{"model":"Qwen 4 Max","platform":"Qoder","effort":"max","prompt":"V2.2","total":4.688514,"totalStrict":1.321263,"passedSuites":1,"partialSuites":3,"stdSub":"单轮正式","std":{"status":"pass","score":6.406,"pass":true,"partial":false,"pts":[4.4,4.96,5.32,5.54,5.73,5.9,6.01,6.11,6.14,6.19,6.41,6.42,6.53,6.57,6.6,6.77,6.91,6.94,7.06,7.14,7.17,7.3,7.46,7.49,7.58,7.89,8.02,8.16,8.58,10.68]},"adv":{"status":"partial","score":6.477,"pass":false,"partial":true,"pts":[6.13,6.62,6.79,7.06,7.13,7.18,7.32,7.34,7.35,7.46,7.62,7.65,7.72,7.8,7.85,7.89,7.96,8.02,8.05,8.2,8.28,8.32,8.41,8.5,8.73,8.8,9.05,9.42,9.78,10.17]},"ext":{"status":"partial","score":3.371,"pass":false,"partial":true,"pts":[1.17,1.19,1.19,1.2,1.21,1.22,1.22,1.22,1.24,1.26,1.26,1.28,6.72,7.06,7.19,7.31,7.4,7.47,7.59,7.78,7.83,7.93,8.15,8.37,8.51,8.93,9.1,9.21,9.29,10.98]},"str":{"status":"partial","score":4.262,"pass":false,"partial":true,"pts":[1.08,1.14,1.15,1.17,1.19,1.2,1.21,1.33,7.11,7.23,7.5,7.63,7.71,7.76,7.81,7.95,8.07,8.24,8.38,8.41,8.55,8.73,8.81,8.84,8.85,8.92,9.03,9.27,10.02,11.0]},"id":"m36"},{"model":"HY4-Flash","platform":"WorkBuddy","effort":"high","prompt":"V2.1","total":3.258386,"totalStrict":3.258386,"passedSuites":3,"partialSuites":0,"stdSub":"单轮正式","std":{"status":"pass","score":5.07,"pass":true,"partial":false,"pts":[2.85,3.19,3.61,3.66,3.79,3.97,4.06,4.12,4.21,4.81,4.94,5.09,5.13,5.25,5.37,5.53,5.63,5.72,5.76,5.83,5.95,6.03,6.07,6.21,6.4,6.48,6.63,6.94,7.25,7.37]},"adv":{"status":"pass","score":7.146,"pass":true,"partial":false,"pts":[6.0,6.28,6.39,6.46,6.52,6.57,6.58,6.63,6.69,6.72,6.75,6.8,6.84,6.97,7.0,7.05,7.17,7.31,7.34,7.39,7.45,7.63,7.72,7.76,7.79,7.83,7.88,8.11,8.18,8.34]},"ext":{"status":"pass","score":4.424,"pass":true,"partial":false,"pts":[1.5,1.74,1.77,1.84,1.87,1.99,2.16,2.26,2.3,2.45,2.55,2.72,5.86,5.94,6.4,6.49,6.59,6.65,6.88,7.0,7.24,7.35,7.43,7.53,7.77,7.88,7.98,8.21,8.58,8.92]},"str":{"status":"fail","score":null,"pass":false,"partial":false,"pts":[]},"id":"m37"},{"model":"Seed 2.1 Turbo","platform":"Trae","effort":"—","prompt":"V2.1","total":1.638897,"totalStrict":1.088708,"passedSuites":1,"partialSuites":3,"stdSub":"单轮正式","std":{"status":"pass","score":1.762,"pass":true,"partial":false,"pts":[1.17,1.21,1.24,1.26,1.28,1.29,1.29,1.31,1.32,1.35,1.36,1.37,1.37,1.39,1.4,1.42,1.43,1.45,1.47,1.48,1.5,1.59,2.65,2.7,2.79,2.88,2.98,3.19,3.23,3.49]},"adv":{"status":"partial","score":1.795,"pass":false,"partial":true,"pts":[1.32,1.44,1.46,1.5,1.51,1.52,1.53,1.54,1.55,1.57,1.57,1.58,1.59,1.61,1.65,1.83,1.86,1.87,1.9,1.93,1.94,1.95,2.68,2.75,2.79,2.83,2.87,2.92,2.97,3.09]},"ext":{"status":"partial","score":1.715,"pass":false,"partial":true,"pts":[1.26,1.48,1.49,1.51,1.52,1.53,1.53,1.55,1.56,1.57,1.57,1.59,1.6,1.61,1.62,1.63,1.64,1.78,1.85,1.87,1.88,1.89,1.93,1.98,2.51,2.59,2.63,2.66,2.69,3.04]},"str":{"status":"partial","score":1.4,"pass":false,"partial":true,"pts":[0.98,1.07,1.09,1.1,1.12,1.14,1.18,1.22,1.24,1.3,1.31,1.31,1.34,1.35,1.36,1.48,1.56,1.6,1.63,1.66,1.66,1.75,1.77,1.8,1.83,1.84,1.84,1.89,1.9,1.92]},"id":"m38"},{"model":"Kimi K3.1 Pro","platform":"KimiWork","effort":"xhigh","prompt":"V1","total":1.500825,"totalStrict":1.08342,"passedSuites":1,"partialSuites":3,"stdSub":"最高 1.72×","std":{"status":"pass","score":1.706,"pass":true,"partial":false,"pts":[1.19,1.22,1.24,1.26,1.26,1.27,1.27,1.28,1.29,1.31,1.33,1.34,1.34,1.34,1.35,1.36,1.36,1.38,1.4,1.41,1.42,1.47,2.44,2.6,2.62,2.69,2.74,2.91,2.97,3.17]},"adv":{"status":"partial","score":1.615,"pass":false,"partial":true,"pts":[1.27,1.3,1.34,1.37,1.38,1.38,1.39,1.4,1.41,1.42,1.43,1.44,1.46,1.46,1.49,1.85,1.85,1.86,1.87,1.88,1.89,1.9,2.68,2.8,2.83,2.85,2.86,2.88,2.93,3.06]},"ext":{"status":"partial","score":1.536,"pass":false,"partial":true,"pts":[0.66,1.29,1.31,1.36,1.37,1.38,1.38,1.4,1.41,1.42,1.42,1.44,1.45,1.46,1.47,1.48,1.49,1.61,1.74,1.78,1.79,1.82,1.87,2.45,2.53,2.56,2.58,2.6,2.63,2.7]},"str":{"status":"partial","score":1.294,"pass":false,"partial":true,"pts":[1.12,1.17,1.19,1.2,1.21,1.22,1.24,1.24,1.26,1.38,1.39,1.4,1.41,1.41,1.44,1.46,1.49,1.53,1.56,1.57,1.71,1.76,1.77,1.78,1.79,1.84,1.85,1.87,1.87,1.91]},"id":"m39"}];
 
     const SUITE_META = {
       total: { label: "综合加速", accent: "#156649", ticks: [1, 5, 10, 15, 20], max: 20 },
@@ -1031,6 +1077,7 @@
 
     let activeSuite = "total";
     let activeFilter = "ALL";
+    let rankMode = "tiered"; // "tiered" (全通优先) | "mixed" (纯综合分)
     let lastTrackWidth = 600;
 
     const chartRowsEl = document.getElementById("chart-rows");
@@ -1041,14 +1088,20 @@
     const chartPanelEl = document.getElementById("chart-panel");
     const tooltipEl = document.getElementById("tooltip");
     const liveStatusEl = document.getElementById("live-status");
+    const tableHintEl = document.getElementById("table-hint");
     const tablistEl = document.getElementById("suite-tabs");
     const suiteTabs = Array.from(tablistEl.querySelectorAll('[role="tab"]'));
     const filterBtns = Array.from(document.querySelectorAll(".filter-btn"));
+    const modeBtns = Array.from(document.querySelectorAll(".mode-btn"));
     const table = document.getElementById("leaderboard");
     const tbody = table.tBodies[0];
 
     function fmtMeta(item) {
       return item.effort && item.effort !== "—" ? `${item.platform} · ${item.effort}` : item.platform;
+    }
+
+    function statusOrder(st) {
+      return st === "pass" ? 2 : (st === "partial" ? 1 : 0);
     }
 
     function getFilteredData() {
@@ -1059,11 +1112,22 @@
 
     function sortForSuite(list, suite) {
       return list.slice().sort((a, b) => {
-        if (suite === "total") return b.total - a.total;
+        if (suite === "total") {
+          if (rankMode === "tiered") {
+            const af = a.passedSuites === 4 ? 1 : 0;
+            const bf = b.passedSuites === 4 ? 1 : 0;
+            if (af !== bf) return bf - af;
+          }
+          return b.total - a.total;
+        }
         const sa = a[suite], sb = b[suite];
-        if (sa.pass !== sb.pass) return sa.pass ? -1 : 1;
-        if (sa.pass && sb.pass) return sb.score - sa.score;
-        return b.total - a.total;
+        if (rankMode === "tiered") {
+          const oa = statusOrder(sa.status), ob = statusOrder(sb.status);
+          if (oa !== ob) return ob - oa;
+        }
+        const va = sa.score ?? 1.0, vb = sb.score ?? 1.0;
+        if (va !== vb) return vb - va;
+        return statusOrder(sb.status) - statusOrder(sa.status) || b.total - a.total;
       });
     }
 
@@ -1101,17 +1165,19 @@
     function renderLegend(suite) {
       if (suite === "total") {
         chartLegendEl.innerHTML =
-          '<span class="lg-item"><span class="lg-bar"></span>加权综合加速</span>' +
+          '<span class="lg-item"><span class="lg-bar"></span>全通综合加速</span>' +
+          '<span class="lg-item"><span class="lg-bar is-partial"></span>部分通过柔化</span>' +
           '<span class="lg-item"><span class="lg-dot" style="background:var(--chart-std)"></span>标准集</span>' +
           '<span class="lg-item"><span class="lg-dot" style="background:var(--chart-adv)"></span>进阶集</span>' +
           '<span class="lg-item"><span class="lg-dot" style="background:var(--chart-ext)"></span>极限集</span>' +
           '<span class="lg-item"><span class="lg-dot" style="background:var(--chart-str)"></span>重压集</span>' +
-          '<span class="lg-item"><span class="lg-dot hollow"></span>未通过（计 1.0×）</span>' +
+          '<span class="lg-item"><span class="lg-dot partial-ring"></span>空心环=单集部分通过</span>' +
           '<span class="lg-item"><span class="lg-base"></span>1.0× 基线</span>';
       } else {
         chartLegendEl.innerHTML =
-          `<span class="lg-item"><span class="lg-bar"></span>${SUITE_META[suite].label}综合加速</span>` +
-          `<span class="lg-item"><span class="lg-dot" style="background:var(--tab-accent);opacity:.72"></span>多场景多次实测采样分布</span>` +
+          `<span class="lg-item"><span class="lg-bar"></span>${SUITE_META[suite].label}全通加速</span>` +
+          `<span class="lg-item"><span class="lg-bar is-partial"></span>部分通过柔化</span>` +
+          `<span class="lg-item"><span class="lg-dot" style="background:var(--tab-accent);opacity:.72"></span>通过场景实测采样分布</span>` +
           '<span class="lg-item"><span class="lg-whisker"></span>采样跨度</span>' +
           '<span class="lg-item"><span class="lg-base"></span>1.0× 基线</span>';
       }
@@ -1147,44 +1213,69 @@
       }).join("");
 
       const frag = document.createDocumentFragment();
+      let insertedPartialDivider = false;
       let insertedFailDivider = false;
-      let passRank = 0;
+      let rankCounter = 0;
 
       for (const item of rows) {
         const isTotal = activeSuite === "total";
         const suiteObj = isTotal ? null : item[activeSuite];
-        const isFailed = !isTotal && !suiteObj.pass;
+        const isFullTotal = item.passedSuites === 4;
+        const isPartialRow = isTotal ? !isFullTotal : suiteObj.status === "partial";
+        const isFailRow = !isTotal && suiteObj.status === "fail";
 
-        if (isFailed && !insertedFailDivider) {
+        if (rankMode === "tiered") {
+          if (isPartialRow && !insertedPartialDivider) {
+            insertedPartialDivider = true;
+            const div = document.createElement("div");
+            div.className = "chart-divider is-partial-div";
+            div.textContent = isTotal
+              ? "部分通过（按图柔化计速 · 存在未通过场景或边界项，不挤占全通排位）"
+              : `${meta.label}部分通过（仅对通过场景计速，未通过项计 1.0× 并折减）`;
+            frag.appendChild(div);
+          }
+          if (isFailRow && !insertedFailDivider) {
+            insertedFailDivider = true;
+            const div = document.createElement("div");
+            div.className = "chart-divider";
+            div.textContent = `${meta.label}未计速（验证超时或无有效计时场景 · 按基线 1.0× 计入）`;
+            frag.appendChild(div);
+          }
+        } else if (isFailRow && !insertedFailDivider) {
           insertedFailDivider = true;
           const div = document.createElement("div");
           div.className = "chart-divider";
-          div.textContent = `${meta.label}未通过（按基线 1.0× 计入总分）`;
+          div.textContent = `${meta.label}未计速（按基线 1.0× 计入）`;
           frag.appendChild(div);
         }
 
-        passRank++;
+        const showRank = rankMode === "mixed" ? !isFailRow : (!isPartialRow && !isFailRow);
+        if (showRank) rankCounter++;
+
         const rowEl = document.createElement("div");
-        rowEl.className = "chart-row" + (isFailed ? " is-failed" : "");
+        rowEl.className = "chart-row" + (isFailRow ? " is-failed" : (isPartialRow ? " is-partial-row" : ""));
         rowEl.tabIndex = 0;
         rowEl.dataset.id = item.id;
-        rowEl.style.setProperty("--bar-color", isFailed ? "var(--destructive)" : meta.accent);
+        rowEl.style.setProperty("--bar-color", isFailRow ? "var(--destructive)" : (isPartialRow ? "var(--partial)" : meta.accent));
 
-        const rankCls = !isFailed && passRank <= 3 ? "row-rank is-top" : "row-rank";
-        const rankText = isFailed ? "—" : String(passRank);
+        const rankCls = showRank
+          ? (rankCounter <= 3 ? "row-rank is-top" : "row-rank")
+          : (isPartialRow ? "row-rank is-partial" : "row-rank");
+        const rankText = showRank ? String(rankCounter) : "—";
         const pvCls = item.prompt === "V2.2" ? "pv-tag is-latest" : "pv-tag";
 
         let trackInner = gridLinesHtml;
         let scoreMainHtml = "";
         let scoreSubText = "";
+        let scoreSubCls = "row-score-sub";
 
         if (isTotal) {
           const barPct = Math.min(100, (item.total / meta.max) * 100);
           const suiteDots = [
-            { val: item.std.score, pass: item.std.pass, color: "#b56d1f" },
-            { val: item.adv.pass ? item.adv.score : 1.0, pass: item.adv.pass, color: "#156649" },
-            { val: item.ext.pass ? item.ext.score : 1.0, pass: item.ext.pass, color: "#2c5b8a" },
-            { val: item.str.pass ? item.str.score : 1.0, pass: item.str.pass, color: "#6d4c8c" },
+            { val: item.std.score ?? 1.0, status: item.std.status, color: "#b56d1f" },
+            { val: item.adv.score ?? 1.0, status: item.adv.status, color: "#156649" },
+            { val: item.ext.score ?? 1.0, status: item.ext.status, color: "#2c5b8a" },
+            { val: item.str.score ?? 1.0, status: item.str.status, color: "#6d4c8c" },
           ];
           const minV = Math.min(...suiteDots.map((d) => d.val));
           const maxV = Math.max(...suiteDots.map((d) => d.val));
@@ -1209,44 +1300,53 @@
 
           const dotsHtml = suiteDots.map((d, i) => {
             const xPct = Math.min(99.2, (d.val / meta.max) * 100);
-            const cls = d.pass ? "dot suite-dot" : "dot suite-dot is-fail-dot";
+            const cls = d.status === "pass"
+              ? "dot suite-dot"
+              : (d.status === "partial" ? "dot suite-dot is-partial-dot" : "dot suite-dot is-fail-dot");
             return `<span class="${cls}" style="--x:${xPct.toFixed(2)}%;--y:${yOffsets[i]}px;--dot-color:${d.color}"></span>`;
           }).join("");
 
+          const barCls = isFullTotal ? "bar-fill" : "bar-fill is-partial-bar";
           trackInner +=
-            `<div class="bar-fill" style="width:${barPct.toFixed(2)}%"></div>` +
+            `<div class="${barCls}" style="width:${barPct.toFixed(2)}%"></div>` +
             `<div class="whisker" style="left:${wLeft.toFixed(2)}%;width:${wWidth.toFixed(2)}%"></div>` +
             dotsHtml;
 
-          const passCls = item.passedSuites === 4 ? " is-pass" : "";
-          scoreMainHtml = `<span class="row-score-val${passCls}">${item.total.toFixed(3)}×</span>`;
-          scoreSubText = item.passedSuites === 4 ? "全通" : `过 ${item.passedSuites}/4`;
-        } else if (!isFailed) {
+          const valCls = isFullTotal ? "row-score-val is-pass" : "row-score-val is-partial";
+          scoreMainHtml = `<span class="${valCls}">${item.total.toFixed(3)}×</span>`;
+          scoreSubText = isFullTotal ? "全通" : `全通 ${item.passedSuites}/4`;
+          if (!isFullTotal) scoreSubCls = "row-score-sub is-partial";
+        } else if (!isFailRow) {
           const barPct = Math.min(100, (suiteObj.score / meta.max) * 100);
           const pts = suiteObj.pts;
-          const minV = pts[0], maxV = pts[pts.length - 1];
+          const minV = pts.length ? pts[0] : suiteObj.score;
+          const maxV = pts.length ? pts[pts.length - 1] : suiteObj.score;
           const wLeft = (minV / meta.max) * 100;
           const wWidth = Math.max(0.4, ((maxV - minV) / meta.max) * 100);
           const packed = packBeeswarm(pts, meta.max, lastTrackWidth);
+          const dotCol = isPartialRow ? "var(--partial)" : meta.accent;
           const dotsHtml = packed.map((p) => {
             const xPct = Math.min(99.2, (p.v / meta.max) * 100);
-            return `<span class="dot" style="--x:${xPct.toFixed(2)}%;--y:${p.y.toFixed(1)}px;--dot-color:${meta.accent}"></span>`;
+            return `<span class="dot" style="--x:${xPct.toFixed(2)}%;--y:${p.y.toFixed(1)}px;--dot-color:${dotCol}"></span>`;
           }).join("");
 
+          const barCls = isPartialRow ? "bar-fill is-partial-bar" : "bar-fill";
           trackInner +=
-            `<div class="bar-fill" style="width:${barPct.toFixed(2)}%"></div>` +
+            `<div class="${barCls}" style="width:${barPct.toFixed(2)}%"></div>` +
             `<div class="whisker" style="left:${wLeft.toFixed(2)}%;width:${wWidth.toFixed(2)}%"></div>` +
             dotsHtml;
 
-          scoreMainHtml = `<span class="row-score-val is-pass">${suiteObj.score.toFixed(3)}×</span>`;
-          scoreSubText = `${minV.toFixed(1)}–${maxV.toFixed(1)}×`;
+          const valCls = isPartialRow ? "row-score-val is-partial" : "row-score-val is-pass";
+          scoreMainHtml = `<span class="${valCls}">${suiteObj.score.toFixed(3)}×</span>`;
+          scoreSubText = isPartialRow ? "部分通过" : `${minV.toFixed(1)}–${maxV.toFixed(1)}×`;
+          if (isPartialRow) scoreSubCls = "row-score-sub is-partial";
         } else {
           const basePct = (1 / meta.max) * 100;
           trackInner +=
             `<div class="bar-fill is-fail-bar" style="width:${basePct.toFixed(2)}%"></div>` +
-            `<span class="fail-inline" style="left:calc(${basePct.toFixed(2)}% + 8px)">未通过 · 计 1.0×</span>`;
+            `<span class="fail-inline" style="left:calc(${basePct.toFixed(2)}% + 8px)">未计速 · 计 1.0×</span>`;
           scoreMainHtml = `<span class="row-score-val" style="color:var(--destructive)">1.000×</span>`;
-          scoreSubText = "未通过";
+          scoreSubText = "未计速";
         }
 
         rowEl.innerHTML =
@@ -1258,7 +1358,7 @@
             `</div>` +
           `</div>` +
           `<div class="track" aria-hidden="true">${trackInner}</div>` +
-          `<div class="row-score">${scoreMainHtml}<span class="row-score-sub">${scoreSubText}</span></div>`;
+          `<div class="row-score">${scoreMainHtml}<span class="${scoreSubCls}">${scoreSubText}</span></div>`;
 
         rowEl.addEventListener("pointerenter", (e) => showTooltip(item, e.clientX, e.clientY));
         rowEl.addEventListener("pointermove", (e) => positionTooltip(e.clientX, e.clientY));
@@ -1279,39 +1379,53 @@
       }
     }
 
+    function fmtSuiteStat(s) {
+      if (s.status === "pass") return { cls: "", txt: `${s.score.toFixed(3)}×` };
+      if (s.status === "partial") return { cls: " is-partial", txt: `${s.score.toFixed(3)}× (部分)` };
+      return { cls: " is-fail", txt: "未计速" };
+    }
+
     function showTooltip(item, cx, cy) {
       const meta = SUITE_META[activeSuite];
-      const passText = item.passedSuites === 4 ? "全套通过" : `通过 ${item.passedSuites}/4 套`;
+      const passText = item.passedSuites === 4
+        ? "四套全通"
+        : `全通 ${item.passedSuites}/4 套` + (item.partialSuites ? ` · 部分通过 ${item.partialSuites} 套` : "");
       let bodyHtml = "";
 
       if (activeSuite === "total") {
+        const a = fmtSuiteStat(item.adv), e = fmtSuiteStat(item.ext), st = fmtSuiteStat(item.str);
+        const mainCls = item.passedSuites === 4 ? "tt-main-val" : "tt-main-val is-partial";
         bodyHtml =
-          `<div class="tt-main"><span class="tt-main-label">加权综合加速</span><span class="tt-main-val">${item.total.toFixed(3)}×</span></div>` +
+          `<div class="tt-main"><span class="tt-main-label">加权综合加速</span><span class="${mainCls}">${item.total.toFixed(3)}×</span></div>` +
           `<div class="tt-grid is-quad">` +
             `<div class="tt-stat"><span class="tt-stat-k"><span class="lg-dot" style="background:var(--chart-std)"></span>标准集</span><span class="tt-stat-v">${item.std.score.toFixed(3)}×</span></div>` +
-            `<div class="tt-stat"><span class="tt-stat-k"><span class="lg-dot" style="background:var(--chart-adv)"></span>进阶集</span><span class="tt-stat-v${item.adv.pass ? "" : " is-fail"}">${item.adv.pass ? item.adv.score.toFixed(3) + "×" : "未通过"}</span></div>` +
-            `<div class="tt-stat"><span class="tt-stat-k"><span class="lg-dot" style="background:var(--chart-ext)"></span>极限集</span><span class="tt-stat-v${item.ext.pass ? "" : " is-fail"}">${item.ext.pass ? item.ext.score.toFixed(3) + "×" : "未通过"}</span></div>` +
-            `<div class="tt-stat"><span class="tt-stat-k"><span class="lg-dot" style="background:var(--chart-str)"></span>重压集</span><span class="tt-stat-v${item.str.pass ? "" : " is-fail"}">${item.str.pass ? item.str.score.toFixed(3) + "×" : "未通过"}</span></div>` +
+            `<div class="tt-stat"><span class="tt-stat-k"><span class="lg-dot" style="background:var(--chart-adv)"></span>进阶集</span><span class="tt-stat-v${a.cls}">${a.txt}</span></div>` +
+            `<div class="tt-stat"><span class="tt-stat-k"><span class="lg-dot" style="background:var(--chart-ext)"></span>极限集</span><span class="tt-stat-v${e.cls}">${e.txt}</span></div>` +
+            `<div class="tt-stat"><span class="tt-stat-k"><span class="lg-dot" style="background:var(--chart-str)"></span>重压集</span><span class="tt-stat-v${st.cls}">${st.txt}</span></div>` +
           `</div>` +
           `<div class="tt-foot">状态：${passText} · 切换上方标签可展开各集采样散点</div>`;
       } else {
         const s = item[activeSuite];
-        if (s.pass) {
+        if (s.status === "pass" || s.status === "partial") {
           const pts = s.pts;
-          const minV = pts[0], maxV = pts[pts.length - 1];
-          const midV = pts[Math.floor(pts.length / 2)];
+          const minV = pts.length ? pts[0] : s.score;
+          const maxV = pts.length ? pts[pts.length - 1] : s.score;
+          const midV = pts.length ? pts[Math.floor(pts.length / 2)] : s.score;
+          const isPart = s.status === "partial";
           bodyHtml =
-            `<div class="tt-main"><span class="tt-main-label">${meta.label}综合加速</span><span class="tt-main-val" style="color:${meta.accent}">${s.score.toFixed(3)}×</span></div>` +
+            `<div class="tt-main"><span class="tt-main-label">${meta.label}${isPart ? "柔化加速" : "综合加速"}</span><span class="tt-main-val${isPart ? " is-partial" : ""}" style="${isPart ? "" : "color:" + meta.accent}">${s.score.toFixed(3)}×</span></div>` +
             `<div class="tt-grid">` +
-              `<div class="tt-stat"><span class="tt-stat-k">最低采样</span><span class="tt-stat-v">${minV.toFixed(2)}×</span></div>` +
-              `<div class="tt-stat"><span class="tt-stat-k">采样中位</span><span class="tt-stat-v">${midV.toFixed(2)}×</span></div>` +
-              `<div class="tt-stat"><span class="tt-stat-k">最高采样</span><span class="tt-stat-v">${maxV.toFixed(2)}×</span></div>` +
+              `<div class="tt-stat"><span class="tt-stat-k">${isPart ? "通过项最低" : "最低采样"}</span><span class="tt-stat-v">${minV.toFixed(2)}×</span></div>` +
+              `<div class="tt-stat"><span class="tt-stat-k">${isPart ? "通过项中位" : "采样中位"}</span><span class="tt-stat-v">${midV.toFixed(2)}×</span></div>` +
+              `<div class="tt-stat"><span class="tt-stat-k">${isPart ? "通过项最高" : "最高采样"}</span><span class="tt-stat-v">${maxV.toFixed(2)}×</span></div>` +
             `</div>` +
-            `<div class="tt-foot">基于该集多场景多次热构建配对的实测采样分布</div>`;
+            `<div class="tt-foot">${isPart
+              ? "该集存在部分未通过场景或边界项：仅对通过场景测速，未通过项按 1.0× 计入并按边缘通过率折减。"
+              : "基于该集多场景多次热构建配对的实测采样分布"}</div>`;
         } else {
           bodyHtml =
-            `<div class="tt-main"><span class="tt-main-label">${meta.label}状态</span><span class="tt-main-val" style="color:var(--destructive)">未通过</span></div>` +
-            `<div class="tt-foot">未通过${meta.label}全部正确性验收，综合分中按基线 1.0× 计入。</div>`;
+            `<div class="tt-main"><span class="tt-main-label">${meta.label}状态</span><span class="tt-main-val" style="color:var(--destructive)">未计速</span></div>` +
+            `<div class="tt-foot">该集验证未完成或触发超时门禁，综合分中按基线 1.0× 计入。</div>`;
         }
       }
 
@@ -1387,9 +1501,19 @@
     }
 
     function updateTableRanks() {
+      const activeTh = table.tHead.rows[0].querySelector("th[aria-sort]") || table.tHead.rows[0].cells[2];
+      const activeCol = activeTh.cellIndex;
       let rank = 1;
       for (const row of tbody.rows) {
-        if (!row.hidden) {
+        if (row.hidden) continue;
+        const cell = row.cells[activeCol];
+        const isTierOne = activeCol === 2
+          ? row.dataset.full === "1"
+          : (!cell.classList.contains("is-partial") && !cell.classList.contains("is-fail"));
+        if (rankMode === "tiered" && !isTierOne) {
+          row.cells[0].textContent = "—";
+          row.cells[0].className = cell.classList.contains("is-fail") ? "rank" : "rank is-partial";
+        } else {
           row.cells[0].textContent = String(rank);
           row.cells[0].className = rank <= 3 ? "rank is-top" : "rank";
           rank++;
@@ -1397,14 +1521,12 @@
       }
     }
 
-    function sortBy(button) {
-      const th = button.closest("th");
-      const ascending = th.getAttribute("aria-sort") === "descending";
-      const direction = ascending ? "ascending" : "descending";
-      const factor = ascending ? 1 : -1;
+    function applyTableSort(th, direction) {
+      const factor = direction === "ascending" ? 1 : -1;
       const col = th.cellIndex;
+      const attr = rankMode === "tiered" ? "tiered" : "mixed";
       const rows = Array.from(tbody.rows);
-      const val = (row) => Number(row.cells[col].dataset.value ?? 0);
+      const val = (row) => Number(row.cells[col].dataset[attr] ?? 0);
       rows.sort((a, b) => factor * (val(a) - val(b)));
       for (const row of rows) {
         if (tbody.moveBefore) tbody.moveBefore(row, null);
@@ -1413,6 +1535,13 @@
       for (const header of table.tHead.rows[0].cells) header.removeAttribute("aria-sort");
       th.setAttribute("aria-sort", direction);
       updateTableRanks();
+    }
+
+    function sortBy(button) {
+      const th = button.closest("th");
+      const ascending = th.getAttribute("aria-sort") === "descending";
+      const direction = ascending ? "ascending" : "descending";
+      applyTableSort(th, direction);
       const label = th.querySelector(".th-stack > span")?.textContent.trim() ?? button.textContent.trim();
       liveStatusEl.textContent = `分项表格已按${label}${ascending ? "升序" : "降序"}排列`;
     }
@@ -1438,6 +1567,23 @@
         renderChart();
         const visible = Array.from(tbody.rows).filter((r) => !r.hidden).length;
         liveStatusEl.textContent = `已筛选${activeFilter === "ALL" ? "全部" : activeFilter}提交，共 ${visible} 份`;
+      });
+    }
+
+    for (const btn of modeBtns) {
+      btn.addEventListener("click", () => {
+        const nextMode = btn.dataset.mode;
+        if (nextMode === rankMode) return;
+        rankMode = nextMode;
+        for (const b of modeBtns) b.setAttribute("aria-pressed", String(b === btn));
+        const activeTh = table.tHead.rows[0].querySelector("th[aria-sort]") || table.tHead.rows[0].cells[2];
+        const dir = activeTh.getAttribute("aria-sort") || "descending";
+        applyTableSort(activeTh, dir);
+        tableHintEl.textContent = rankMode === "tiered"
+          ? "当前按“全通优先”排序 · 点击数值列头可切换升降序"
+          : "当前按“纯综合分”混排 · 点击数值列头可切换升降序";
+        renderChart();
+        liveStatusEl.textContent = rankMode === "tiered" ? "已切换为全通优先分层排位" : "已切换为纯综合分混排";
       });
     }
 
